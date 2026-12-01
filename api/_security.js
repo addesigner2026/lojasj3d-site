@@ -28,8 +28,14 @@ if (process.env.VERCEL_ENV !== "production" && process.env.NODE_ENV !== "product
 const rateBuckets = new Map();
 
 function getClientIp(req) {
-  const fwd = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim();
-  return fwd || req.headers["x-real-ip"] || req.socket?.remoteAddress || "unknown";
+  const vercelFwd = String(req.headers["x-vercel-forwarded-for"] || "").split(",")[0].trim();
+  const realIp = String(req.headers["x-real-ip"] || "").trim();
+  const xffParts = String(req.headers["x-forwarded-for"] || "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const lastXff = xffParts.length ? xffParts[xffParts.length - 1] : "";
+  return vercelFwd || realIp || lastXff || req.socket?.remoteAddress || "unknown";
 }
 
 function aplicarHeadersSeguranca(req, res, methods = "GET, POST, OPTIONS") {

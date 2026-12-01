@@ -2,5 +2,17 @@ scripts/
 data/
 docs/
 supabase/
-.mcp.json
+backups/
+.agents/
+.github/
+design-system/
+*.md
+.mcp*.json
+.env*
+.gitignore
+.vercelignore*
+package.json
+package-lock.json
 skills-lock.json
+* 2*
+* 3*

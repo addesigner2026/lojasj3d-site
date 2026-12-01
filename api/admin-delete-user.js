@@ -49,32 +49,29 @@ module.exports = async function handler(req, res) {
     return sendJson(res, 400, { sucesso: false, mensagem: "Você não pode excluir a própria conta administrativa." });
   }
 
+  if (!SUPABASE_SERVICE_ROLE_KEY) {
+    return sendJson(res, 503, {
+      sucesso: false,
+      mensagem: "Serviço de exclusão permanente indisponível no momento."
+    });
+  }
+
   try {
-    if (SUPABASE_SERVICE_ROLE_KEY) {
-      const delAuthRes = await fetch(`${SUPABASE_URL}/auth/v1/admin/users/${encodeURIComponent(targetUserId)}`, {
-        method: "DELETE",
-        headers: {
-          apikey: SUPABASE_SERVICE_ROLE_KEY,
-          Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`
-        }
+    const delAuthRes = await fetch(`${SUPABASE_URL}/auth/v1/admin/users/${encodeURIComponent(targetUserId)}`, {
+      method: "DELETE",
+      headers: {
+        apikey: SUPABASE_SERVICE_ROLE_KEY,
+        Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`
+      }
+    });
+    if (!delAuthRes.ok) {
+      return sendJson(res, 502, {
+        sucesso: false,
+        mensagem: "Não foi possível revogar a conta no servidor de autenticação."
       });
-      if (delAuthRes.ok) {
-        return sendJson(res, 200, { sucesso: true, mensagem: "Usuário excluído permanentemente." });
-      }
     }
 
-    const delProfRes = await fetch(
-      `${SUPABASE_URL}/rest/v1/profiles?id=eq.${encodeURIComponent(targetUserId)}`,
-      {
-        method: "DELETE",
-        headers: { apikey: SUPABASE_ANON_KEY, Authorization: authCheck.authHeader }
-      }
-    );
-    if (!delProfRes.ok) {
-      return sendJson(res, 400, { sucesso: false, mensagem: "Não foi possível excluir o perfil." });
-    }
-
-    return sendJson(res, 200, { sucesso: true, mensagem: "Perfil removido com sucesso." });
+    return sendJson(res, 200, { sucesso: true, mensagem: "Usuário excluído permanentemente." });
   } catch (_) {
     return sendJson(res, 500, { sucesso: false, mensagem: "Erro interno ao excluir usuário." });
   }

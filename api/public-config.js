@@ -36,8 +36,22 @@ function verificarRateLimit(chave) {
   return verificarRateLimitJanela(rateBucket, chave, RATE_MAX_REQ, RATE_WINDOW_MS);
 }
 
-function obterChallengeSecret(supabaseAnonKey) {
-  return process.env.LGPD_CHALLENGE_SECRET || process.env.TURNSTILE_SECRET_KEY || `${supabaseAnonKey}:sj3d-lgpd-v1`;
+const usedChallengeNonces = new Map();
+const EPHEMERAL_CHALLENGE_SECRET = crypto.randomBytes(32).toString("hex");
+
+function obterIpConfiavel(req) {
+  const vercelFwd = String(req.headers["x-vercel-forwarded-for"] || "").split(",")[0].trim();
+  const realIp = String(req.headers["x-real-ip"] || "").trim();
+  const xffParts = String(req.headers["x-forwarded-for"] || "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const lastXff = xffParts.length ? xffParts[xffParts.length - 1] : "";
+  return vercelFwd || realIp || lastXff || req.socket?.remoteAddress || "";
+}
+
+function obterChallengeSecret() {
+  return process.env.LGPD_CHALLENGE_SECRET || process.env.TURNSTILE_SECRET_KEY || EPHEMERAL_CHALLENGE_SECRET;
 }
 
 function ehChaveTurnstileValida(chave) {
@@ -71,9 +85,15 @@ function validarTokenDesafioLgpd(token, supabaseAnonKey) {
   if (!Number.isFinite(ts) || !nonce || !sig) return false;
   const idadeMs = Date.now() - ts;
   if (idadeMs < 800 || idadeMs > 2 * 60 * 60 * 1000) return false;
+  if (usedChallengeNonces.has(nonce)) return false;
   const expected = crypto.createHmac("sha256", obterChallengeSecret(supabaseAnonKey)).update(`${tsStr}.${nonce}`).digest("hex");
   try {
-    return crypto.timingSafeEqual(Buffer.from(sig, "utf8"), Buffer.from(expected, "utf8"));
+    const ok = crypto.timingSafeEqual(Buffer.from(sig, "utf8"), Buffer.from(expected, "utf8"));
+    if (ok) {
+      usedChallengeNonces.set(nonce, Date.now());
+      if (usedChallengeNonces.size > 4000) usedChallengeNonces.clear();
+    }
+    return ok;
   } catch (_) {
     return false;
   }
@@ -172,7 +192,18 @@ async function autenticarUsuarioSupabase(req, supabaseUrl, supabaseAnonKey) {
     });
     if (!meRes.ok) return null;
     const meUser = await meRes.json();
-    return meUser?.id ? meUser : null;
+    if (!meUser?.id) return null;
+
+    // Verifica que a conta está aprovada em public.profiles (bloqueia contas blocked/pending)
+    const profRes = await fetch(
+      `${supabaseUrl}/rest/v1/profiles?id=eq.${encodeURIComponent(meUser.id)}&select=id,status`,
+      { headers: { apikey: supabaseAnonKey, Authorization: authHeader } }
+    );
+    const profRows = profRes.ok ? await profRes.json() : [];
+    const profile = Array.isArray(profRows) ? profRows[0] : null;
+    if (!profile || profile.status !== "approved") return null;
+
+    return meUser;
   } catch (_) {
     return null;
   }
@@ -229,7 +260,7 @@ module.exports = async function handler(req, res) {
       return res.status(405).json({ sucesso: false, mensagem: "Método não permitido." });
     }
 
-    const ipBruto = String(req.headers["x-forwarded-for"] || req.socket?.remoteAddress || "").split(",")[0].trim();
+    const ipBruto = obterIpConfiavel(req);
     const ipHash = ipBruto ? crypto.createHash("sha256").update(ipBruto).digest("hex").slice(0, 32) : "no-ip";
 
     if (!verificarRateLimitJanela(lgpdRateBucket, `lgpd:ip:${ipHash}`, 5, 10 * 60 * 1000)) {
@@ -372,7 +403,7 @@ module.exports = async function handler(req, res) {
     if (req.method !== "POST") {
       return res.status(405).json({ sucesso: false, mensagem: "Método não permitido." });
     }
-    const ipBruto = String(req.headers["x-forwarded-for"] || req.socket?.remoteAddress || "").split(",")[0].trim();
+    const ipBruto = obterIpConfiavel(req);
     const ipHash = ipBruto ? crypto.createHash("sha256").update(ipBruto).digest("hex").slice(0, 32) : "no-ip";
     if (!verificarRateLimitJanela(lgpdRateBucket, `lgpd:q:${ipHash}`, 15, 60 * 1000)) {
       return res.status(429).json({
@@ -420,7 +451,7 @@ module.exports = async function handler(req, res) {
     return res.status(401).json({ sucesso: false, mensagem: "Faça login na sua conta para consultar dados." });
   }
 
-  const ip = String(req.headers["x-forwarded-for"] || req.socket?.remoteAddress || "").split(",")[0].trim();
+  const ip = obterIpConfiavel(req);
   if (!verificarRateLimit(`u:${user.id}`) || (ip && !verificarRateLimit(`ip:${ip}`))) {
     return res.status(429).json({ sucesso: false, mensagem: "Muitas consultas em seguida. Aguarde 1 minuto." });
   }

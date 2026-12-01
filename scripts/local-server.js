@@ -95,41 +95,36 @@ function salvarBanco(dados) {
   fs.writeFileSync(DB_PATH, JSON.stringify(dados, null, 2), "utf-8");
 }
 
-function responderJson(res, statusCode, payload) {
+function responderJson(res, statusCode, payload, req) {
+  const origin = String(req?.headers?.origin || "");
+  const allowedOrigin = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)
+    ? origin
+    : `http://localhost:${PORT}`;
   res.writeHead(statusCode, {
     "Content-Type": "application/json; charset=utf-8",
-    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Origin": allowedOrigin,
+    "Vary": "Origin",
     "Access-Control-Allow-Methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Admin-Key"
   });
   res.end(JSON.stringify(payload));
 }
 
-const ADMIN_API_KEY = process.env.SJ_ADMIN_KEY || (process.env.NODE_ENV === "production" ? null : "sj-admin-dev-local");
+const ADMIN_API_KEY = process.env.SJ_ADMIN_KEY || crypto.randomBytes(24).toString("hex");
 
-if (!ADMIN_API_KEY && process.env.NODE_ENV === "production") {
-  console.error("FATAL: A variável de ambiente SJ_ADMIN_KEY é obrigatória em produção.");
-  process.exit(1);
-}
-
-function verificarAutorizacaoAdmin(req, db) {
-  const authHeader = req.headers["authorization"] || "";
+function verificarAutorizacaoAdmin(req) {
+  const authHeader = String(req.headers["authorization"] || "");
   const token = authHeader.replace(/^Bearer\s+/i, "").trim();
-  const customKey = req.headers["x-admin-key"] || "";
-
-  if (ADMIN_API_KEY && (token === ADMIN_API_KEY || customKey === ADMIN_API_KEY)) {
-    return true;
+  const customKey = String(req.headers["x-admin-key"] || "").trim();
+  const candidate = token || customKey;
+  if (!candidate || !ADMIN_API_KEY) return false;
+  try {
+    const a = Buffer.from(candidate, "utf8");
+    const b = Buffer.from(ADMIN_API_KEY, "utf8");
+    return a.length === b.length && crypto.timingSafeEqual(a, b);
+  } catch (_) {
+    return false;
   }
-
-  if (token && db && Array.isArray(db.usuarios)) {
-    const user = db.usuarios.find(
-      (u) => (u.id === token || u.email?.toLowerCase() === token.toLowerCase()) &&
-        (u.tipo === "operador" || u.tipo === "admin" || String(u.cargo).toLowerCase().includes("vendedor") || String(u.cargo).toLowerCase().includes("admin"))
-    );
-    if (user) return true;
-  }
-
-  return false;
 }
 
 function lerCorpoRequisicao(req) {
@@ -156,10 +151,15 @@ function lerCorpoRequisicao(req) {
 const server = http.createServer(async (req, res) => {
   // Tratamento de CORS Preflight (OPTIONS)
   if (req.method === "OPTIONS") {
+    const origin = String(req.headers.origin || "");
+    const allowedOrigin = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)
+      ? origin
+      : `http://localhost:${PORT}`;
     res.writeHead(204, {
-      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Allow-Origin": allowedOrigin,
+      "Vary": "Origin",
       "Access-Control-Allow-Methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS",
-      "Access-Control-Allow-Headers": "Content-Type, Authorization"
+      "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Admin-Key"
     });
     res.end();
     return;
@@ -689,9 +689,24 @@ const server = http.createServer(async (req, res) => {
   } else if (pathname === "/") {
     cleanUrl = "/index.html";
   }
-  const filePath = path.join(ROOT, decodeURIComponent(cleanUrl));
+  let decodedUrl = "";
+  try {
+    decodedUrl = decodeURIComponent(cleanUrl);
+  } catch (_) {
+    res.writeHead(400);
+    res.end("URL inválida");
+    return;
+  }
 
-  if (!filePath.startsWith(ROOT)) {
+  const blockedPrefixes = ["/data/", "/backups/", "/scripts/", "/supabase/", "/.git", "/.env", "/.agents", "/.mcp"];
+  if (blockedPrefixes.some((p) => decodedUrl.toLowerCase().startsWith(p))) {
+    res.writeHead(403);
+    res.end("Acesso negado");
+    return;
+  }
+
+  const filePath = path.resolve(ROOT, "." + decodedUrl);
+  if (filePath !== ROOT && !filePath.startsWith(ROOT + path.sep)) {
     res.writeHead(403);
     res.end("Acesso negado");
     return;
@@ -711,7 +726,7 @@ const server = http.createServer(async (req, res) => {
   });
 });
 
-server.listen(PORT, () => {
+server.listen(PORT, "127.0.0.1", () => {
   const url = `http://localhost:${PORT}`;
   console.log("\n========================================================");
   console.log("🚀 LOJA SJ 3D — Servidor & Banco de Dados Iniciados!");

@@ -233,15 +233,30 @@
       .replace(/'/g, "&#39;");
   }
 
-  function sanitizarHtmlBasico(html) {
-    if (!html) return "";
-    return String(html)
-      .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, "")
-      .replace(/\bon\w+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, "")
-      .replace(/javascript\s*:/gi, "");
+  function sanitizarUrlSegura(url, fallback = "") {
+    const raw = String(url || "").trim();
+    if (!raw) return fallback;
+    try {
+      const parsed = new URL(raw, window.location.origin);
+      if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+        return parsed.href;
+      }
+    } catch (_) { }
+    return fallback;
   }
 
-  // Sistema de Notificações Visuais (Toasts UI/UX Pro Max)
+  function sanitizarHtmlBasico(html) {
+    if (!html) return "";
+    // Permite apenas texto escapado com negrito simples <strong>...</strong> (impede <iframe srcdoc>, <svg>, handlers etc.)
+    const escaped = escaparHtml(String(html));
+    return escaped
+      .replace(/&lt;strong&gt;/gi, "<strong>")
+      .replace(/&lt;\/strong&gt;/gi, "</strong>")
+      .replace(/&lt;em&gt;/gi, "<em>")
+      .replace(/&lt;\/em&gt;/gi, "</em>");
+  }
+
+  // Sistema de Notificações Visuais (Toasts UI/UX Pro Max — imune a XSS)
   function mostrarToast(mensagem, tipo = "success", opcoes = {}) {
     const container = document.getElementById("sj-toast-container");
     if (!container) return;
@@ -250,7 +265,7 @@
     toast.className = `sj-toast toast-${tipo}`;
 
     const spanTxt = document.createElement("span");
-    if (typeof mensagem === "string" && /<[a-z][\s\S]*>/i.test(mensagem)) {
+    if (typeof mensagem === "string" && /<\/?(strong|em)>/i.test(mensagem)) {
       spanTxt.innerHTML = sanitizarHtmlBasico(mensagem);
     } else {
       spanTxt.textContent = mensagem || "";
@@ -918,10 +933,14 @@
     if (!modal || !bodyEl) return;
 
     const b = obterConfigBannerPromocao();
+    const btn1HrefModal = sanitizarUrlSegura(
+      b.btn1Url,
+      "https://wa.me/5544991351318?text=Ol%C3%A1%20Loja%20SJ%203D!%20Vi%20o%20banner%20do%20site%20e%20quero%20mais%20informa%C3%A7%C3%B5es%20sobre%20o%20Sorteio%20da%20Bambu%20Lab%20A1%20Mini!"
+    );
     if (badgesEl) {
       badgesEl.innerHTML = `
-        ${b.badge ? `<span class="raffle-pill-orange">${b.badge}</span>` : ""}
-        ${b.dataSorteio ? `<span class="raffle-pill-date">📅 ${b.dataSorteio}</span>` : ""}
+        ${b.badge ? `<span class="raffle-pill-orange">${escaparHtml(b.badge)}</span>` : ""}
+        ${b.dataSorteio ? `<span class="raffle-pill-date">📅 ${escaparHtml(b.dataSorteio)}</span>` : ""}
       `;
     }
 
@@ -929,9 +948,9 @@
 
     bodyEl.innerHTML = `
       <div class="raffle-modal-hero-summary">
-        ${b.tituloKicker ? `<span class="raffle-modal-kicker">${b.tituloKicker}</span>` : ""}
-        <h2 id="raffle-modal-title" class="raffle-modal-main-title">${b.tituloPrincipal || "SORTEIO <em>BAMBU LAB A1 MINI</em>"}</h2>
-        ${b.subtituloPremio ? `<p class="raffle-modal-subtitle">${b.subtituloPremio}</p>` : ""}
+        ${b.tituloKicker ? `<span class="raffle-modal-kicker">${escaparHtml(b.tituloKicker)}</span>` : ""}
+        <h2 id="raffle-modal-title" class="raffle-modal-main-title">${sanitizarHtmlBasico(b.tituloPrincipal || "SORTEIO <em>BAMBU LAB A1 MINI</em>")}</h2>
+        ${b.subtituloPremio ? `<p class="raffle-modal-subtitle">${escaparHtml(b.subtituloPremio)}</p>` : ""}
         <p class="raffle-modal-desc">Participe do sorteio oficial de fim de ano da Loja SJ 3D! O sorteio da impressora Bambu Lab A1 Mini lacrada com kit de 4 kg de filamentos será transmitido ao vivo no dia <strong>20 de Dezembro de 2026</strong> pelo Instagram oficial <strong>@lojasj3d</strong>.</p>
       </div>
 
@@ -947,10 +966,10 @@
               <div class="raffle-modal-rule-card">
                 <div class="raffle-modal-rule-top">
                   <span class="raffle-modal-step-num">${i + 1}</span>
-                  <span class="raffle-modal-rule-tag">${tagLimpa || `ETAPA ${i + 1}`}</span>
+                  <span class="raffle-modal-rule-tag">${escaparHtml(tagLimpa || `ETAPA ${i + 1}`)}</span>
                 </div>
-                <strong>${rc.titulo || ""}</strong>
-                <p>${rc.texto || ""}</p>
+                <strong>${escaparHtml(rc.titulo || "")}</strong>
+                <p>${escaparHtml(rc.texto || "")}</p>
               </div>
             `;
             }
@@ -959,7 +978,7 @@
         </div>
       `
         : b.precoDestaque
-          ? `<div class="raffle-modal-price-highlight">${b.precoDestaque}</div>`
+          ? `<div class="raffle-modal-price-highlight">${escaparHtml(b.precoDestaque)}</div>`
           : ""
       }
 
@@ -1018,7 +1037,7 @@
         </div>
 
         <a
-          href="${b.btn1Url || "https://wa.me/5544991351318?text=Ol%C3%A1%20Loja%20SJ%203D!%20Vi%20o%20banner%20do%20site%20e%20quero%20mais%20informa%C3%A7%C3%B5es%20sobre%20o%20Sorteio%20da%20Bambu%20Lab%20A1%20Mini!"}"
+          href="${escaparHtml(btn1HrefModal)}"
           target="_blank"
           rel="noopener noreferrer"
           class="btn-raffle-whatsapp-large"
@@ -4358,35 +4377,39 @@
     if (!b.exibirBannerSecaoImpressoras) return "";
 
     const styleInline = gerarEstiloBgBannerPromocao(b.imagemFundo);
+    const btn1Href = sanitizarUrlSegura(
+      b.btn1Url,
+      "https://wa.me/5544991351318?text=Ol%C3%A1%20Loja%20SJ%203D!%20Vi%20o%20banner%20do%20site%20e%20quero%20mais%20informa%C3%A7%C3%B5es%20sobre%20o%20Sorteio%20da%20Bambu%20Lab%20A1%20Mini!"
+    );
 
     return `
-      <div class="natal-raffle-banner full-bleed-raffle-banner clean-raffle-banner" style="${styleInline}">
+      <div class="natal-raffle-banner full-bleed-raffle-banner clean-raffle-banner" style="${escaparHtml(styleInline)}">
         <button type="button" class="admin-quick-edit-btn admin-banner-edit-btn" data-admin-edit-banner="1" title="Editar este banner promocional">
           ✏️ Editar Banner de Promoção
         </button>
         <div class="natal-raffle-info-col">
           <div class="natal-raffle-badges">
-            ${b.badge ? `<span class="raffle-pill-orange">${b.badge}</span>` : ""}
-            ${b.dataSorteio ? `<span class="raffle-pill-date">📅 ${b.dataSorteio}</span>` : ""}
+            ${b.badge ? `<span class="raffle-pill-orange">${escaparHtml(b.badge)}</span>` : ""}
+            ${b.dataSorteio ? `<span class="raffle-pill-date">📅 ${escaparHtml(b.dataSorteio)}</span>` : ""}
           </div>
           <div class="raffle-hero-heading-block">
-            ${b.tituloKicker ? `<span class="raffle-kicker-line">${b.tituloKicker}</span>` : ""}
-            <h3 class="raffle-big-model">${b.tituloPrincipal || "SORTEIO <em>BAMBU LAB A1 MINI</em>"}</h3>
-            ${b.subtituloPremio ? `<span class="raffle-sub-prize">${b.subtituloPremio}</span>` : ""}
+            ${b.tituloKicker ? `<span class="raffle-kicker-line">${escaparHtml(b.tituloKicker)}</span>` : ""}
+            <h3 class="raffle-big-model">${sanitizarHtmlBasico(b.tituloPrincipal || "SORTEIO <em>BAMBU LAB A1 MINI</em>")}</h3>
+            ${b.subtituloPremio ? `<span class="raffle-sub-prize">${escaparHtml(b.subtituloPremio)}</span>` : ""}
           </div>
 
           <div class="raffle-clean-summary-pill">
-            <span>🎟️ ${b.precoDestaque || "1 Filamento = 1 Cupom • 1 Impressora = 10 Cupons • Cupons Grátis na Loja Física"}</span>
+            <span>🎟️ ${escaparHtml(b.precoDestaque || "1 Filamento = 1 Cupom • 1 Impressora = 10 Cupons • Cupons Grátis na Loja Física")}</span>
           </div>
 
           <div class="natal-raffle-actions">
             <a
-              href="${b.btn1Url || "https://wa.me/5544991351318?text=Ol%C3%A1%20Loja%20SJ%203D!%20Vi%20o%20banner%20do%20site%20e%20quero%20mais%20informa%C3%A7%C3%B5es%20sobre%20o%20Sorteio%20da%20Bambu%20Lab%20A1%20Mini!"}"
+              href="${escaparHtml(btn1Href)}"
               target="_blank"
               rel="noopener noreferrer"
               class="btn-raffle-whatsapp"
             >
-              ${b.btn1Texto || "Garantir Cupons no WhatsApp →"}
+              ${escaparHtml(b.btn1Texto || "Garantir Cupons no WhatsApp →")}
             </a>
             <button type="button" class="btn-raffle-saiba-mais" data-open-raffle-modal="1">
               ℹ️ Saiba Mais &amp; Regulamento
@@ -12044,36 +12067,38 @@
 
     listEl.innerHTML = lista.map((p, idx) => {
       const statusAtivo = p.status || "pendente";
+      const safeId = escaparHtml(p.id || "");
+      const safeStatus = escaparHtml(statusAtivo);
 
       return `
         <div class="quote-history-item" data-history-idx="${idx}">
           <div style="display:flex; flex-direction:column; gap:4px;">
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-              <strong style="color:var(--text-black); font-size:0.95rem;">${p.id}</strong>
-              <span class="quote-status-tag status-${statusAtivo}">
-                ${statusLabels[statusAtivo] || statusAtivo}
+              <strong style="color:var(--text-black); font-size:0.95rem;">${safeId}</strong>
+              <span class="quote-status-tag status-${safeStatus}">
+                ${escaparHtml(statusLabels[statusAtivo] || statusAtivo)}
               </span>
-              <span style="font-size:0.75rem; color:var(--text-muted);">${p.metadados?.data || ''}</span>
-              <span style="font-size:0.75rem; color:var(--text-muted);">• Vendedor: <strong>${p.vendedor}</strong></span>
+              <span style="font-size:0.75rem; color:var(--text-muted);">${escaparHtml(p.metadados?.data || "")}</span>
+              <span style="font-size:0.75rem; color:var(--text-muted);">• Vendedor: <strong>${escaparHtml(p.vendedor || "")}</strong></span>
             </div>
             <div style="font-size:0.83rem; color:#4b5563;">
-              <strong>Cliente:</strong> ${p.clienteNome || "Não informado"} • <strong>${p.itensQtd} itens</strong>
+              <strong>Cliente:</strong> ${escaparHtml(p.clienteNome || "Não informado")} • <strong>${Number(p.itensQtd || 0)} itens</strong>
             </div>
           </div>
           <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
             <strong style="font-size:1.05rem; color:#E84520;">${formatarMoedaBR(p.total)}</strong>
             
-            <select class="history-item-status-sel" data-status-id="${p.id}" style="font-size:0.75rem; font-weight:700; border:1px solid #d4d4d8; border-radius:4px; padding:3px 6px; background:#fff;">
+            <select class="history-item-status-sel" data-status-id="${safeId}" style="font-size:0.75rem; font-weight:700; border:1px solid #d4d4d8; border-radius:4px; padding:3px 6px; background:#fff;">
               <option value="pendente" ${statusAtivo === 'pendente' ? 'selected' : ''}>Pendente</option>
               <option value="aprovado" ${statusAtivo === 'aprovado' ? 'selected' : ''}>Aprovado</option>
               <option value="faturado" ${statusAtivo === 'faturado' ? 'selected' : ''}>Faturado</option>
               <option value="cancelado" ${statusAtivo === 'cancelado' ? 'selected' : ''}>Cancelado</option>
             </select>
 
-            <button type="button" class="btn-history-load" data-load-id="${p.id}" style="background:#18181b; color:#fff; border:none; padding:6px 12px; border-radius:6px; font-size:0.78rem; font-weight:700; cursor:pointer;">
+            <button type="button" class="btn-history-load" data-load-id="${safeId}" style="background:#18181b; color:#fff; border:none; padding:6px 12px; border-radius:6px; font-size:0.78rem; font-weight:700; cursor:pointer;">
               Abrir
             </button>
-            <button type="button" class="btn-history-del" data-del-id="${p.id}" style="background:none; border:none; color:#ef4444; font-size:1.1rem; cursor:pointer; padding:4px;" title="Excluir">
+            <button type="button" class="btn-history-del" data-del-id="${safeId}" style="background:none; border:none; color:#ef4444; font-size:1.1rem; cursor:pointer; padding:4px;" title="Excluir">
               &times;
             </button>
           </div>
@@ -12446,7 +12471,7 @@ Agradecemos a confiança! Ficamos à disposição para esclarecimentos e fechame
       <html lang="pt-BR">
       <head>
         <meta charset="UTF-8">
-        <title>Etiqueta QR Code - ${item.nome || "Produto Loja SJ"}</title>
+        <title>Etiqueta QR Code - ${escaparHtml(item.nome || "Produto Loja SJ")}</title>
         <style>
           @page { size: auto; margin: 8mm; }
           body {
@@ -12471,11 +12496,11 @@ Agradecemos a confiança! Ficamos à disposição para esclarecimentos e fechame
       <body>
         <div class="etiqueta-box">
           <div class="header-loja">LOJA SJ 3D • UMUARAMA PR</div>
-          <div class="nome-item">${item.nome || "Produto"}</div>
-          <div class="codigo-item">${item.codigo ? String(item.codigo).toUpperCase() : `CÓD. ${item.id}`}</div>
+          <div class="nome-item">${escaparHtml(item.nome || "Produto")}</div>
+          <div class="codigo-item">${escaparHtml(item.codigo ? String(item.codigo).toUpperCase() : `CÓD. ${item.id}`)}</div>
           <div class="qr-wrap">${qrSvg}</div>
           ${incluirPreco && item.preco ? `
-            <div class="preco-box">${item.preco}</div>
+            <div class="preco-box">${escaparHtml(item.preco)}</div>
             <div class="pix-tag">5% OFF NO PIX • GARANTIA OFICIAL</div>
           ` : ""}
           <div class="footer-info">Bipe com o Leitor QR da Loja SJ 3D</div>
@@ -12510,11 +12535,11 @@ Agradecemos a confiança! Ficamos à disposição para esclarecimentos e fechame
       return `
         <div class="cartela-card">
           <div class="card-loja">LOJA SJ 3D</div>
-          <div class="card-nome">${item.nome || "Produto"}</div>
-          <div class="card-cod">${item.codigo ? String(item.codigo).toUpperCase() : `CÓD. ${item.id}`}</div>
+          <div class="card-nome">${escaparHtml(item.nome || "Produto")}</div>
+          <div class="card-cod">${escaparHtml(item.codigo ? String(item.codigo).toUpperCase() : `CÓD. ${item.id}`)}</div>
           <div class="card-qr">${qrSvg}</div>
           ${incluirPreco && item.preco ? `
-            <div class="card-preco">${item.preco}</div>
+            <div class="card-preco">${escaparHtml(item.preco)}</div>
           ` : ""}
         </div>
       `;
@@ -13355,47 +13380,48 @@ Agradecemos a confiança! Ficamos à disposição para esclarecimentos e fechame
         const telLimpo = String(c.whatsapp || c.cepTelefone || "").replace(/\D/g, "");
         const linkWhats = telLimpo ? `https://wa.me/55${telLimpo}?text=Ol%C3%A1%20${encodeURIComponent(c.nome || "")}%2C%20tudo%20bem%3F%20Aqui%20%C3%A9%20da%20Loja%20SJ%203D!` : null;
         const dataCadastro = c.criadoEm ? new Date(c.criadoEm).toLocaleDateString("pt-BR") : "Recente";
+        const safeId = escaparHtml(c.id || "");
 
         return `
-          <div class="sj-lead-card" data-lead-id="${c.id}">
+          <div class="sj-lead-card" data-lead-id="${safeId}">
             <div style="flex:1; min-width:240px;">
               <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px; flex-wrap:wrap;">
-                <strong style="font-size:1rem; color:#111827;">${c.nome || "Cliente Sem Nome"}</strong>
+                <strong style="font-size:1rem; color:#111827;">${escaparHtml(c.nome || "Cliente Sem Nome")}</strong>
                 <span style="font-size:0.7rem; font-weight:800; background:#f4f4f5; color:#52525b; padding:2px 8px; border-radius:999px;">
-                  ${c.origem || "Cadastro Site"}
+                  ${escaparHtml(c.origem || "Cadastro Site")}
                 </span>
-                <span style="font-size:0.7rem; color:#a1a1aa;">Cadastrado em: ${dataCadastro}</span>
+                <span style="font-size:0.7rem; color:#a1a1aa;">Cadastrado em: ${escaparHtml(dataCadastro)}</span>
               </div>
 
               <div style="display:flex; gap:14px; flex-wrap:wrap; font-size:0.8rem; color:#4b5563; margin-top:4px;">
-                ${c.whatsapp || c.cepTelefone ? `<div>📱 <strong>${c.whatsapp || c.cepTelefone}</strong></div>` : ""}
+                ${c.whatsapp || c.cepTelefone ? `<div>📱 <strong>${escaparHtml(c.whatsapp || c.cepTelefone)}</strong></div>` : ""}
                 ${c.cnpjCpf || c.cpf ? `
                   <div style="display:inline-flex; align-items:center; gap:5px;">
-                    🪪 CPF/CNPJ: <strong class="crm-doc-display" data-doc-raw="${escaparHtml(c.cnpjCpf || c.cpf)}" data-client-id="${c.id}">${mascararCpfCnpj(c.cnpjCpf || c.cpf)}</strong>
-                    <button type="button" class="btn-reveal-doc" data-reveal-client="${c.id}" title="Revelar documento completo (registrado em log de auditoria LGPD)" style="background:none; border:none; cursor:pointer; font-size:0.8rem; color:#F04E23; padding:0 3px;">👁️</button>
+                    🪪 CPF/CNPJ: <strong class="crm-doc-display" data-doc-raw="${escaparHtml(c.cnpjCpf || c.cpf)}" data-client-id="${safeId}">${escaparHtml(mascararCpfCnpj(c.cnpjCpf || c.cpf))}</strong>
+                    <button type="button" class="btn-reveal-doc" data-reveal-client="${safeId}" title="Revelar documento completo (registrado em log de auditoria LGPD)" style="background:none; border:none; cursor:pointer; font-size:0.8rem; color:#F04E23; padding:0 3px;">👁️</button>
                   </div>
                 ` : ""}
-                ${c.email ? `<div>✉️ ${c.email}</div>` : ""}
-                ${c.bairroCidadeUf || c.cidade ? `<div>📍 ${c.bairroCidadeUf || c.cidade}</div>` : ""}
+                ${c.email ? `<div>✉️ ${escaparHtml(c.email)}</div>` : ""}
+                ${c.bairroCidadeUf || c.cidade ? `<div>📍 ${escaparHtml(c.bairroCidadeUf || c.cidade)}</div>` : ""}
               </div>
 
-              ${c.endereco ? `<div style="font-size:0.76rem; color:#6b7280; margin-top:4px;">🏠 ${c.endereco}</div>` : ""}
-              ${c.observacoes ? `<div style="font-size:0.76rem; color:#c2410c; margin-top:3px; font-weight:600;">💡 ${c.observacoes}</div>` : ""}
+              ${c.endereco ? `<div style="font-size:0.76rem; color:#6b7280; margin-top:4px;">🏠 ${escaparHtml(c.endereco)}</div>` : ""}
+              ${c.observacoes ? `<div style="font-size:0.76rem; color:#c2410c; margin-top:3px; font-weight:600;">💡 ${escaparHtml(c.observacoes)}</div>` : ""}
             </div>
 
             <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
               ${linkWhats ? `
-                <a href="${linkWhats}" target="_blank" rel="noopener" class="btn-cms-save" style="text-decoration:none; display:inline-flex; align-items:center; gap:6px; background:#16a34a; font-size:0.78rem; padding:8px 12px;">
+                <a href="${escaparHtml(linkWhats)}" target="_blank" rel="noopener noreferrer" class="btn-cms-save" style="text-decoration:none; display:inline-flex; align-items:center; gap:6px; background:#16a34a; font-size:0.78rem; padding:8px 12px;">
                   💬 Chamar no WhatsApp
                 </a>
               ` : ""}
-              <button type="button" class="btn-cms-secondary" data-lead-quote="${c.id}" style="font-size:0.78rem; padding:8px 12px;" title="Iniciar orçamento timbrado com este cliente">
+              <button type="button" class="btn-cms-secondary" data-lead-quote="${safeId}" style="font-size:0.78rem; padding:8px 12px;" title="Iniciar orçamento timbrado com este cliente">
                 📄 Orçamento
               </button>
-              <button type="button" class="btn-cms-secondary" data-lead-edit="${c.id}" style="font-size:0.78rem; padding:8px 10px;" title="Editar dados">
+              <button type="button" class="btn-cms-secondary" data-lead-edit="${safeId}" style="font-size:0.78rem; padding:8px 10px;" title="Editar dados">
                 ✏️
               </button>
-              <button type="button" class="btn-cms-danger" data-lead-del="${c.id}" style="font-size:0.78rem; padding:8px 10px;" title="Excluir cliente">
+              <button type="button" class="btn-cms-danger" data-lead-del="${safeId}" style="font-size:0.78rem; padding:8px 10px;" title="Excluir cliente">
                 🗑️
               </button>
             </div>

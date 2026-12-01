@@ -92,7 +92,7 @@ if (fs.existsSync(dbJsonPath)) {
   try {
     const raw = fs.readFileSync(dbJsonPath, "utf-8");
     const json = JSON.parse(raw);
-    const usuarios = json.auth_users || [];
+    const usuarios = [...(json.usuarios || []), ...(json.auth_users || [])];
     let senhasPlanas = 0;
     usuarios.forEach((u) => {
       if (u.senha && !u.senhaHash) senhasPlanas++;
