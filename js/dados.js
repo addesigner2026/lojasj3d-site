@@ -101,22 +101,22 @@ window.SITE_DATA = {
     {
       id: "banner-a1-mini",
       itemId: "imp-bambu-a1-mini",
-      titulo: "Impressora 3D Bambu Lab A1 Mini — A partir de R$ 1.961,00 à vista ou 10x de R$ 217,90 na Loja SJ 3D",
-      desktopWebp: "assets/banners/v2/banner-a1-mini-v2-1920.webp",
-      desktopPng: "assets/banners/v2/banner-a1-mini-v2-1280.jpg",
-      mobileWebp: "assets/banners/v2/banner-a1-mini-v2-mobile.webp",
-      mobilePng: "assets/banners/v2/banner-a1-mini-v2-mobile-720.jpg",
+      titulo: "Impressora 3D Bambu Lab A1 Mini — A partir de R$ 2.100,00 à vista ou até 10x de R$ 235,01 na Loja SJ 3D",
+      desktopWebp: "assets/banners/v3/banner-a1-mini-v3-1920.webp",
+      desktopPng: "assets/banners/v3/banner-a1-mini-v3-1280.jpg",
+      mobileWebp: "assets/banners/v3/banner-a1-mini-v3-mobile.webp",
+      mobilePng: "assets/banners/v3/banner-a1-mini-v3-mobile-720.jpg",
       dataInicio: "",
       dataFim: ""
     },
     {
       id: "banner-a1-mini-combo",
       itemId: "imp-bambu-a1-mini-combo",
-      titulo: "Impressora 3D Bambu Lab A1 Mini Combo com AMS Lite — A partir de R$ 3.199,00 à vista ou 10x de R$ 359,90 na Loja SJ 3D",
-      desktopWebp: "assets/banners/v2/banner-a1-mini-combo-v2-1920.webp",
-      desktopPng: "assets/banners/v2/banner-a1-mini-combo-v2-1280.jpg",
-      mobileWebp: "assets/banners/v2/banner-a1-mini-combo-v2-mobile.webp",
-      mobilePng: "assets/banners/v2/banner-a1-mini-combo-v2-mobile-720.jpg",
+      titulo: "Impressora 3D Bambu Lab A1 Mini Combo com AMS Lite — A partir de R$ 3.599,00 à vista ou até 10x de R$ 402,76 na Loja SJ 3D",
+      desktopWebp: "assets/banners/v3/banner-a1-mini-combo-v3-1920.webp",
+      desktopPng: "assets/banners/v3/banner-a1-mini-combo-v3-1280.jpg",
+      mobileWebp: "assets/banners/v3/banner-a1-mini-combo-v3-mobile.webp",
+      mobilePng: "assets/banners/v3/banner-a1-mini-combo-v3-mobile-720.jpg",
       dataInicio: "",
       dataFim: ""
     },
@@ -156,44 +156,44 @@ window.SITE_DATA = {
     {
       id: "banner-a1",
       itemId: "imp-bambu-a1-normal",
-      titulo: "Impressora 3D Bambu Lab A1 — A partir de R$ 2.699,00 à vista ou 10x de R$ 303,00 na Loja SJ 3D",
-      desktopWebp: "assets/banners/v2/banner-a1-v2-1920.webp",
-      desktopPng: "assets/banners/v2/banner-a1-v2-1280.jpg",
-      mobileWebp: "assets/banners/v2/banner-a1-v2-mobile.webp",
-      mobilePng: "assets/banners/v2/banner-a1-v2-mobile-720.jpg",
+      titulo: "Impressora 3D Bambu Lab A1 — A partir de R$ 3.099,00 à vista ou até 10x de R$ 346,80 na Loja SJ 3D",
+      desktopWebp: "assets/banners/v3/banner-a1-v3-1920.webp",
+      desktopPng: "assets/banners/v3/banner-a1-v3-1280.jpg",
+      mobileWebp: "assets/banners/v3/banner-a1-v3-mobile.webp",
+      mobilePng: "assets/banners/v3/banner-a1-v3-mobile-720.jpg",
       dataInicio: "",
       dataFim: ""
     },
     {
       id: "banner-a1-combo",
       itemId: "imp-bambu-a1-combo",
-      titulo: "Impressora 3D Bambu Lab A1 Combo com AMS Lite — A partir de R$ 4.049,00 à vista ou 10x de R$ 449,90 na Loja SJ 3D",
-      desktopWebp: "assets/banners/v2/banner-a1-combo-v2-1920.webp",
-      desktopPng: "assets/banners/v2/banner-a1-combo-v2-1280.jpg",
-      mobileWebp: "assets/banners/v2/banner-a1-combo-v2-mobile.webp",
-      mobilePng: "assets/banners/v2/banner-a1-combo-v2-mobile-720.jpg",
+      titulo: "Impressora 3D Bambu Lab A1 Combo com AMS Lite — A partir de R$ 4.449,00 à vista ou até 10x de R$ 497,88 na Loja SJ 3D",
+      desktopWebp: "assets/banners/v3/banner-a1-combo-v3-1920.webp",
+      desktopPng: "assets/banners/v3/banner-a1-combo-v3-1280.jpg",
+      mobileWebp: "assets/banners/v3/banner-a1-combo-v3-mobile.webp",
+      mobilePng: "assets/banners/v3/banner-a1-combo-v3-mobile-720.jpg",
       dataInicio: "",
       dataFim: ""
     },
     {
       id: "banner-p2s-combo",
       itemId: "imp-bambu-p2s",
-      titulo: "Impressora 3D Bambu Lab P2S Combo — A partir de R$ 8.849,00 à vista ou 10x de R$ 949,90 na Loja SJ 3D",
-      desktopWebp: "assets/banners/v2/banner-p2s-combo-v2-1920.webp",
-      desktopPng: "assets/banners/v2/banner-p2s-combo-v2-1280.jpg",
-      mobileWebp: "assets/banners/v2/banner-p2s-combo-v2-mobile.webp",
-      mobilePng: "assets/banners/v2/banner-p2s-combo-v2-mobile-720.jpg",
+      titulo: "Impressora 3D Bambu Lab P2S Combo — A partir de R$ 8.849,00 à vista ou até 10x de R$ 990,27 na Loja SJ 3D",
+      desktopWebp: "assets/banners/v3/banner-p2s-combo-v3-1920.webp",
+      desktopPng: "assets/banners/v3/banner-p2s-combo-v3-1280.jpg",
+      mobileWebp: "assets/banners/v3/banner-p2s-combo-v3-mobile.webp",
+      mobilePng: "assets/banners/v3/banner-p2s-combo-v3-mobile-720.jpg",
       dataInicio: "",
       dataFim: ""
     },
     {
       id: "banner-snapmaker-u1",
       itemId: "imp-snapmaker",
-      titulo: "Impressora 3D Snapmaker U1 — A partir de R$ 9.991,00 à vista ou 10x de R$ 1.099,00 na Loja SJ 3D",
-      desktopWebp: "assets/banners/v2/banner-snapmaker-u1-v2-1920.webp",
-      desktopPng: "assets/banners/v2/banner-snapmaker-u1-v2-1280.jpg",
-      mobileWebp: "assets/banners/v2/banner-snapmaker-u1-v2-mobile.webp",
-      mobilePng: "assets/banners/v2/banner-snapmaker-u1-v2-mobile-720.jpg",
+      titulo: "Impressora 3D Snapmaker U1 — A partir de R$ 9.991,00 à vista ou até 10x de R$ 1.118,07 na Loja SJ 3D",
+      desktopWebp: "assets/banners/v3/banner-snapmaker-u1-v3-1920.webp",
+      desktopPng: "assets/banners/v3/banner-snapmaker-u1-v3-1280.jpg",
+      mobileWebp: "assets/banners/v3/banner-snapmaker-u1-v3-mobile.webp",
+      mobilePng: "assets/banners/v3/banner-snapmaker-u1-v3-mobile-720.jpg",
       dataInicio: "",
       dataFim: ""
     }
@@ -528,13 +528,13 @@ window.SITE_DATA = {
       tagDestaque: "ESCOLHA INTELIGENTE",
       nome: "Bambu Lab A1 MINI",
       subtitulo: "CUSTO-BENEFÍCIO • COMPACTA",
-      precoVista: "R$ 1.961,00",
-      precoVistaValor: 1961.00,
-      precoParcelado: "ou 10x de R$ 217,90",
+      precoVista: "R$ 2.100,00",
+      precoVistaValor: 2100.00,
+      precoParcelado: "ou 10x de R$ 235,01",
       imagem: "assets/produtos/impressora-a1_mini.jpg",
       select1Opcoes: [
-        "À Vista (R$ 1.961,00)",
-        "10x de R$ 217,90"
+        "À Vista (R$ 2.100,00)",
+        "10x de R$ 235,01"
       ],
       select2Opcoes: [
         "Somente Impressora A1 Mini",
@@ -545,8 +545,8 @@ window.SITE_DATA = {
       fichaTecnica: {
         "Modelo Oficial": "Bambu Lab A1 Mini",
         "Categoria Loja SJ": "Comece a Criar • Custo-Benefício • Compacta",
-        "Condição à Vista": "R$ 1.961,00",
-        "Parcelamento": "10x de R$ 217,90",
+        "Condição à Vista": "R$ 2.100,00",
+        "Parcelamento": "10x de R$ 235,01",
         "Volume de Impressão": "180 × 180 × 180 mm³",
         "Velocidade e Calibração": "Até 500 mm/s • Nivelamento e Fluxo 100% Automáticos"
       }
@@ -559,13 +559,13 @@ window.SITE_DATA = {
       tagDestaque: "SUBA DE NÍVEL",
       nome: "Bambu Lab A1 MINI COMBO",
       subtitulo: "MULTICOR • MAIS CRIATIVIDADE",
-      precoVista: "R$ 3.199,00",
-      precoVistaValor: 3199.00,
-      precoParcelado: "ou 10x de R$ 359,90",
+      precoVista: "R$ 3.599,00",
+      precoVistaValor: 3599.00,
+      precoParcelado: "ou 10x de R$ 402,76",
       imagem: "assets/produtos/impressora-a1_mini_combo.jpg",
       select1Opcoes: [
-        "À Vista (R$ 3.199,00)",
-        "10x de R$ 359,90"
+        "À Vista (R$ 3.599,00)",
+        "10x de R$ 402,76"
       ],
       select2Opcoes: [
         "A1 Mini + AMS Lite (4 Cores)",
@@ -576,8 +576,8 @@ window.SITE_DATA = {
       fichaTecnica: {
         "Modelo Oficial": "Bambu Lab A1 Mini Combo (com AMS Lite)",
         "Categoria Loja SJ": "Comece a Criar • Multicor • Mais Criatividade",
-        "Condição à Vista": "R$ 3.199,00",
-        "Parcelamento": "10x de R$ 359,90",
+        "Condição à Vista": "R$ 3.599,00",
+        "Parcelamento": "10x de R$ 402,76",
         "Volume de Impressão": "180 × 180 × 180 mm³",
         "Sistema Multicor": "AMS Lite para 4 cores incluso com leitor RFID"
       }
@@ -590,13 +590,13 @@ window.SITE_DATA = {
       tagDestaque: "ESCOLHA INTELIGENTE",
       nome: "Bambu Lab A1",
       subtitulo: "MAIS ÁREA • MAIS PRODUTIVIDADE",
-      precoVista: "R$ 2.699,00",
-      precoVistaValor: 2699.00,
-      precoParcelado: "ou 10x de R$ 303,00",
+      precoVista: "R$ 3.099,00",
+      precoVistaValor: 3099.00,
+      precoParcelado: "ou 10x de R$ 346,80",
       imagem: "assets/produtos/impressora-a1.jpg",
       select1Opcoes: [
-        "À Vista (R$ 2.699,00)",
-        "10x de R$ 303,00"
+        "À Vista (R$ 3.099,00)",
+        "10x de R$ 346,80"
       ],
       select2Opcoes: [
         "Somente Impressora A1 (256³ mm)",
@@ -607,8 +607,8 @@ window.SITE_DATA = {
       fichaTecnica: {
         "Modelo Oficial": "Bambu Lab A1",
         "Categoria Loja SJ": "Evolua sua Produção • Mais Área • Mais Produtividade",
-        "Condição à Vista": "R$ 2.699,00",
-        "Parcelamento": "10x de R$ 303,00",
+        "Condição à Vista": "R$ 3.099,00",
+        "Parcelamento": "10x de R$ 346,80",
         "Volume de Impressão": "256 × 256 × 256 mm³",
         "Mesa Aquecida": "Até 100 °C com Placa PEI Texturizada inclusa"
       }
@@ -621,13 +621,13 @@ window.SITE_DATA = {
       tagDestaque: "SUBA DE NÍVEL",
       nome: "Bambu Lab A1 COMBO",
       subtitulo: "MULTICOR • FLUXO EFICIENTE",
-      precoVista: "R$ 4.049,00",
-      precoVistaValor: 4049.00,
-      precoParcelado: "ou 10x de R$ 449,90",
+      precoVista: "R$ 4.449,00",
+      precoVistaValor: 4449.00,
+      precoParcelado: "ou 10x de R$ 497,88",
       imagem: "assets/produtos/impressora-a1_combo.jpg",
       select1Opcoes: [
-        "À Vista (R$ 4.049,00)",
-        "10x de R$ 449,90"
+        "À Vista (R$ 4.449,00)",
+        "10x de R$ 497,88"
       ],
       select2Opcoes: [
         "A1 + AMS Lite (4 Cores)",
@@ -638,8 +638,8 @@ window.SITE_DATA = {
       fichaTecnica: {
         "Modelo Oficial": "Bambu Lab A1 Combo (com AMS Lite)",
         "Categoria Loja SJ": "Evolua sua Produção • Multicor • Fluxo Eficiente",
-        "Condição à Vista": "R$ 4.049,00",
-        "Parcelamento": "10x de R$ 449,90",
+        "Condição à Vista": "R$ 4.449,00",
+        "Parcelamento": "10x de R$ 497,88",
         "Volume de Impressão": "256 × 256 × 256 mm³",
         "Sistema Multicor": "AMS Lite de 4 cores incluso"
       }
@@ -654,11 +654,11 @@ window.SITE_DATA = {
       subtitulo: "DESEMPENHO PREMIUM • FECHADA",
       precoVista: "R$ 8.849,00",
       precoVistaValor: 8849.00,
-      precoParcelado: "ou 10x de R$ 949,90",
+      precoParcelado: "ou 10x de R$ 990,27",
       imagem: "assets/produtos/impressora-p2s_combo.jpg",
       select1Opcoes: [
         "À Vista (R$ 8.849,00)",
-        "10x de R$ 949,90"
+        "10x de R$ 990,27"
       ],
       select2Opcoes: [
         "P2S Combo (Fechada + AMS)",
@@ -670,7 +670,7 @@ window.SITE_DATA = {
         "Modelo Oficial": "Bambu Lab P2S Combo",
         "Categoria Loja SJ": "Alta Performance • Desempenho Premium • Fechada",
         "Condição à Vista": "R$ 8.849,00",
-        "Parcelamento": "10x de R$ 949,90",
+        "Parcelamento": "10x de R$ 990,27",
         "Arquitetura": "CoreXY Fechada de Alta Velocidade com AMS incluso",
         "Materiais": "PLA, PETG, ABS, ASA, Nylon, TPU e Compostos"
       }
@@ -685,11 +685,11 @@ window.SITE_DATA = {
       subtitulo: "MULTICOLOR AVANÇADO • 4 CABEÇOTES",
       precoVista: "R$ 9.991,00",
       precoVistaValor: 9991.00,
-      precoParcelado: "ou 10x de R$ 1.099,00",
+      precoParcelado: "ou 10x de R$ 1.118,07",
       imagem: "assets/produtos/impressora-snapmaker_u1.jpg",
       select1Opcoes: [
         "À Vista (R$ 9.991,00)",
-        "10x de R$ 1.099,00"
+        "10x de R$ 1.118,07"
       ],
       select2Opcoes: [
         "Snapmaker U1 (4 Cabeçotes)",
@@ -701,7 +701,7 @@ window.SITE_DATA = {
         "Modelo Oficial": "Snapmaker U1 — 4 Cabeçotes Independentes",
         "Categoria Loja SJ": "Alta Performance • Multicolor Avançado • 4 Cabeçotes",
         "Condição à Vista": "R$ 9.991,00",
-        "Parcelamento": "10x de R$ 1.099,00",
+        "Parcelamento": "10x de R$ 1.118,07",
         "Tecnologia Exclusiva": "Sistema de 4 cabeçotes independentes para impressão multicor real com alta velocidade e mínimo desperdício"
       }
     },

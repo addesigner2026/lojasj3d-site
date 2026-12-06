@@ -10566,8 +10566,8 @@
     const itensRapidos = [
       { nome: "PLA Masterprint (CÓD. 34)", cod: "CÓD. 34", preco: 84.90, full: "Filamento PLA Masterprint 1.75mm (1kg)" },
       { nome: "Bambu Lab PLA (CÓD. 137)", cod: "CÓD. 137", preco: 139.90, full: "Filamento Bambu Lab PLA Basic RFID (1kg)" },
-      { nome: "Bambu Lab A1 Combo", cod: "BAMBU-02", preco: 4049.00, full: "Impressora 3D Bambu Lab A1 Combo (AMS Lite)" },
-      { nome: "Bambu Lab A1 Mini Combo", cod: "BAMBU-01", preco: 2980.00, full: "Impressora 3D Bambu Lab A1 Mini Combo" },
+      { nome: "Bambu Lab A1 Combo", cod: "BAMBU-02", preco: 4449.00, full: "Impressora 3D Bambu Lab A1 Combo (AMS Lite)" },
+      { nome: "Bambu Lab A1 Mini Combo", cod: "BAMBU-01", preco: 3599.00, full: "Impressora 3D Bambu Lab A1 Mini Combo" },
       { nome: "Bico Hotend Aço 0.4mm", cod: "PECA-01", preco: 119.00, full: "Bico Hotend Aço Endurecido 0.4mm Bambu Lab" }
     ];
 
@@ -11385,8 +11385,8 @@
     const listaRapida = [
       { nome: "Filamento PLA Masterprint 1.75mm (1kg)", cod: "CÓD. 34", preco: 84.90 },
       { nome: "Filamento Bambu Lab PLA Basic RFID (1kg)", cod: "CÓD. 137", preco: 139.90 },
-      { nome: "Impressora 3D Bambu Lab A1 Combo (AMS Lite)", cod: "BAMBU-02", preco: 4049.00 },
-      { nome: "Impressora 3D Bambu Lab A1 Mini Combo", cod: "BAMBU-01", preco: 2980.00 },
+      { nome: "Impressora 3D Bambu Lab A1 Combo (AMS Lite)", cod: "BAMBU-02", preco: 4449.00 },
+      { nome: "Impressora 3D Bambu Lab A1 Mini Combo", cod: "BAMBU-01", preco: 3599.00 },
       { nome: "Bico Hotend Aço Endurecido 0.4mm Bambu Lab", cod: "PECA-01", preco: 119.00 }
     ];
 
