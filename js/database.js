@@ -1382,24 +1382,71 @@
       const coresRows = rows.filter((r) => r.item_type === "filament_color");
 
       if (produtosRows.length > 0) {
-        window.SITE_DATA.catalogo = produtosRows
+        const baseFabrica = catalogo.obterBaseFabrica();
+        const baseCatalogo = Array.isArray(baseFabrica?.catalogo) ? baseFabrica.catalogo : [];
+        const basePorId = new Map(baseCatalogo.map((item) => [item.id, item]));
+        const idsNoBanco = new Set();
+
+        const mesclados = produtosRows
           .sort((a, b) => (a.ordem || 0) - (b.ordem || 0))
           .map((r) => {
+            idsNoBanco.add(r.id);
+            const baseItem = basePorId.get(r.id) || {};
             const meta = r.metadata && typeof r.metadata === "object" ? r.metadata : {};
+            const galeriaMesclada =
+              Array.isArray(meta.galeria) && meta.galeria.length > 0
+                ? meta.galeria
+                : (Array.isArray(baseItem.galeria) ? baseItem.galeria : undefined);
+            const destaquesMesclados =
+              Array.isArray(meta.destaques) && meta.destaques.length > 0
+                ? meta.destaques
+                : (Array.isArray(baseItem.destaques) ? baseItem.destaques : undefined);
+            const naCaixaMesclado =
+              Array.isArray(meta.naCaixa) && meta.naCaixa.length > 0
+                ? meta.naCaixa
+                : (Array.isArray(baseItem.naCaixa) ? baseItem.naCaixa : undefined);
+            const fichaMesclada =
+              baseItem.fichaTecnica || meta.fichaTecnica
+                ? { ...(baseItem.fichaTecnica || {}), ...(meta.fichaTecnica || {}) }
+                : undefined;
+
+            const imgBanco = r.imagem || meta.imagem || "";
+            const usarCapaHdFabrica =
+              baseItem.categoria === "impressoras" &&
+              typeof baseItem.imagem === "string" &&
+              baseItem.imagem.includes("assets/produtos/galeria/") &&
+              /^assets\/produtos\/impressora-/.test(imgBanco);
+
             return {
+              ...baseItem,
               ...meta,
               id: r.id,
-              nome: r.nome,
-              subtitulo: r.descricao || meta.subtitulo || "",
-              precoVista: r.preco || meta.precoVista || "Sob consulta",
-              precoVistaValor: Number(r.preco_valor ?? meta.precoVistaValor ?? 0),
-              imagem: r.imagem || meta.imagem || "",
-              categoria: r.categoria || meta.categoria || "pecas",
-              marca: r.marca || meta.marca || "Loja SJ 3D",
-              estoqueStatus: r.stock_status || "disponivel",
+              nome: r.nome || baseItem.nome,
+              subtitulo: r.descricao || meta.subtitulo || baseItem.subtitulo || "",
+              precoVista: r.preco || meta.precoVista || baseItem.precoVista || "Sob consulta",
+              precoVistaValor: Number(r.preco_valor ?? meta.precoVistaValor ?? baseItem.precoVistaValor ?? 0),
+              imagem: usarCapaHdFabrica ? baseItem.imagem : (imgBanco || baseItem.imagem || ""),
+              categoria: r.categoria || meta.categoria || baseItem.categoria || "pecas",
+              marca: r.marca || meta.marca || baseItem.marca || "Loja SJ 3D",
+              estoqueStatus: r.stock_status || baseItem.estoqueStatus || "disponivel",
+              ...(galeriaMesclada ? { galeria: galeriaMesclada } : {}),
+              ...(meta.descricao || baseItem.descricao ? { descricao: meta.descricao || baseItem.descricao } : {}),
+              ...(destaquesMesclados ? { destaques: destaquesMesclados } : {}),
+              ...(naCaixaMesclado ? { naCaixa: naCaixaMesclado } : {}),
+              ...(fichaMesclada ? { fichaTecnica: fichaMesclada } : {}),
               updated_at: r.updated_at || null
             };
           });
+
+        // Garante que novos itens adicionados em js/dados.js (como novas impressoras) também apareçam
+        // imediatamente mesmo antes de serem salvos na tabela public.products
+        baseCatalogo.forEach((itemBase) => {
+          if (itemBase && itemBase.id && !idsNoBanco.has(itemBase.id)) {
+            mesclados.push({ ...itemBase });
+          }
+        });
+
+        window.SITE_DATA.catalogo = mesclados;
       }
 
       if (coresRows.length > 0) {

@@ -25337,3 +25337,577 @@ tr.is-just-added {
     object-fit: contain !important;
   }
 }
+
+
+/* =========================================================================
+   GALERIA INTERATIVA DE PRODUTOS (PDP), ABAS DE DESCRIÇÃO & HOVER NOS CARDS
+   ========================================================================= */
+
+/* Hover suave para a 2ª foto nos cards de impressoras com galeria */
+.combo-image-wrap.has-hover-gallery {
+  position: relative;
+}
+
+.combo-image-wrap.has-hover-gallery img.card-img-primary {
+  transition: opacity 0.28s ease, transform 0.35s ease;
+}
+
+.combo-image-wrap.has-hover-gallery img.card-img-secondary {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 12px;
+  background: #ffffff;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s ease, transform 0.35s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .combo-filament-card:hover .combo-image-wrap.has-hover-gallery img.card-img-primary {
+    opacity: 0;
+  }
+
+  .combo-filament-card:hover .combo-image-wrap.has-hover-gallery img.card-img-secondary {
+    opacity: 1;
+  }
+}
+
+/* Palco da Galeria na PDP: miniaturas verticais à esquerda no desktop, horizontais abaixo no mobile */
+.pdp-gallery-stage.has-thumbs {
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+  margin-bottom: 10px;
+}
+
+.pdp-gallery-stage.has-thumbs .pdp-main-image-box {
+  margin-bottom: 0;
+}
+
+.pdp-gallery-thumbs {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 460px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  padding: 2px;
+}
+
+.pdp-gallery-thumb {
+  width: 72px;
+  height: 72px;
+  flex: 0 0 auto;
+  padding: 4px;
+  border-radius: 8px;
+  border: 2px solid #e2e8f0;
+  background: #ffffff;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+}
+
+.pdp-gallery-thumb:hover {
+  border-color: #f97316;
+}
+
+.pdp-gallery-thumb.active {
+  border-color: #F04E23;
+  box-shadow: 0 0 0 2px rgba(240, 78, 35, 0.18);
+}
+
+.pdp-gallery-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.pdp-gallery-zoom-box {
+  cursor: zoom-in;
+}
+
+.pdp-gallery-zoom-box img {
+  transition: transform 0.18s ease-out, filter 0.25s ease;
+  will-change: transform;
+}
+
+.pdp-gallery-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 4;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid rgba(15, 23, 42, 0.14);
+  background: rgba(255, 255, 255, 0.92);
+  color: #0f172a;
+  font-size: 1.5rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.pdp-gallery-nav:hover {
+  background: #F04E23;
+  color: #ffffff;
+  border-color: #F04E23;
+}
+
+.pdp-gallery-nav.prev {
+  left: 12px;
+}
+
+.pdp-gallery-nav.next {
+  right: 12px;
+}
+
+.pdp-gallery-counter {
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  z-index: 3;
+  background: rgba(15, 23, 42, 0.78);
+  color: #ffffff;
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  pointer-events: none;
+}
+
+.pdp-gallery-hint {
+  margin: 0 0 14px;
+  text-align: center;
+  font-size: 0.78rem;
+  color: #64748b;
+}
+
+/* Conteúdo rico das abas de Impressoras (Descrição, Destaques, O que vem na caixa) */
+.sj-pdp-rich-desc {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 18px;
+  color: #1e293b;
+  font-size: 0.96rem;
+  line-height: 1.65;
+}
+
+.sj-pdp-rich-desc p {
+  margin: 0;
+}
+
+.sj-pdp-bullet-list,
+.sj-pdp-box-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.sj-pdp-bullet-list li,
+.sj-pdp-box-list li {
+  position: relative;
+  padding: 10px 14px 10px 36px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  color: #1e293b;
+  font-size: 0.93rem;
+  line-height: 1.5;
+}
+
+.sj-pdp-bullet-list li::before {
+  content: "✓";
+  position: absolute;
+  left: 13px;
+  top: 10px;
+  color: #F04E23;
+  font-weight: 800;
+}
+
+.sj-pdp-box-list li::before {
+  content: "▪";
+  position: absolute;
+  left: 14px;
+  top: 9px;
+  color: #F04E23;
+  font-size: 1.05rem;
+}
+
+/* Lightbox tela cheia */
+.sj-pdp-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: rgba(15, 23, 42, 0.94);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.sj-pdp-lightbox.open {
+  display: flex;
+}
+
+.sj-lb-stage {
+  max-width: min(92vw, 1080px);
+  max-height: 84vh;
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sj-lb-stage img {
+  max-width: 100%;
+  max-height: calc(84vh - 24px);
+  object-fit: contain;
+  display: block;
+}
+
+.sj-lb-close {
+  position: fixed;
+  top: 16px;
+  right: 18px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  font-size: 1.8rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.sj-lb-nav {
+  position: fixed;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  font-size: 2rem;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sj-lb-nav.prev {
+  left: 16px;
+}
+
+.sj-lb-nav.next {
+  right: 16px;
+}
+
+.sj-lb-counter {
+  position: fixed;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #ffffff;
+  background: rgba(15, 23, 42, 0.72);
+  padding: 5px 14px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+@media (max-width: 768px) {
+  .pdp-gallery-stage.has-thumbs {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .pdp-gallery-stage.has-thumbs .pdp-main-image-box {
+    order: 1;
+  }
+
+  .pdp-gallery-stage.has-thumbs .pdp-gallery-thumbs {
+    order: 2;
+    flex-direction: row;
+    max-height: none;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-bottom: 4px;
+  }
+
+  .pdp-gallery-thumb {
+    width: 64px;
+    height: 64px;
+  }
+
+  .pdp-gallery-nav {
+    width: 34px;
+    height: 34px;
+    font-size: 1.3rem;
+  }
+
+  .pdp-gallery-hint {
+    font-size: 0.74rem;
+  }
+
+  .sj-lb-nav {
+    width: 38px;
+    height: 38px;
+    font-size: 1.6rem;
+  }
+}
+
+
+/* =========================================================================
+   ESTILO E-COMMERCE CLEAN PARA VITRINE E PÁGINA DE IMPRESSORAS 3D
+   ========================================================================= */
+
+/* Card de Impressora: visual limpo, centralizado, foto ampla e botão pílula */
+.combo-filament-card.is-printer-card {
+  background: #ffffff;
+  border: 1px solid #eef2f6;
+  border-radius: 16px;
+  padding: 16px 16px 20px;
+  text-align: center;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.combo-filament-card.is-printer-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 28px rgba(15, 23, 42, 0.08);
+  border-color: #e2e8f0;
+}
+
+.combo-filament-card.is-printer-card .combo-image-wrap {
+  width: 100%;
+  margin: 0 0 14px 0;
+  background: #ffffff;
+  border-radius: 12px;
+  aspect-ratio: 1 / 1;
+  border: none;
+}
+
+.combo-filament-card.is-printer-card .combo-image-wrap img {
+  padding: 10px;
+}
+
+.printer-card-pill-badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 3;
+  background: #0f172a;
+  color: #ffffff;
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 999px;
+  line-height: 1.2;
+}
+
+.printer-card-pill-badge.is-inline {
+  position: static;
+  display: inline-block;
+  margin-bottom: 8px;
+}
+
+.combo-filament-card.is-printer-card .card-fav-btn {
+  left: 10px;
+  right: auto;
+}
+
+.combo-filament-card.is-printer-card .combo-card-title {
+  text-align: center;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1.35;
+  min-height: 2.7em;
+  margin-bottom: 8px;
+}
+
+.combo-filament-card.is-printer-card .combo-card-clean-price {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  margin-bottom: 14px;
+}
+
+.combo-filament-card.is-printer-card .combo-card-clean-price strong {
+  font-size: 1.18rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.combo-filament-card.is-printer-card .clean-price-sub {
+  font-size: 0.78rem;
+  color: #64748b;
+}
+
+.combo-filament-card.is-printer-card .btn-add-to-box {
+  width: 100%;
+  border-radius: 999px;
+  background: #F04E23;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.9rem;
+  padding: 11px 18px;
+  border: none;
+  box-shadow: 0 4px 12px rgba(240, 78, 35, 0.22);
+}
+
+.combo-filament-card.is-printer-card .btn-add-to-box:hover {
+  background: #d94119;
+}
+
+/* Página da Impressora (PDP) estilo e-commerce clean */
+.pdp-main-grid.is-printer-pdp {
+  grid-template-columns: 1.12fr 0.88fr;
+  gap: 48px;
+  background: #ffffff;
+  padding: 24px;
+  border-radius: 18px;
+  border: 1px solid #eef2f6;
+}
+
+.pdp-main-grid.is-printer-pdp .pdp-main-image-box {
+  border: 1px solid #f1f5f9;
+  border-radius: 14px;
+  background: #ffffff;
+}
+
+.pdp-main-grid.is-printer-pdp .pdp-gallery-thumb {
+  border-radius: 10px;
+}
+
+.pdp-main-grid.is-printer-pdp .pdp-title {
+  font-size: clamp(1.5rem, 2.4vw, 1.95rem);
+  font-weight: 800;
+  color: #0f172a;
+  line-height: 1.22;
+  margin-bottom: 8px;
+}
+
+.pdp-main-grid.is-printer-pdp .pdp-price-card {
+  background: transparent;
+  border: none;
+  border-top: 1px solid #eef2f6;
+  border-bottom: 1px solid #eef2f6;
+  border-radius: 0;
+  padding: 16px 0;
+  margin: 14px 0 18px;
+  box-shadow: none;
+}
+
+.pdp-main-grid.is-printer-pdp .pdp-price-value {
+  font-size: 1.9rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.pdp-main-grid.is-printer-pdp .pdp-btn-add {
+  border-radius: 999px;
+  background: #F04E23;
+  font-weight: 800;
+  box-shadow: 0 6px 16px rgba(240, 78, 35, 0.24);
+}
+
+.pdp-main-grid.is-printer-pdp .pdp-btn-whatsapp-now {
+  border-radius: 999px;
+}
+
+.sj-pdp-desc-heading {
+  margin: 0 0 12px;
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.sj-pdp-desc-subhead {
+  margin: 18px 0 8px;
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.sj-pdp-desc-inline-list {
+  margin: 0 0 20px;
+  padding-left: 20px;
+  color: #334155;
+  font-size: 0.94rem;
+  line-height: 1.65;
+  display: grid;
+  gap: 5px;
+}
+
+.pdp-related-section.is-printer-related .category-section-header {
+  justify-content: center;
+  flex-direction: column;
+  gap: 10px;
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.pdp-related-section.is-printer-related .category-section-header h2 {
+  position: relative;
+  padding-bottom: 10px;
+}
+
+.pdp-related-section.is-printer-related .category-section-header h2::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  width: 44px;
+  height: 3px;
+  border-radius: 999px;
+  background: #F04E23;
+}
+
+.combo-products-row.is-printer-related-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+
+@media (max-width: 1024px) {
+  .pdp-main-grid.is-printer-pdp {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    padding: 16px;
+  }
+
+  .combo-products-row.is-printer-related-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 540px) {
+  .combo-products-row.is-printer-related-grid {
+    grid-template-columns: 1fr;
+  }
+}

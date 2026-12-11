@@ -4670,7 +4670,12 @@
         }
       }
     } else if (item.categoria === "impressoras" && !item.opcoesCustomizadas) {
-      opcoesSelect1 = ["À Vista", "10x"];
+      opcoesSelect1 =
+        Number(item.precoVistaValor || 0) > 0
+          ? ["À Vista", "10x"]
+          : (Array.isArray(item.select1Opcoes) && item.select1Opcoes.length > 0
+            ? item.select1Opcoes
+            : ["Consultar condições no WhatsApp"]);
     }
 
     const select1Html = opcoesSelect1
@@ -4791,13 +4796,11 @@
       !item.variantesDiametro &&
       Array.isArray(opcoesSelect1) &&
       opcoesSelect1.length > 1;
-    const usarChipsImpressora =
-      item.categoria === "impressoras" &&
-      Array.isArray(opcoesSelect2) &&
-      opcoesSelect2.length > 1 &&
-      !(opcoesSelect2.length === 1 && opcoesSelect2[0] === "Padrão");
+    const ehImpressoraCard = item.categoria === "impressoras";
+    const usarChipsImpressora = false;
     const mostrarSel2 =
       item.categoria !== "pecas" &&
+      !ehImpressoraCard &&
       !item.variantesDiametro &&
       !usarChipsImpressora &&
       (Boolean(item.tipoFilamento) ||
@@ -4831,9 +4834,19 @@
       `Olá Loja SJ 3D! Gostaria de consultar disponibilidade e valor de: ${tituloCard}`
     )}`;
 
+    const galeriaHoverCard =
+      !item.tipoFilamento && Array.isArray(item.galeria) && item.galeria.length > 1
+        ? String(item.galeria[1] || "").trim()
+        : "";
+
+    const tagDestaqueCardHtml =
+      ehImpressoraCard && item.tagDestaque
+        ? `<span class="printer-card-pill-badge">${escaparHtml(item.tagDestaque)}</span>`
+        : "";
+
     return `
       <article
-        class="combo-filament-card ${ehEsgotado ? "is-out-of-stock" : ""}"
+        class="combo-filament-card ${ehImpressoraCard ? "is-printer-card" : ""} ${ehEsgotado ? "is-out-of-stock" : ""}"
         data-item-id="${item.id}"
         ${dadosImp
         ? `data-vista-txt="${dadosImp.vistaTexto}" data-vista-sub="${dadosImp.vistaSub}" data-parc-main="${dadosImp.parceladoMain}" data-parc-sub="${dadosImp.parceladoSub}"`
@@ -4844,7 +4857,8 @@
           Editar
         </button>
 
-        <div class="combo-image-wrap" data-open-modal="${item.id}" title="Ver detalhes de ${escaparHtml(tituloCard)}">
+        <div class="combo-image-wrap ${galeriaHoverCard ? "has-hover-gallery" : ""}" data-open-modal="${item.id}" title="Ver detalhes de ${escaparHtml(tituloCard)}">
+          ${tagDestaqueCardHtml}
           <button type="button" class="card-fav-btn ${isFavorito(item.id) ? "active" : ""}" data-toggle-fav="${item.id}" aria-label="Favoritar ${escaparHtml(tituloCard)}" title="Guardar nos Favoritos">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="${isFavorito(item.id) ? "#f04e23" : "none"}" stroke="${isFavorito(item.id) ? "#f04e23" : "#64748b"}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
@@ -4858,10 +4872,14 @@
             id="img-${item.id}"
             width="400"
             height="400"
-            class="${item.tipoFilamento ? "cover-img" : ""}"
+            class="${item.tipoFilamento ? "cover-img" : ""}${galeriaHoverCard ? " card-img-primary" : ""}"
             style="filter: ${filtroInicial};"
             loading="lazy"
           />
+          ${galeriaHoverCard
+        ? `<img src="${escaparHtml(galeriaHoverCard)}" alt="" aria-hidden="true" width="400" height="400" class="card-img-secondary" loading="lazy" />`
+        : ""
+      }
         </div>
 
         <h3 class="combo-card-title" data-open-modal="${item.id}">${tituloCard}</h3>
@@ -9032,8 +9050,34 @@
         `
           : "";
 
-    // Sem botões redundantes "Rolo + Peça / Peça do Catálogo" nem miniatura repetida
-    const thumbsHtml = "";
+    // Galeria interativa para produtos com múltiplas fotos (ex.: Impressoras 3D)
+    const galeriaPdp =
+      !item.tipoFilamento && Array.isArray(item.galeria) && item.galeria.length > 1
+        ? item.galeria.filter((src) => typeof src === "string" && src.trim().length > 0)
+        : [];
+    const temGaleriaPdp = galeriaPdp.length > 1;
+    const imgPrincipalGaleria = temGaleriaPdp ? galeriaPdp[0] : imgPrincipalSrc;
+    const thumbsHtml = temGaleriaPdp
+      ? `
+        <div class="pdp-gallery-thumbs" id="pdp-gallery-thumbs" role="list" aria-label="Miniaturas do produto">
+          ${galeriaPdp
+        .map(
+          (src, idx) => `
+            <button
+              type="button"
+              class="pdp-gallery-thumb ${idx === 0 ? "active" : ""}"
+              data-pdp-gallery-idx="${idx}"
+              aria-label="Ver foto ${idx + 1} de ${galeriaPdp.length} de ${escaparHtml(tituloPagina)}"
+              aria-pressed="${idx === 0 ? "true" : "false"}"
+            >
+              <img src="${escaparHtml(src)}" alt="${escaparHtml(tituloPagina)} — foto ${idx + 1}" loading="lazy" />
+            </button>
+          `
+        )
+        .join("")}
+        </div>
+      `
+      : "";
 
     // Blocos limpos de parâmetros abaixo da dobra (estilo Anycubic)
     const fichasEntries = Object.entries(item.fichaTecnica || {});
@@ -9057,7 +9101,7 @@
       ? []
       : window.SITE_DATA.catalogo
         .filter((i) => i.categoria === item.categoria && i.id !== item.id)
-        .slice(0, 3);
+        .slice(0, item.categoria === "impressoras" ? 4 : 3);
 
     pdpView.innerHTML = `
       <!-- Topo: Breadcrumb + Voltar ao Catálogo -->
@@ -9216,27 +9260,37 @@
         </div>
       ` : `
         <!-- Grade Principal de 2 Colunas (Galeria Esquerda + Configurador Direita) -->
-        <div class="pdp-main-grid">
+        <div class="pdp-main-grid ${item.categoria === "impressoras" ? "is-printer-pdp" : ""}">
 
         <!-- COLUNA ESQUERDA: GALERIA CLEAN -->
         <div class="pdp-gallery-col">
-          <div class="pdp-main-image-box">
-            <span class="pdp-origin-badge">Pronta Entrega • Umuarama PR</span>
-            ${codAtual
-        ? `<span class="pdp-cod-floating" id="pdp-gallery-cod">${codAtual}</span>`
+          <div class="pdp-gallery-stage ${temGaleriaPdp ? "has-thumbs" : ""}">
+            ${thumbsHtml}
+            <div class="pdp-main-image-box ${temGaleriaPdp ? "pdp-gallery-zoom-box" : ""}" id="pdp-main-image-box">
+              ${item.categoria === "impressoras" ? "" : `<span class="pdp-origin-badge">Pronta Entrega • Umuarama PR</span>`}
+              ${codAtual
+        ? `<span class="pdp-cod-floating" id="pdp-gallery-cod">${escaparHtml(codAtual)}</span>`
         : ""
       }
-            <img
-              src="${imgPrincipalSrc}"
-              alt="${tituloPagina}"
-              id="pdp-main-img"
-              class="${item.tipoFilamento ? "cover-img" : ""}"
-              style="filter: ${filtroPrincipal};"
-              onerror="this.onerror=null; this.src='assets/produtos/pla-maxprint.jpg';"
-            />
+              ${temGaleriaPdp
+        ? `
+                <button type="button" class="pdp-gallery-nav prev" id="pdp-gallery-prev" aria-label="Foto anterior">‹</button>
+                <button type="button" class="pdp-gallery-nav next" id="pdp-gallery-next" aria-label="Próxima foto">›</button>
+                <span class="pdp-gallery-counter" id="pdp-gallery-counter">1 / ${galeriaPdp.length}</span>
+              `
+        : ""
+      }
+              <img
+                src="${escaparHtml(imgPrincipalGaleria)}"
+                alt="${escaparHtml(tituloPagina)}"
+                id="pdp-main-img"
+                class="${item.tipoFilamento ? "cover-img" : ""}"
+                style="filter: ${filtroPrincipal};"
+                onerror="this.onerror=null; this.src='assets/produtos/pla-maxprint.jpg';"
+              />
+            </div>
           </div>
-
-          ${thumbsHtml}
+          ${temGaleriaPdp ? `<p class="pdp-gallery-hint">Clique na imagem para ampliar</p>` : ""}
 
           <div class="pdp-trust-strip">
             <div class="pdp-trust-item">
@@ -9254,8 +9308,12 @@
           </div>
         </div>
 
-        <!-- COLUNA DIREITA: CONFIGURADOR ESTILO ANYCUBIC -->
+        <!-- COLUNA DIREITA: CONFIGURADOR -->
         <div class="pdp-info-col">
+          ${item.categoria === "impressoras" && item.tagDestaque
+        ? `<div class="pdp-printer-top-badge-row"><span class="printer-card-pill-badge is-inline">${escaparHtml(item.tagDestaque)}</span></div>`
+        : ""
+      }
           <div class="pdp-meta-row">
             <span class="pdp-brand-badge">${marcaAtual === "MaxPrint" ? "Masterprint" : marcaAtual}</span>
             <span class="pdp-stock-status" id="pdp-stock-status-badge">● Em estoque para envio / retirada</span>
@@ -9287,7 +9345,7 @@
           ` : `
           <div class="pdp-price-card">
             <div class="pdp-price-main-row">
-              <span class="pdp-price-label" id="pdp-price-label">${item.tipoFilamento ? "1 KG" : "À VISTA"}</span>
+              <span class="pdp-price-label" id="pdp-price-label">${item.tipoFilamento ? "1 KG" : (Number(item.precoVistaValor || 0) > 0 ? "À VISTA" : "DISPONIBILIDADE")}</span>
               <strong class="pdp-price-value" id="pdp-price-val">${precoTextoAtual}</strong>
               ${codAtual
         ? `<span class="pdp-cod-pill" id="pdp-info-cod">${codAtual}</span>`
@@ -9366,7 +9424,72 @@
         </button>
       </div>
 
-      <!-- ABAIXO DA DOBRA: ABAS ACESSÍVEIS (DESCRIÇÃO / ESPECIFICAÇÕES / COMPATIBILIDADE) -->
+      <!-- ABAIXO DA DOBRA: ABAS ACESSÍVEIS -->
+      ${(item.descricao || (Array.isArray(item.destaques) && item.destaques.length > 0) || (Array.isArray(item.naCaixa) && item.naCaixa.length > 0)) ? `
+      <section class="pdp-specs-section sj-pdp-tabs-section" aria-label="Informações detalhadas do produto">
+        <div class="sj-pdp-tablist" role="tablist" aria-label="Detalhes do produto">
+          <button type="button" class="sj-pdp-tab-btn active" role="tab" id="pdp-tab-btn-desc" data-tab-panel="pdp-panel-desc" aria-selected="true" tabindex="0">Descrição</button>
+          <button type="button" class="sj-pdp-tab-btn" role="tab" id="pdp-tab-btn-destaques" data-tab-panel="pdp-panel-destaques" aria-selected="false" tabindex="-1">Destaques</button>
+          <button type="button" class="sj-pdp-tab-btn" role="tab" id="pdp-tab-btn-caixa" data-tab-panel="pdp-panel-caixa" aria-selected="false" tabindex="-1">O que vem na caixa</button>
+          <button type="button" class="sj-pdp-tab-btn" role="tab" id="pdp-tab-btn-spec" data-tab-panel="pdp-panel-spec" aria-selected="false" tabindex="-1">Ficha técnica</button>
+        </div>
+
+        <div class="sj-pdp-tabpanel" role="tabpanel" id="pdp-panel-desc" aria-labelledby="pdp-tab-btn-desc">
+          <div class="sj-pdp-tab-inner">
+            <h3 class="sj-pdp-desc-heading">${escaparHtml(tituloPagina)}</h3>
+            <div class="sj-pdp-rich-desc">
+              ${String(item.descricao || item.subtitulo || "")
+          .split(/\n\s*\n/)
+          .filter((p) => p.trim())
+          .map((p) => `<p>${escaparHtml(p.trim())}</p>`)
+          .join("")}
+            </div>
+            ${Array.isArray(item.destaques) && item.destaques.length > 0 ? `
+              <h4 class="sj-pdp-desc-subhead">Principais Benefícios</h4>
+              <ul class="sj-pdp-desc-inline-list">
+                ${item.destaques.map((d) => `<li>${escaparHtml(d)}</li>`).join("")}
+              </ul>
+            ` : ""}
+            <div class="pdp-metrics-grid">
+              ${metricasRapidas.map((m) => `
+                <div class="pdp-metric-box">
+                  <span>${escaparHtml(m.label)}</span>
+                  <strong>${escaparHtml(m.val)}</strong>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        </div>
+
+        <div class="sj-pdp-tabpanel" role="tabpanel" id="pdp-panel-destaques" aria-labelledby="pdp-tab-btn-destaques" hidden>
+          <div class="sj-pdp-tab-inner">
+            <ul class="sj-pdp-bullet-list">
+              ${(Array.isArray(item.destaques) ? item.destaques : []).map((d) => `<li>${escaparHtml(d)}</li>`).join("")}
+            </ul>
+          </div>
+        </div>
+
+        <div class="sj-pdp-tabpanel" role="tabpanel" id="pdp-panel-caixa" aria-labelledby="pdp-tab-btn-caixa" hidden>
+          <div class="sj-pdp-tab-inner">
+            <ul class="sj-pdp-box-list">
+              ${(Array.isArray(item.naCaixa) ? item.naCaixa : []).map((c) => `<li>${escaparHtml(c)}</li>`).join("")}
+            </ul>
+          </div>
+        </div>
+
+        <div class="sj-pdp-tabpanel" role="tabpanel" id="pdp-panel-spec" aria-labelledby="pdp-tab-btn-spec" hidden>
+          <div class="sj-pdp-tab-inner">
+            <div class="pdp-spec-table-wrap">
+              <table class="pdp-spec-table">
+                <tbody>
+                  ${fichasEntries.map(([k, v]) => `<tr><th>${escaparHtml(k)}</th><td>${escaparHtml(v)}</td></tr>`).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+      ` : `
       <section class="pdp-specs-section sj-pdp-tabs-section" aria-label="Informações detalhadas do produto">
         <div class="sj-pdp-tablist" role="tablist" aria-label="Detalhes do produto">
           <button type="button" class="sj-pdp-tab-btn active" role="tab" id="pdp-tab-btn-desc" data-tab-panel="pdp-panel-desc" aria-selected="true" tabindex="0">Descrição</button>
@@ -9405,14 +9528,15 @@
             <div class="sj-pdp-compat-box">
               <strong>Compatibilidade e Suporte</strong>
               <p>${item.tipoFilamento
-        ? (isBambu
-          ? "Compatível nativamente com Bambu Lab AMS, AMS Lite e AMS 2 Pro via leitura RFID automática (1,75 mm), além de funcionar normalmente em outras impressoras FDM."
-          : "Diâmetro universal de 1,75 mm compatível com Bambu Lab A1 / A1 Mini / P1 / X1 / P2S, Creality, Anycubic, Prusa, Flashforge, Snapmaker e demais impressoras FDM.")
-        : escaparHtml(item.compatibilidade || item.fichaTecnica?.["Compatibilidade"] || "Atendimento técnico, retirada na loja e entrega em Umuarama — PR (Av. Portugal, 6759).")}</p>
+          ? (isBambu
+            ? "Compatível nativamente com Bambu Lab AMS, AMS Lite e AMS 2 Pro via leitura RFID automática (1,75 mm), além de funcionar normalmente em outras impressoras FDM."
+            : "Diâmetro universal de 1,75 mm compatível com Bambu Lab A1 / A1 Mini / P1 / X1 / P2S, Creality, Anycubic, Prusa, Flashforge, Snapmaker e demais impressoras FDM.")
+          : escaparHtml(item.compatibilidade || item.fichaTecnica?.["Compatibilidade"] || "Atendimento técnico, retirada na loja e entrega em Umuarama — PR (Av. Portugal, 6759).")}</p>
             </div>
           </div>
         </div>
       </section>
+      `}
 
       ${(() => {
         const relacionadosExibir = relacionados.length > 0
@@ -9422,12 +9546,12 @@
             .slice(0, 3);
         if (relacionadosExibir.length === 0) return "";
         return `
-          <div class="pdp-related-section">
+          <div class="pdp-related-section ${item.categoria === "impressoras" ? "is-printer-related" : ""}">
             <div class="category-section-header">
-              <h2>Você também pode gostar</h2>
+              <h2>${item.categoria === "impressoras" ? "Produtos relacionados" : "Você também pode gostar"}</h2>
               <button type="button" class="pdp-back-btn" id="pdp-see-all-btn">Ver todos →</button>
             </div>
-            <div class="combo-products-row">
+            <div class="combo-products-row ${item.categoria === "impressoras" ? "is-printer-related-grid" : ""}">
               ${relacionadosExibir.map((rel) => gerarCardHTML(rel)).join("")}
             </div>
           </div>
@@ -9910,6 +10034,192 @@
         }
       });
     });
+
+    // Galeria interativa da PDP (miniaturas, setas, swipe no celular, hover zoom no desktop e lightbox tela cheia)
+    if (temGaleriaPdp) {
+      let idxFotoAtiva = 0;
+      const mainImgBox = document.getElementById("pdp-main-image-box");
+      const mainImgEl = document.getElementById("pdp-main-img");
+      const counterEl = document.getElementById("pdp-gallery-counter");
+      const thumbBtns = Array.from(pdpView.querySelectorAll("[data-pdp-gallery-idx]"));
+
+      function atualizarFotoGaleria(novoIdx) {
+        idxFotoAtiva = (novoIdx + galeriaPdp.length) % galeriaPdp.length;
+        if (mainImgEl) {
+          mainImgEl.src = galeriaPdp[idxFotoAtiva];
+          mainImgEl.style.transform = "";
+          mainImgEl.style.transformOrigin = "";
+        }
+        if (counterEl) {
+          counterEl.textContent = `${idxFotoAtiva + 1} / ${galeriaPdp.length}`;
+        }
+        thumbBtns.forEach((btn, i) => {
+          const ativo = i === idxFotoAtiva;
+          btn.classList.toggle("active", ativo);
+          btn.setAttribute("aria-pressed", ativo ? "true" : "false");
+          if (ativo && typeof btn.scrollIntoView === "function") {
+            btn.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
+          }
+        });
+      }
+
+      thumbBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          atualizarFotoGaleria(Number(btn.dataset.pdpGalleryIdx || 0));
+        });
+      });
+
+      document.getElementById("pdp-gallery-prev")?.addEventListener("click", (e) => {
+        e.stopPropagation();
+        atualizarFotoGaleria(idxFotoAtiva - 1);
+      });
+
+      document.getElementById("pdp-gallery-next")?.addEventListener("click", (e) => {
+        e.stopPropagation();
+        atualizarFotoGaleria(idxFotoAtiva + 1);
+      });
+
+      // Hover zoom suave no desktop (dispositivos com ponteiro fino)
+      if (mainImgBox && mainImgEl) {
+        const podeHoverZoom = () =>
+          window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+        mainImgBox.addEventListener("mousemove", (e) => {
+          if (!podeHoverZoom()) return;
+          if (e.target && e.target.closest && e.target.closest(".pdp-gallery-nav")) {
+            mainImgEl.style.transform = "";
+            return;
+          }
+          const rect = mainImgBox.getBoundingClientRect();
+          const xPct = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
+          const yPct = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
+          mainImgEl.style.transformOrigin = `${xPct.toFixed(1)}% ${yPct.toFixed(1)}%`;
+          mainImgEl.style.transform = "scale(1.85)";
+        });
+
+        mainImgBox.addEventListener("mouseleave", () => {
+          mainImgEl.style.transform = "";
+          mainImgEl.style.transformOrigin = "";
+        });
+
+        // Swipe horizontal no celular
+        let touchStartX = 0;
+        let touchStartY = 0;
+        mainImgBox.addEventListener(
+          "touchstart",
+          (e) => {
+            if (!e.touches || e.touches.length !== 1) return;
+            touchStartX = e.touches[0].clientX;
+            touchStartY = e.touches[0].clientY;
+          },
+          { passive: true }
+        );
+        mainImgBox.addEventListener(
+          "touchend",
+          (e) => {
+            if (!e.changedTouches || e.changedTouches.length !== 1) return;
+            const dx = e.changedTouches[0].clientX - touchStartX;
+            const dy = e.changedTouches[0].clientY - touchStartY;
+            if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+              atualizarFotoGaleria(dx < 0 ? idxFotoAtiva + 1 : idxFotoAtiva - 1);
+            }
+          },
+          { passive: true }
+        );
+
+        // Lightbox tela cheia ao clicar/tocar na foto principal
+        function abrirLightboxGaleria() {
+          let lb = document.getElementById("sj-pdp-lightbox");
+          if (!lb) {
+            lb = document.createElement("div");
+            lb.id = "sj-pdp-lightbox";
+            lb.className = "sj-pdp-lightbox";
+            lb.setAttribute("role", "dialog");
+            lb.setAttribute("aria-modal", "true");
+            lb.setAttribute("aria-label", "Visualização ampliada da foto do produto");
+            lb.innerHTML = `
+              <button type="button" class="sj-lb-close" id="sj-lb-close" aria-label="Fechar ampliação">×</button>
+              <button type="button" class="sj-lb-nav prev" id="sj-lb-prev" aria-label="Foto anterior">‹</button>
+              <div class="sj-lb-stage">
+                <img id="sj-lb-img" src="" alt="" />
+              </div>
+              <button type="button" class="sj-lb-nav next" id="sj-lb-next" aria-label="Próxima foto">›</button>
+              <div class="sj-lb-counter" id="sj-lb-counter"></div>
+            `;
+            document.body.appendChild(lb);
+          }
+
+          const lbImg = lb.querySelector("#sj-lb-img");
+          const lbCounter = lb.querySelector("#sj-lb-counter");
+          const lbClose = lb.querySelector("#sj-lb-close");
+          const lbPrev = lb.querySelector("#sj-lb-prev");
+          const lbNext = lb.querySelector("#sj-lb-next");
+
+          function syncLightbox() {
+            if (lbImg) {
+              lbImg.src = galeriaPdp[idxFotoAtiva];
+              lbImg.alt = `${tituloPagina} — foto ${idxFotoAtiva + 1}`;
+            }
+            if (lbCounter) {
+              lbCounter.textContent = `${idxFotoAtiva + 1} / ${galeriaPdp.length}`;
+            }
+          }
+
+          function fecharLightbox() {
+            lb.classList.remove("open");
+            document.removeEventListener("keydown", onLbKey);
+          }
+
+          function onLbKey(ev) {
+            if (ev.key === "Escape") fecharLightbox();
+            else if (ev.key === "ArrowRight") {
+              atualizarFotoGaleria(idxFotoAtiva + 1);
+              syncLightbox();
+            } else if (ev.key === "ArrowLeft") {
+              atualizarFotoGaleria(idxFotoAtiva - 1);
+              syncLightbox();
+            }
+          }
+
+          lbClose.onclick = fecharLightbox;
+          lbPrev.onclick = (ev) => {
+            ev.stopPropagation();
+            atualizarFotoGaleria(idxFotoAtiva - 1);
+            syncLightbox();
+          };
+          lbNext.onclick = (ev) => {
+            ev.stopPropagation();
+            atualizarFotoGaleria(idxFotoAtiva + 1);
+            syncLightbox();
+          };
+          lb.onclick = (ev) => {
+            if (ev.target === lb) fecharLightbox();
+          };
+
+          let lbTouchX = 0;
+          lb.ontouchstart = (ev) => {
+            if (ev.touches && ev.touches.length === 1) lbTouchX = ev.touches[0].clientX;
+          };
+          lb.ontouchend = (ev) => {
+            if (!ev.changedTouches || ev.changedTouches.length !== 1) return;
+            const dx = ev.changedTouches[0].clientX - lbTouchX;
+            if (Math.abs(dx) > 40) {
+              atualizarFotoGaleria(dx < 0 ? idxFotoAtiva + 1 : idxFotoAtiva - 1);
+              syncLightbox();
+            }
+          };
+
+          syncLightbox();
+          lb.classList.add("open");
+          document.addEventListener("keydown", onLbKey);
+        }
+
+        mainImgBox.addEventListener("click", (e) => {
+          if (e.target && e.target.closest && e.target.closest(".pdp-gallery-nav")) return;
+          abrirLightboxGaleria();
+        });
+      }
+    }
 
     // Vincula também os cards da seção "Você também pode gostar" no rodapé da PDP
     const relatedContainer = pdpView.querySelector(".pdp-related-section");

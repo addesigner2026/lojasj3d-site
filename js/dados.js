@@ -528,13 +528,34 @@ window.SITE_DATA = {
       tagDestaque: "ESCOLHA INTELIGENTE",
       nome: "Bambu Lab A1 MINI",
       subtitulo: "CUSTO-BENEFÍCIO • COMPACTA",
-      precoVista: "R$ 2.100,00",
-      precoVistaValor: 2100.00,
-      precoParcelado: "ou 10x de R$ 235,01",
-      imagem: "assets/produtos/impressora-a1_mini.jpg",
+      precoVista: "R$ 2.087,10",
+      precoVistaValor: 2087.10,
+      precoParcelado: "ou 10x de R$ 231,90",
+      imagem: "assets/produtos/galeria/imp-bambu-a1-mini/imp-bambu-a1-mini-01.jpg",
+      galeria: [
+        "assets/produtos/galeria/imp-bambu-a1-mini/imp-bambu-a1-mini-01.jpg",
+        "assets/produtos/galeria/imp-bambu-a1-mini/imp-bambu-a1-mini-02.jpg",
+        "assets/produtos/galeria/imp-bambu-a1-mini/imp-bambu-a1-mini-03.jpg"
+      ],
+      descricao: "A Bambu Lab A1 Mini é a porta de entrada mais rápida e descomplicada para quem quer imprimir em 3D com acabamento profissional sem ocupar muito espaço na bancada. Ela já sai da caixa praticamente pronta para uso e faz sozinha o nivelamento da mesa, a compensação de vibração e a calibração de fluxo antes de cada trabalho.\n\nNa Loja SJ 3D, revenda autorizada Bambu Lab em Umuarama-PR, você compra sua A1 Mini com orientação real na escolha de filamentos, peças de reposição à pronta entrega e suporte técnico próprio para começar a produzir no mesmo dia.",
+      destaques: [
+        "Pronta para imprimir em minutos com calibração 100% automática (mesa, vibração e fluxo)",
+        "Velocidade de até 500 mm/s e aceleração de 10.000 mm/s² com operação silenciosa",
+        "Troca rápida de bico sem ferramentas (sistema Quick-Swap All-Metal até 300 °C)",
+        "Volume compacto de 180 × 180 × 180 mm ideal para miniaturas, brindes, peças técnicas e protótipos",
+        "Preparada para receber o AMS Lite no futuro caso queira evoluir para 4 cores"
+      ],
+      naCaixa: [
+        "Impressora 3D Bambu Lab A1 Mini pré-montada",
+        "Placa magnética PEI texturizada",
+        "Bico de aço inoxidável 0,4 mm instalado",
+        "Suporte de carretel e tubo PTFE",
+        "Kit básico de ferramentas, lubrificante e amostra de filamento",
+        "Cabo de energia e guia rápido"
+      ],
       select1Opcoes: [
-        "À Vista (R$ 2.100,00)",
-        "10x de R$ 235,01"
+        "À Vista no PIX (R$ 2.087,10)",
+        "10x de R$ 231,90 (Total R$ 2.319,00)"
       ],
       select2Opcoes: [
         "Somente Impressora A1 Mini",
@@ -545,10 +566,16 @@ window.SITE_DATA = {
       fichaTecnica: {
         "Modelo Oficial": "Bambu Lab A1 Mini",
         "Categoria Loja SJ": "Comece a Criar • Custo-Benefício • Compacta",
-        "Condição à Vista": "R$ 2.100,00",
-        "Parcelamento": "10x de R$ 235,01",
+        "Condição à Vista": "R$ 2.087,10 no PIX",
+        "Parcelamento": "10x de R$ 231,90 (Cartão: R$ 2.319,00)",
         "Volume de Impressão": "180 × 180 × 180 mm³",
-        "Velocidade e Calibração": "Até 500 mm/s • Nivelamento e Fluxo 100% Automáticos"
+        "Velocidade Máxima": "Até 500 mm/s (aceleração até 10.000 mm/s²)",
+        "Hotend e Bico": "All-Metal Quick-Swap até 300 °C • Bico 0,4 mm incluso (opcional 0,2 / 0,6 / 0,8 mm)",
+        "Vazão Máxima do Hotend": "28 mm³/s",
+        "Mesa Aquecida": "Até 80 °C com Placa PEI Texturizada magnética",
+        "Materiais Recomendados": "PLA, PETG, TPU e PVA",
+        "Conectividade": "Wi-Fi, cartão microSD, Bambu Studio (PC) e Bambu Handy (App)",
+        "Tensão": "Bivolt (100–240 VAC, 50/60 Hz)"
       }
     },
     {
@@ -559,13 +586,35 @@ window.SITE_DATA = {
       tagDestaque: "SUBA DE NÍVEL",
       nome: "Bambu Lab A1 MINI COMBO",
       subtitulo: "MULTICOR • MAIS CRIATIVIDADE",
-      precoVista: "R$ 3.599,00",
-      precoVistaValor: 3599.00,
-      precoParcelado: "ou 10x de R$ 402,76",
-      imagem: "assets/produtos/impressora-a1_mini_combo.jpg",
+      precoVista: "R$ 3.509,10",
+      precoVistaValor: 3509.10,
+      precoParcelado: "ou 10x de R$ 389,90",
+      imagem: "assets/produtos/galeria/imp-bambu-a1-mini-combo/imp-bambu-a1-mini-combo-01.jpg",
+      galeria: [
+        "assets/produtos/galeria/imp-bambu-a1-mini-combo/imp-bambu-a1-mini-combo-01.jpg",
+        "assets/produtos/galeria/imp-bambu-a1-mini-combo/imp-bambu-a1-mini-combo-02.jpg",
+        "assets/produtos/galeria/imp-bambu-a1-mini-combo/imp-bambu-a1-mini-combo-03.jpg",
+        "assets/produtos/galeria/imp-bambu-a1-mini-combo/imp-bambu-a1-mini-combo-04.jpg"
+      ],
+      descricao: "A Bambu Lab A1 Mini Combo une a agilidade da A1 Mini com o sistema AMS Lite de 4 cores já incluso no conjunto. Com ela, você imprime peças coloridas, logotipos, chaveiros, bonecos e suportes destacáveis automaticamente, sem pausas manuais para trocar carretel.\n\nComprando na Loja SJ 3D em Umuarama-PR, você conta com revenda autorizada Bambu Lab, estoque local de filamentos Masterprint e Bambu Lab RFID compatíveis com o AMS Lite e suporte técnico da nossa equipe para tirar o máximo da impressão multicor.",
+      destaques: [
+        "Sistema multicor AMS Lite incluso para até 4 cores simultâneas com leitor RFID",
+        "Calibração automática completa de mesa, fluxo e compensação ativa de vibração",
+        "Velocidade de até 500 mm/s com troca rápida de bico Quick-Swap sem ferramentas",
+        "Ideal para brindes personalizados, colecionáveis, peças coloridas e pequenos negócios",
+        "Backup automático de filamento: se um rolo acabar, o AMS continua no próximo carretel igual"
+      ],
+      naCaixa: [
+        "Impressora 3D Bambu Lab A1 Mini pré-montada",
+        "Unidade multicor AMS Lite com suporte e 4 tubos PTFE",
+        "Placa magnética PEI texturizada",
+        "Bico de aço inoxidável 0,4 mm instalado",
+        "Kit básico de ferramentas, lubrificante e acessórios de montagem",
+        "Cabo de energia e guia rápido"
+      ],
       select1Opcoes: [
-        "À Vista (R$ 3.599,00)",
-        "10x de R$ 402,76"
+        "À Vista no PIX (R$ 3.509,10)",
+        "10x de R$ 389,90 (Total R$ 3.899,00)"
       ],
       select2Opcoes: [
         "A1 Mini + AMS Lite (4 Cores)",
@@ -576,10 +625,16 @@ window.SITE_DATA = {
       fichaTecnica: {
         "Modelo Oficial": "Bambu Lab A1 Mini Combo (com AMS Lite)",
         "Categoria Loja SJ": "Comece a Criar • Multicor • Mais Criatividade",
-        "Condição à Vista": "R$ 3.599,00",
-        "Parcelamento": "10x de R$ 402,76",
+        "Condição à Vista": "R$ 3.509,10 no PIX",
+        "Parcelamento": "10x de R$ 389,90 (Cartão: R$ 3.899,00)",
         "Volume de Impressão": "180 × 180 × 180 mm³",
-        "Sistema Multicor": "AMS Lite para 4 cores incluso com leitor RFID"
+        "Sistema Multicor": "AMS Lite para 4 cores incluso com leitura RFID automática",
+        "Velocidade Máxima": "Até 500 mm/s (aceleração até 10.000 mm/s²)",
+        "Hotend e Bico": "All-Metal Quick-Swap até 300 °C • Bico 0,4 mm incluso",
+        "Mesa Aquecida": "Até 80 °C com Placa PEI Texturizada magnética",
+        "Materiais Recomendados": "PLA, PETG, TPU (carretel externo) e PVA",
+        "Conectividade": "Wi-Fi, cartão microSD, Bambu Studio (PC) e Bambu Handy (App)",
+        "Tensão": "Bivolt (100–240 VAC, 50/60 Hz)"
       }
     },
     {
@@ -590,13 +645,35 @@ window.SITE_DATA = {
       tagDestaque: "ESCOLHA INTELIGENTE",
       nome: "Bambu Lab A1",
       subtitulo: "MAIS ÁREA • MAIS PRODUTIVIDADE",
-      precoVista: "R$ 3.099,00",
-      precoVistaValor: 3099.00,
-      precoParcelado: "ou 10x de R$ 346,80",
-      imagem: "assets/produtos/impressora-a1.jpg",
+      precoVista: "R$ 2.915,10",
+      precoVistaValor: 2915.10,
+      precoParcelado: "ou 10x de R$ 323,90",
+      imagem: "assets/produtos/galeria/imp-bambu-a1-normal/imp-bambu-a1-normal-01.jpg",
+      galeria: [
+        "assets/produtos/galeria/imp-bambu-a1-normal/imp-bambu-a1-normal-01.jpg",
+        "assets/produtos/galeria/imp-bambu-a1-normal/imp-bambu-a1-normal-02.jpg",
+        "assets/produtos/galeria/imp-bambu-a1-normal/imp-bambu-a1-normal-03.jpg",
+        "assets/produtos/galeria/imp-bambu-a1-normal/imp-bambu-a1-normal-04.jpg"
+      ],
+      descricao: "A Bambu Lab A1 entrega volume de impressão completo de 256 × 256 × 256 mm aliado à velocidade e precisão que tornaram a linha A1 referência no mercado. É a escolha certa para quem quer produzir peças maiores, lotes em série ou protótipos funcionais com consistência de primeira camada.\n\nNa Loja SJ 3D em Umuarama-PR, você adquire a A1 com garantia de revenda autorizada Bambu Lab, peças originais como bicos, hotends e placas PEI em estoque e suporte técnico especializado sempre que precisar.",
+      destaques: [
+        "Área útil generosa de 256 × 256 × 256 mm para peças grandes ou várias peças por mesa",
+        "Nivelamento automático, calibração ativa de fluxo e cancelamento ativo de ruído do motor",
+        "Velocidade de até 500 mm/s e aceleração de 10.000 mm/s² com trilhos metálicos lineares",
+        "Hotend All-Metal Quick-Swap até 300 °C com troca rápida de bico sem ferramentas",
+        "Mesa aquecida até 100 °C com placa PEI texturizada e pronta para upgrade de AMS Lite"
+      ],
+      naCaixa: [
+        "Impressora 3D Bambu Lab A1",
+        "Placa magnética PEI texturizada 256 × 256 mm",
+        "Bico de aço inoxidável 0,4 mm instalado",
+        "Suporte de carretel e tubo PTFE",
+        "Kit de ferramentas, lubrificante e acessórios de montagem",
+        "Cabo de energia e manual rápido"
+      ],
       select1Opcoes: [
-        "À Vista (R$ 3.099,00)",
-        "10x de R$ 346,80"
+        "À Vista no PIX (R$ 2.915,10)",
+        "10x de R$ 323,90 (Total R$ 3.239,00)"
       ],
       select2Opcoes: [
         "Somente Impressora A1 (256³ mm)",
@@ -607,10 +684,16 @@ window.SITE_DATA = {
       fichaTecnica: {
         "Modelo Oficial": "Bambu Lab A1",
         "Categoria Loja SJ": "Evolua sua Produção • Mais Área • Mais Produtividade",
-        "Condição à Vista": "R$ 3.099,00",
-        "Parcelamento": "10x de R$ 346,80",
+        "Condição à Vista": "R$ 2.915,10 no PIX",
+        "Parcelamento": "10x de R$ 323,90 (Cartão: R$ 3.239,00)",
         "Volume de Impressão": "256 × 256 × 256 mm³",
-        "Mesa Aquecida": "Até 100 °C com Placa PEI Texturizada inclusa"
+        "Velocidade Máxima": "Até 500 mm/s (aceleração até 10.000 mm/s²)",
+        "Hotend e Bico": "All-Metal Quick-Swap até 300 °C • Bico 0,4 mm incluso (opcional 0,2 / 0,6 / 0,8 mm)",
+        "Vazão Máxima do Hotend": "28 mm³/s",
+        "Mesa Aquecida": "Até 100 °C com Placa PEI Texturizada inclusa",
+        "Materiais Recomendados": "PLA, PETG, TPU e PVA",
+        "Conectividade": "Wi-Fi, cartão microSD, Bambu Studio (PC) e Bambu Handy (App)",
+        "Tensão": "Bivolt (100–240 VAC, 50/60 Hz)"
       }
     },
     {
@@ -621,13 +704,35 @@ window.SITE_DATA = {
       tagDestaque: "SUBA DE NÍVEL",
       nome: "Bambu Lab A1 COMBO",
       subtitulo: "MULTICOR • FLUXO EFICIENTE",
-      precoVista: "R$ 4.449,00",
-      precoVistaValor: 4449.00,
-      precoParcelado: "ou 10x de R$ 497,88",
-      imagem: "assets/produtos/impressora-a1_combo.jpg",
+      precoVista: "R$ 4.409,10",
+      precoVistaValor: 4409.10,
+      precoParcelado: "ou 10x de R$ 489,90",
+      imagem: "assets/produtos/galeria/imp-bambu-a1-combo/imp-bambu-a1-combo-01.jpg",
+      galeria: [
+        "assets/produtos/galeria/imp-bambu-a1-combo/imp-bambu-a1-combo-01.jpg",
+        "assets/produtos/galeria/imp-bambu-a1-combo/imp-bambu-a1-combo-02.jpg",
+        "assets/produtos/galeria/imp-bambu-a1-combo/imp-bambu-a1-combo-03.jpg",
+        "assets/produtos/galeria/imp-bambu-a1-combo/imp-bambu-a1-combo-04.jpg"
+      ],
+      descricao: "A Bambu Lab A1 Combo é o equilíbrio ideal entre área de trabalho ampla (256 × 256 × 256 mm) e produção multicor automatizada com o AMS Lite de 4 cores. Você produz peças detalhadas em várias cores ou enche a mesa com produtividade contínua e calibração automática.\n\nComo revenda autorizada Bambu Lab em Umuarama-PR, a Loja SJ 3D oferece a A1 Combo com atendimento consultivo, mais de 80 cores de filamentos em estoque local e assistência técnica própria para manter sua produção sempre rodando.",
+      destaques: [
+        "Conjunto completo: Bambu Lab A1 (256³ mm) + AMS Lite para até 4 cores simultâneas",
+        "Leitura automática RFID para filamentos Bambu Lab e compatibilidade total com Masterprint",
+        "Nivelamento, calibração de fluxo e compensação de vibração 100% automáticos",
+        "Troca rápida de bico Quick-Swap sem ferramentas e hotend All-Metal até 300 °C",
+        "Mesa aquecida até 100 °C e velocidade de até 500 mm/s para entregas rápidas"
+      ],
+      naCaixa: [
+        "Impressora 3D Bambu Lab A1",
+        "Unidade multicor AMS Lite com suporte e 4 tubos PTFE",
+        "Placa magnética PEI texturizada 256 × 256 mm",
+        "Bico de aço inoxidável 0,4 mm instalado",
+        "Kit de ferramentas, lubrificante e acessórios de montagem",
+        "Cabo de energia e guia rápido"
+      ],
       select1Opcoes: [
-        "À Vista (R$ 4.449,00)",
-        "10x de R$ 497,88"
+        "À Vista no PIX (R$ 4.409,10)",
+        "10x de R$ 489,90 (Total R$ 4.899,00)"
       ],
       select2Opcoes: [
         "A1 + AMS Lite (4 Cores)",
@@ -638,10 +743,131 @@ window.SITE_DATA = {
       fichaTecnica: {
         "Modelo Oficial": "Bambu Lab A1 Combo (com AMS Lite)",
         "Categoria Loja SJ": "Evolua sua Produção • Multicor • Fluxo Eficiente",
-        "Condição à Vista": "R$ 4.449,00",
-        "Parcelamento": "10x de R$ 497,88",
+        "Condição à Vista": "R$ 4.409,10 no PIX",
+        "Parcelamento": "10x de R$ 489,90 (Cartão: R$ 4.899,00)",
         "Volume de Impressão": "256 × 256 × 256 mm³",
-        "Sistema Multicor": "AMS Lite de 4 cores incluso"
+        "Sistema Multicor": "AMS Lite de 4 cores incluso com leitor RFID",
+        "Velocidade Máxima": "Até 500 mm/s (aceleração até 10.000 mm/s²)",
+        "Hotend e Bico": "All-Metal Quick-Swap até 300 °C • Bico 0,4 mm incluso",
+        "Mesa Aquecida": "Até 100 °C com Placa PEI Texturizada inclusa",
+        "Materiais Recomendados": "PLA, PETG, TPU (carretel externo) e PVA",
+        "Conectividade": "Wi-Fi, cartão microSD, Bambu Studio (PC) e Bambu Handy (App)",
+        "Tensão": "Bivolt (110V / 220V)"
+      }
+    },
+    {
+      id: "imp-bambu-a2l",
+      categoria: "impressoras",
+      marca: "Bambu Lab",
+      grupoCatalogo: "EVOLUA SUA PRODUÇÃO",
+      tagDestaque: "GRANDE FORMATO",
+      nome: "Bambu Lab A2L",
+      subtitulo: "GRANDE FORMATO 330×320×325 mm • ALTA PRECISÃO",
+      precoVista: "R$ 4.283,10",
+      precoVistaValor: 4283.10,
+      precoParcelado: "ou 10x de R$ 475,90",
+      imagem: "assets/produtos/galeria/imp-bambu-a2l/imp-bambu-a2l-01.jpg",
+      galeria: [
+        "assets/produtos/galeria/imp-bambu-a2l/imp-bambu-a2l-01.jpg",
+        "assets/produtos/galeria/imp-bambu-a2l/imp-bambu-a2l-02.jpg"
+      ],
+      descricao: "A Bambu Lab A2L foi projetada para quem precisa de volume de impressão realmente grande (330 × 320 × 325 mm) mantendo a simplicidade e a calibração automática da linha A. Com ela, você imprime peças inteiriças, capacetes, esculturas e grandes lotes sem precisar dividir o arquivo em várias partes.\n\nEquipada com extrusora servo PMSM em malha fechada e engrenagens de aço endurecido, a A2L entrega fluxo constante em alta velocidade. Na Loja SJ 3D em Umuarama-PR, revenda autorizada Bambu Lab, você conta com consultoria técnica, filamentos em estoque e assistência própria.",
+      destaques: [
+        "Amplo volume útil de 330 × 320 × 325 mm para peças grandes ou produção em série",
+        "Extrusora servo PMSM em malha fechada com engrenagens em aço endurecido",
+        "Velocidade de até 500 mm/s e aceleração de 10.000 mm/s² com calibração automática",
+        "Hotend All-Metal até 300 °C com bico padrão 0,4 mm e vazão de até 28 mm³/s",
+        "Preparada para receber o sistema multicor AMS Lite no futuro"
+      ],
+      naCaixa: [
+        "Impressora 3D Bambu Lab A2L",
+        "Placa magnética de impressão",
+        "Bico de aço inoxidável 0,4 mm instalado",
+        "Suporte de carretel e tubo PTFE",
+        "Cartão microSD 32 GB, kit de ferramentas e acessórios de montagem [CONFERIR]",
+        "Cabo de energia e guia rápido"
+      ],
+      select1Opcoes: [
+        "À Vista no PIX (R$ 4.283,10)",
+        "10x de R$ 475,90 (Total R$ 4.759,00)"
+      ],
+      select2Opcoes: [
+        "Somente Impressora A2L (330×320×325 mm)",
+        "Incluir Filamentos Masterprint",
+        "Incluir Filamentos Bambu Lab RFID"
+      ],
+      botaoTexto: "Adicionar ao Pedido",
+      fichaTecnica: {
+        "Modelo Oficial": "Bambu Lab A2L",
+        "Categoria Loja SJ": "Evolua sua Produção • Grande Formato • Alta Precisão",
+        "Condição à Vista": "R$ 4.283,10 no PIX",
+        "Parcelamento": "10x de R$ 475,90 (Cartão: R$ 4.759,00)",
+        "Volume de Impressão": "330 × 320 × 325 mm³",
+        "Velocidade Máxima": "Até 500 mm/s (aceleração até 10.000 mm/s²)",
+        "Extrusora e Hotend": "Servo PMSM em malha fechada • Hotend All-Metal até 300 °C • Vazão até 28 mm³/s",
+        "Bico Padrão": "Aço Inoxidável 0,4 mm (opcional 0,2 / 0,6 / 0,8 mm)",
+        "Mesa Aquecida": "Até 80 °C",
+        "Conectividade": "Wi-Fi, Bambu-Bus, cartão microSD (32 GB), Bambu Studio e Bambu Handy",
+        "Tensão": "Bivolt (110V / 220V) — verificar versão regional 200–240 VAC [CONFERIR]"
+      }
+    },
+    {
+      id: "imp-bambu-a2l-combo",
+      categoria: "impressoras",
+      marca: "Bambu Lab",
+      grupoCatalogo: "EVOLUA SUA PRODUÇÃO",
+      tagDestaque: "GRANDE FORMATO",
+      nome: "Bambu Lab A2L COMBO (AMS Lite)",
+      subtitulo: "GRANDE FORMATO 330×320×325 mm • MULTICOR",
+      precoVista: "R$ 5.759,10",
+      precoVistaValor: 5759.10,
+      precoParcelado: "ou 10x de R$ 639,90",
+      imagem: "assets/produtos/galeria/imp-bambu-a2l-combo/imp-bambu-a2l-combo-01.jpg",
+      galeria: [
+        "assets/produtos/galeria/imp-bambu-a2l-combo/imp-bambu-a2l-combo-01.jpg",
+        "assets/produtos/galeria/imp-bambu-a2l-combo/imp-bambu-a2l-combo-02.jpg",
+        "assets/produtos/galeria/imp-bambu-a2l-combo/imp-bambu-a2l-combo-03.jpg",
+        "assets/produtos/galeria/imp-bambu-a2l-combo/imp-bambu-a2l-combo-04.jpg"
+      ],
+      descricao: "A Bambu Lab A2L Combo leva a praticidade da família A para o grande formato: são 330 × 320 × 325 mm de volume útil combinados ao sistema multicor AMS Lite para 4 cores. Ideal para capacetes, esculturas, peças arquitetônicas e lotes maiores sem precisar fatiar o projeto em várias partes.\n\nCom extrusora servo PMSM em malha fechada e calibração automática, a A2L Combo mantém alta precisão mesmo em peças grandes. Na Loja SJ 3D em Umuarama-PR, você conta com revenda autorizada Bambu Lab, filamentos a pronta entrega e suporte técnico especializado.",
+      destaques: [
+        "Grande volume de impressão de 330 × 320 × 325 mm para peças inteiriças ou lotes maiores",
+        "Sistema multicor AMS Lite incluso para até 4 cores simultâneas com leitor RFID",
+        "Extrusora servo PMSM em malha fechada com engrenagens em aço endurecido",
+        "Velocidade de até 500 mm/s e aceleração de 10.000 mm/s² com hotend All-Metal até 300 °C",
+        "Controle integrado por tela, Bambu Studio (PC) e Bambu Handy (App)"
+      ],
+      naCaixa: [
+        "Impressora 3D Bambu Lab A2L",
+        "Unidade multicor AMS Lite com suporte e tubos PTFE",
+        "Placa magnética de impressão",
+        "Bico de aço inoxidável 0,4 mm instalado",
+        "Cartão microSD 32 GB, ferramentas e acessórios de montagem [CONFERIR]",
+        "Cabo de energia e guia rápido"
+      ],
+      select1Opcoes: [
+        "À Vista no PIX (R$ 5.759,10)",
+        "10x de R$ 639,90 (Total R$ 6.399,00)"
+      ],
+      select2Opcoes: [
+        "A2L + AMS Lite (4 Cores)",
+        "Incluir Filamentos Masterprint",
+        "Incluir Filamentos Bambu Lab RFID"
+      ],
+      botaoTexto: "Adicionar ao Pedido",
+      fichaTecnica: {
+        "Modelo Oficial": "Bambu Lab A2L Combo (com AMS Lite)",
+        "Categoria Loja SJ": "Evolua sua Produção • Grande Formato • Multicor",
+        "Condição à Vista": "R$ 5.759,10 no PIX",
+        "Parcelamento": "10x de R$ 639,90 (Cartão: R$ 6.399,00)",
+        "Volume de Impressão": "330 × 320 × 325 mm³",
+        "Sistema Multicor": "AMS Lite para 4 cores incluso com leitor RFID",
+        "Velocidade Máxima": "Até 500 mm/s (aceleração até 10.000 mm/s²)",
+        "Extrusora e Hotend": "Servo PMSM em malha fechada • Hotend All-Metal até 300 °C • Vazão até 28 mm³/s",
+        "Bico Padrão": "Aço Inoxidável 0,4 mm (opcional 0,2 / 0,6 / 0,8 mm)",
+        "Mesa Aquecida": "Até 80 °C",
+        "Conectividade": "Wi-Fi, Bambu-Bus, cartão microSD (32 GB), Bambu Studio e Bambu Handy",
+        "Tensão": "220V (200–240 VAC, 50/60 Hz — 1000 W máx.) [CONFERIR]"
       }
     },
     {
@@ -652,13 +878,40 @@ window.SITE_DATA = {
       tagDestaque: "ESCOLHA INTELIGENTE",
       nome: "Bambu Lab P2S COMBO",
       subtitulo: "DESEMPENHO PREMIUM • FECHADA",
-      precoVista: "R$ 8.849,00",
-      precoVistaValor: 8849.00,
-      precoParcelado: "ou 10x de R$ 990,27",
-      imagem: "assets/produtos/impressora-p2s_combo.jpg",
+      precoVista: "R$ 8.500,00",
+      precoVistaValor: 8500.00,
+      precoParcelado: "ou 10x de R$ 949,90",
+      imagem: "assets/produtos/galeria/imp-bambu-p2s/imp-bambu-p2s-01.png",
+      galeria: [
+        "assets/produtos/galeria/imp-bambu-p2s/imp-bambu-p2s-01.png",
+        "assets/produtos/galeria/imp-bambu-p2s/imp-bambu-p2s-02.jpg",
+        "assets/produtos/galeria/imp-bambu-p2s/imp-bambu-p2s-03.jpg",
+        "assets/produtos/galeria/imp-bambu-p2s/imp-bambu-p2s-04.jpg",
+        "assets/produtos/galeria/imp-bambu-p2s/imp-bambu-p2s-05.jpg",
+        "assets/produtos/galeria/imp-bambu-p2s/imp-bambu-p2s-06.jpg",
+        "assets/produtos/galeria/imp-bambu-p2s/imp-bambu-p2s-07.jpg",
+        "assets/produtos/galeria/imp-bambu-p2s/imp-bambu-p2s-08.jpg",
+        "assets/produtos/galeria/imp-bambu-p2s/imp-bambu-p2s-09.jpg"
+      ],
+      descricao: "A Bambu Lab P2S Combo combina estrutura CoreXY fechada, velocidade de até 600 mm/s e o sistema multicor AMS 2 Pro para quem precisa imprimir tanto peças coloridas de alto acabamento quanto materiais técnicos de engenharia como ABS, ASA e filamentos reforçados.\n\nCom bico e engrenagens em aço endurecido, mesa de até 110 °C e Wi-Fi dual-band, a P2S Combo entrega estabilidade de estúdio profissional. Na Loja SJ 3D em Umuarama-PR, você adquire sua P2S Combo com revenda autorizada Bambu Lab e suporte técnico próprio.",
+      destaques: [
+        "Arquitetura CoreXY fechada de alta rigidez com volume de 256 × 256 × 256 mm",
+        "Velocidade de até 600 mm/s, aceleração de 20.000 mm/s² e vazão de até 40 mm³/s",
+        "Sistema multicor AMS 2 Pro incluso para troca automática de cores e materiais",
+        "Hotend All-Metal até 300 °C com bico e engrenagens em aço endurecido para filamentos técnicos",
+        "Mesa aquecida até 110 °C e Wi-Fi Dual-Band (2,4 GHz e 5 GHz)"
+      ],
+      naCaixa: [
+        "Impressora 3D Bambu Lab P2S fechada (CoreXY)",
+        "Unidade multicor AMS 2 Pro com tubos PTFE e cabos Bambu-Bus",
+        "Placa magnética de impressão 256 × 256 mm",
+        "Bico de aço endurecido 0,4 mm instalado",
+        "Kit de ferramentas, lubrificante e acessórios de instalação",
+        "Cabo de energia e manual rápido"
+      ],
       select1Opcoes: [
-        "À Vista (R$ 8.849,00)",
-        "10x de R$ 990,27"
+        "À Vista no PIX (R$ 8.500,00)",
+        "10x de R$ 949,90 (Total R$ 9.499,00)"
       ],
       select2Opcoes: [
         "P2S Combo (Fechada + AMS)",
@@ -667,12 +920,19 @@ window.SITE_DATA = {
       ],
       botaoTexto: "Adicionar ao Pedido",
       fichaTecnica: {
-        "Modelo Oficial": "Bambu Lab P2S Combo",
+        "Modelo Oficial": "Bambu Lab P2S Combo (com AMS 2 Pro)",
         "Categoria Loja SJ": "Alta Performance • Desempenho Premium • Fechada",
-        "Condição à Vista": "R$ 8.849,00",
-        "Parcelamento": "10x de R$ 990,27",
-        "Arquitetura": "CoreXY Fechada de Alta Velocidade com AMS incluso",
-        "Materiais": "PLA, PETG, ABS, ASA, Nylon, TPU e Compostos"
+        "Condição à Vista": "R$ 8.500,00 no PIX",
+        "Parcelamento": "10x de R$ 949,90 (Cartão: R$ 9.499,00)",
+        "Arquitetura": "CoreXY Fechada de Alta Velocidade com AMS 2 Pro incluso",
+        "Volume de Impressão": "256 × 256 × 256 mm³",
+        "Velocidade Máxima": "Até 600 mm/s (aceleração até 20.000 mm/s²)",
+        "Hotend e Bico": "All-Metal até 300 °C • Bico e engrenagens em Aço Endurecido 0,4 mm • Vazão até 40 mm³/s",
+        "Mesa Aquecida": "Até 110 °C",
+        "Materiais": "PLA, PETG, ABS, ASA, TPU, Nylon e Compostos (CF/GF)",
+        "Conectividade": "Wi-Fi Dual-Band (5 GHz e 2,4 GHz), Bambu-Bus e armazenamento local",
+        "Peso Líquido": "14,9 kg (impressora)",
+        "Tensão": "Bivolt (100–120 VAC / 200–240 VAC, 50/60 Hz)"
       }
     },
     {
@@ -683,13 +943,33 @@ window.SITE_DATA = {
       tagDestaque: "SUBA DE NÍVEL",
       nome: "SNAPMAKER U1",
       subtitulo: "MULTICOLOR AVANÇADO • 4 CABEÇOTES",
-      precoVista: "R$ 9.991,00",
-      precoVistaValor: 9991.00,
-      precoParcelado: "ou 10x de R$ 1.118,07",
+      precoVista: "R$ 10.791,00",
+      precoVistaValor: 10791.00,
+      precoParcelado: "ou 10x de R$ 1.199,00",
       imagem: "assets/produtos/impressora-snapmaker_u1.jpg",
+      galeria: [
+        "assets/produtos/impressora-snapmaker_u1.jpg",
+        "assets/produtos/galeria/imp-snapmaker/imp-snapmaker-01.png",
+        "assets/produtos/galeria/imp-snapmaker/imp-snapmaker-02.png"
+      ],
+      descricao: "A Snapmaker U1 redefine a impressão 3D multicolorida e multimaterial com 4 cabeçotes independentes (sistema SnapSwap). Em vez de purgar filamento a cada troca de cor, a máquina troca o cabeçote inteiro em cerca de 5 segundos, reduzindo drasticamente o desperdício e o tempo total de impressão.\n\nCom arquitetura CoreXY, volume de 270 × 270 × 270 mm e aceleração de 20.000 mm/s², a Snapmaker U1 é voltada a estúdios, produtoras e makers exigentes. Na Loja SJ 3D em Umuarama-PR, você conta com atendimento especializado, filamentos compatíveis e suporte técnico próximo.",
+      destaques: [
+        "4 cabeçotes independentes com troca automática SnapSwap (~5 segundos por troca)",
+        "Desperdício mínimo de filamento em peças multicoloridas e multimateriais",
+        "Volume amplo de 270 × 270 × 270 mm em estrutura CoreXY de alta rigidez",
+        "Velocidade de até 500 mm/s, aceleração de 20.000 mm/s² e vazão de 32 mm³/s",
+        "Hotends até 300 °C, mesa aquecida até 100 °C e chapa magnética flexível PEI"
+      ],
+      naCaixa: [
+        "Impressora 3D Snapmaker U1 (CoreXY)",
+        "4 cabeçotes independentes com bicos de aço inoxidável 0,4 mm",
+        "Chapa magnética flexível com superfície PEI (270 × 270 mm)",
+        "Suportes laterais de carretel e sistema de alimentação",
+        "Kit de ferramentas, acessórios de calibração e cabo de energia [CONFERIR]"
+      ],
       select1Opcoes: [
-        "À Vista (R$ 9.991,00)",
-        "10x de R$ 1.118,07"
+        "À Vista no PIX (R$ 10.791,00)",
+        "10x de R$ 1.199,00 (Total R$ 11.990,00)"
       ],
       select2Opcoes: [
         "Snapmaker U1 (4 Cabeçotes)",
@@ -700,9 +980,119 @@ window.SITE_DATA = {
       fichaTecnica: {
         "Modelo Oficial": "Snapmaker U1 — 4 Cabeçotes Independentes",
         "Categoria Loja SJ": "Alta Performance • Multicolor Avançado • 4 Cabeçotes",
-        "Condição à Vista": "R$ 9.991,00",
-        "Parcelamento": "10x de R$ 1.118,07",
-        "Tecnologia Exclusiva": "Sistema de 4 cabeçotes independentes para impressão multicor real com alta velocidade e mínimo desperdício"
+        "Condição à Vista": "R$ 10.791,00 no PIX",
+        "Parcelamento": "10x de R$ 1.199,00 (Cartão: R$ 11.990,00)",
+        "Tecnologia Exclusiva": "4 cabeçotes independentes com sistema SnapSwap (~5 s por troca) e desperdício mínimo",
+        "Arquitetura": "CoreXY com trilho X em fibra de carbono",
+        "Volume de Impressão": "270 × 270 × 270 mm³",
+        "Velocidade Máxima": "Até 500 mm/s (aceleração até 20.000 mm/s²)",
+        "Hotend e Bico": "Até 300 °C • Bico 0,4 mm aço inoxidável • Vazão máxima 32 mm³/s",
+        "Mesa Aquecida": "Até 100 °C com chapa flexível PEI",
+        "Dimensões e Peso": "584 × 499 × 730 mm • 18,2 kg",
+        "Tensão": "Bivolt (110V / 220V) [CONFERIR]"
+      }
+    },
+    {
+      id: "imp-bambu-h2c-combo",
+      categoria: "impressoras",
+      marca: "Bambu Lab",
+      grupoCatalogo: "ALTA PERFORMANCE",
+      tagDestaque: "VORTEX MULTI-HOTEND",
+      nome: "Bambu Lab H2C COMBO",
+      subtitulo: "GRANDE FORMATO FECHADA • SISTEMA VORTEK",
+      precoVista: "Sob Consulta",
+      precoVistaValor: 0,
+      precoParcelado: "",
+      imagem: "assets/produtos/galeria/imp-bambu-h2c-combo/imp-bambu-h2c-combo-01.png",
+      galeria: [
+        "assets/produtos/galeria/imp-bambu-h2c-combo/imp-bambu-h2c-combo-01.png"
+      ],
+      descricao: "A Bambu Lab H2C Combo representa o topo da engenharia em impressão 3D fechada de grande formato, reunindo volume de até 330 × 320 × 320 mm, hotends até 350 °C e o sistema inteligente Vortek de troca de hotends que suporta até 7 combinações simultâneas com mínimo desperdício de purga.\n\nFeita para escritórios de engenharia, produtoras e operações profissionais que trabalham com materiais técnicos e multimateriais em alta velocidade (até 1.000 mm/s), a H2C Combo conta com atendimento consultivo e suporte técnico próprio da Loja SJ 3D em Umuarama-PR.",
+      destaques: [
+        "Sistema inteligente Vortek de troca automática de hotends (até 7 hotends/materiais com desperdício mínimo)",
+        "Grande volume fechado de até 330 × 320 × 320 mm (300 × 320 × 320 mm em bico duplo)",
+        "Velocidade máxima de até 1.000 mm/s e aceleração de 20.000 mm/s²",
+        "Hotend até 350 °C com vazão de 40 mm³/s para polímeros de engenharia",
+        "Combo completo com sistema AMS para fluxo automatizado de cores e materiais"
+      ],
+      naCaixa: [
+        "Impressora 3D Bambu Lab H2C fechada",
+        "Unidade multicor AMS (Combo) com cabos e tubos PTFE [CONFERIR]",
+        "Conjunto de hotends Vortek e placa magnética de impressão [CONFERIR]",
+        "Kit de ferramentas, lubrificante e acessórios de instalação",
+        "Cabo de energia e guia rápido"
+      ],
+      select1Opcoes: [
+        "Consultar condições no WhatsApp"
+      ],
+      select2Opcoes: [
+        "Consultar condições no WhatsApp"
+      ],
+      botaoTexto: "Consultar no WhatsApp",
+      fichaTecnica: {
+        "Modelo Oficial": "Bambu Lab H2C Combo",
+        "Categoria Loja SJ": "Alta Performance • Grande Formato Fechada • Sistema Vortek",
+        "Condição": "Sob Consulta",
+        "Volume de Impressão": "Até 330 × 320 × 320 mm³ (300 × 320 × 320 mm em impressão com 2 bicos)",
+        "Sistema Multi-Hotend": "Vortek inteligente (suporte a até 7 hotends/materiais simultâneos)",
+        "Velocidade Máxima": "Até 1.000 mm/s (aceleração até 20.000 mm/s²)",
+        "Hotend e Vazão": "Até 350 °C • Vazão máxima de 40 mm³/s",
+        "Potência Máxima": "1.250 W (110V) / 1.800 W (220V)",
+        "Tensão": "Bivolt (110V / 220V)"
+      }
+    },
+    {
+      id: "imp-bambu-x2d-combo",
+      categoria: "impressoras",
+      marca: "Bambu Lab",
+      grupoCatalogo: "ALTA PERFORMANCE",
+      tagDestaque: "DUPLO BICO + AMS",
+      nome: "Bambu Lab X2D COMBO",
+      subtitulo: "DUPLO BICO • 1.000 mm/s • COREXY FECHADA",
+      precoVista: "Sob Consulta",
+      precoVistaValor: 0,
+      precoParcelado: "",
+      imagem: "assets/produtos/galeria/imp-bambu-x2d-combo/imp-bambu-x2d-combo-01.png",
+      galeria: [
+        "assets/produtos/galeria/imp-bambu-x2d-combo/imp-bambu-x2d-combo-01.png",
+        "assets/produtos/galeria/imp-bambu-x2d-combo/imp-bambu-x2d-combo-02.jpg",
+        "assets/produtos/galeria/imp-bambu-x2d-combo/imp-bambu-x2d-combo-03.jpg",
+        "assets/produtos/galeria/imp-bambu-x2d-combo/imp-bambu-x2d-combo-04.jpg",
+        "assets/produtos/galeria/imp-bambu-x2d-combo/imp-bambu-x2d-combo-05.jpg",
+        "assets/produtos/galeria/imp-bambu-x2d-combo/imp-bambu-x2d-combo-06.jpg"
+      ],
+      descricao: "A Bambu Lab X2D Combo une arquitetura CoreXY fechada, sistema de duplo bico e velocidade de até 1.000 mm/s para entregar peças multimateriais e coloridas com muito menos purga e acabamento industrial. É ideal para combinar suportes solúveis ou destacáveis com materiais estruturais em uma única impressão.\n\nCom hotend em aço endurecido de alta vazão (40 mm³/s padrão e até 65 mm³/s com hotend High Flow opcional) e unidade AMS inclusa, a X2D Combo é acompanhada pelo suporte técnico e revenda autorizada da Loja SJ 3D em Umuarama-PR.",
+      destaques: [
+        "Sistema de duplo bico para multimateriais e suportes dedicados com menor desperdício",
+        "Velocidade máxima de até 1.000 mm/s e aceleração de 20.000 mm/s² em chassi CoreXY fechado",
+        "Volume útil de até 256 × 256 × 260 mm (235,5 × 256 × 256 mm em modo duplo bico)",
+        "Hotend em aço endurecido até 300 °C com vazão de 40 mm³/s (até 65 mm³/s com High Flow opcional)",
+        "Combo completo com sistema AMS para automação de cores e troca contínua de carretéis"
+      ],
+      naCaixa: [
+        "Impressora 3D Bambu Lab X2D fechada (duplo bico)",
+        "Unidade multicor AMS (Combo) com cabos e tubos PTFE [CONFERIR]",
+        "Placa magnética de impressão",
+        "Hotends em aço endurecido instalados",
+        "Kit de ferramentas, lubrificante e acessórios de instalação",
+        "Cabo de energia e guia rápido"
+      ],
+      select1Opcoes: [
+        "Consultar condições no WhatsApp"
+      ],
+      select2Opcoes: [
+        "Consultar condições no WhatsApp"
+      ],
+      botaoTexto: "Consultar no WhatsApp",
+      fichaTecnica: {
+        "Modelo Oficial": "Bambu Lab X2D Combo",
+        "Categoria Loja SJ": "Alta Performance • Duplo Bico • CoreXY Fechada",
+        "Condição": "Sob Consulta",
+        "Volume de Impressão": "256 × 256 × 260 mm³ (235,5 × 256 × 256 mm em duplo bico)",
+        "Velocidade Máxima": "Até 1.000 mm/s (aceleração até 20.000 mm/s²)",
+        "Hotend e Bico": "Aço endurecido até 300 °C • Vazão 40 mm³/s (até 65 mm³/s High Flow opcional)",
+        "Potência Máxima": "1.100 W (110V) / 1.600 W (220V)",
+        "Tensão": "Bivolt (110V / 220V)"
       }
     },
 
