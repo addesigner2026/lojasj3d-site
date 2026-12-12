@@ -1415,7 +1415,16 @@
               baseItem.categoria === "impressoras" &&
               typeof baseItem.imagem === "string" &&
               baseItem.imagem.includes("assets/produtos/galeria/") &&
-              /^assets\/produtos\/impressora-/.test(imgBanco);
+              (/^assets\/produtos\/impressora-/.test(imgBanco) || /-01\.(jpg|png)$/.test(imgBanco));
+
+            // Se o registro da impressora no Supabase for anterior à tabela oficial PIX/10x (2026-12-11),
+            // usa os valores atualizados de js/dados.js até que o admin ou a migration 018 atualize o banco.
+            const updatedTs = r.updated_at ? Date.parse(r.updated_at) : 0;
+            const corteTabelaImpressoras = Date.parse("2026-12-11T17:20:00Z");
+            const usarPrecoNovoFabrica =
+              baseItem.categoria === "impressoras" &&
+              Number(baseItem.precoVistaValor || 0) > 0 &&
+              (!Number.isFinite(updatedTs) || updatedTs < corteTabelaImpressoras);
 
             return {
               ...baseItem,
@@ -1423,8 +1432,18 @@
               id: r.id,
               nome: r.nome || baseItem.nome,
               subtitulo: r.descricao || meta.subtitulo || baseItem.subtitulo || "",
-              precoVista: r.preco || meta.precoVista || baseItem.precoVista || "Sob consulta",
-              precoVistaValor: Number(r.preco_valor ?? meta.precoVistaValor ?? baseItem.precoVistaValor ?? 0),
+              precoVista: usarPrecoNovoFabrica
+                ? baseItem.precoVista
+                : (r.preco || meta.precoVista || baseItem.precoVista || "Sob consulta"),
+              precoVistaValor: usarPrecoNovoFabrica
+                ? Number(baseItem.precoVistaValor || 0)
+                : Number(r.preco_valor ?? meta.precoVistaValor ?? baseItem.precoVistaValor ?? 0),
+              ...(usarPrecoNovoFabrica
+                ? {
+                  precoParcelado: baseItem.precoParcelado || "",
+                  select1Opcoes: baseItem.select1Opcoes || meta.select1Opcoes
+                }
+                : {}),
               imagem: usarCapaHdFabrica ? baseItem.imagem : (imgBanco || baseItem.imagem || ""),
               categoria: r.categoria || meta.categoria || baseItem.categoria || "pecas",
               marca: r.marca || meta.marca || baseItem.marca || "Loja SJ 3D",

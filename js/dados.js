@@ -87,36 +87,68 @@ window.SITE_DATA = {
   // entrada e saída automática de campanhas (deixe "" para manter sempre ativo).
   bannersBlackSJ: [
     {
-      id: "banner-sorteio-a1-mini",
-      itemId: "sorteio-a1-mini",
-      titulo: "Grande Sorteio Bambu Lab A1 Mini + Kit com 4kg de Filamentos — Sorteio 20 de Dezembro",
-      desktopWebp: "",
-      desktopPng: "assets/banners/desktop/00-sorteio.jpg",
-      mobileWebp: "",
-      mobilePng: "assets/banners/mobile/00-sorteio.jpg",
+      id: "banner-capa-a2l-combo",
+      itemId: "imp-bambu-a2l-combo",
+      titulo: "Loja SJ 3D — Bambu Lab A2L Combo — Eleve sua criatividade no universo da impressão 3D",
+      desktopWebp: "assets/banners/v4/banner-capa-a2l-combo-v4-1920.webp",
+      desktopPng: "assets/banners/v4/banner-capa-a2l-combo-v4-1280.jpg",
+      mobileWebp: "assets/banners/v4/banner-capa-a2l-combo-v4-mobile.webp",
+      mobilePng: "assets/banners/v4/banner-capa-a2l-combo-v4-mobile-720.jpg",
       dataInicio: "",
-      dataFim: "2026-12-20",
-      isSorteio: true
+      dataFim: ""
     },
     {
-      id: "banner-a1-mini",
-      itemId: "imp-bambu-a1-mini",
-      titulo: "Impressora 3D Bambu Lab A1 Mini — A partir de R$ 2.100,00 à vista ou até 10x de R$ 235,01 na Loja SJ 3D",
-      desktopWebp: "assets/banners/v3/banner-a1-mini-v3-1920.webp",
-      desktopPng: "assets/banners/v3/banner-a1-mini-v3-1280.jpg",
-      mobileWebp: "assets/banners/v3/banner-a1-mini-v3-mobile.webp",
-      mobilePng: "assets/banners/v3/banner-a1-mini-v3-mobile-720.jpg",
+      id: "banner-snapmaker-u1",
+      itemId: "imp-snapmaker",
+      titulo: "Impressora 3D Snapmaker U1 — R$ 10.791,00 no PIX ou 10x de R$ 1.199,00 na Loja SJ 3D",
+      desktopWebp: "assets/banners/v4/banner-snapmaker-u1-v4-1920.webp",
+      desktopPng: "assets/banners/v4/banner-snapmaker-u1-v4-1280.jpg",
+      mobileWebp: "assets/banners/v4/banner-snapmaker-u1-v4-mobile.webp",
+      mobilePng: "assets/banners/v4/banner-snapmaker-u1-v4-mobile-720.jpg",
       dataInicio: "",
       dataFim: ""
     },
     {
       id: "banner-a1-mini-combo",
       itemId: "imp-bambu-a1-mini-combo",
-      titulo: "Impressora 3D Bambu Lab A1 Mini Combo com AMS Lite — A partir de R$ 3.599,00 à vista ou até 10x de R$ 402,76 na Loja SJ 3D",
-      desktopWebp: "assets/banners/v3/banner-a1-mini-combo-v3-1920.webp",
-      desktopPng: "assets/banners/v3/banner-a1-mini-combo-v3-1280.jpg",
-      mobileWebp: "assets/banners/v3/banner-a1-mini-combo-v3-mobile.webp",
-      mobilePng: "assets/banners/v3/banner-a1-mini-combo-v3-mobile-720.jpg",
+      titulo: "Impressora 3D Bambu Lab A1 Mini Combo com AMS Lite — R$ 3.509,10 no PIX ou 10x de R$ 389,90 na Loja SJ 3D",
+      desktopWebp: "assets/banners/v4/banner-a1-mini-combo-v4-1920.webp",
+      desktopPng: "assets/banners/v4/banner-a1-mini-combo-v4-1280.jpg",
+      mobileWebp: "assets/banners/v4/banner-a1-mini-combo-v4-mobile.webp",
+      mobilePng: "assets/banners/v4/banner-a1-mini-combo-v4-mobile-720.jpg",
+      dataInicio: "",
+      dataFim: ""
+    },
+    {
+      id: "banner-a2l",
+      itemId: "imp-bambu-a2l",
+      titulo: "Impressora 3D Bambu Lab A2L — R$ 4.283,10 no PIX ou 10x de R$ 475,90 na Loja SJ 3D",
+      desktopWebp: "assets/banners/v4/banner-a2l-v4-1920.webp",
+      desktopPng: "assets/banners/v4/banner-a2l-v4-1280.jpg",
+      mobileWebp: "assets/banners/v4/banner-a2l-v4-mobile.webp",
+      mobilePng: "assets/banners/v4/banner-a2l-v4-mobile-720.jpg",
+      dataInicio: "",
+      dataFim: ""
+    },
+    {
+      id: "banner-a2l-combo",
+      itemId: "imp-bambu-a2l-combo",
+      titulo: "Impressora 3D Bambu Lab A2L Combo com AMS Lite — R$ 5.759,10 no PIX ou 10x de R$ 639,90 na Loja SJ 3D",
+      desktopWebp: "assets/banners/v4/banner-a2l-combo-v4-1920.webp",
+      desktopPng: "assets/banners/v4/banner-a2l-combo-v4-1280.jpg",
+      mobileWebp: "assets/banners/v4/banner-a2l-combo-v4-mobile.webp",
+      mobilePng: "assets/banners/v4/banner-a2l-combo-v4-mobile-720.jpg",
+      dataInicio: "",
+      dataFim: ""
+    },
+    {
+      id: "banner-p2s-combo",
+      itemId: "imp-bambu-p2s",
+      titulo: "Impressora 3D Bambu Lab P2S Combo — R$ 8.500,00 no PIX ou 10x de R$ 949,90 na Loja SJ 3D",
+      desktopWebp: "assets/banners/v4/banner-p2s-combo-v4-1920.webp",
+      desktopPng: "assets/banners/v4/banner-p2s-combo-v4-1280.jpg",
+      mobileWebp: "assets/banners/v4/banner-p2s-combo-v4-mobile.webp",
+      mobilePng: "assets/banners/v4/banner-p2s-combo-v4-mobile-720.jpg",
       dataInicio: "",
       dataFim: ""
     },
@@ -154,48 +186,16 @@ window.SITE_DATA = {
       dataFim: ""
     },
     {
-      id: "banner-a1",
-      itemId: "imp-bambu-a1-normal",
-      titulo: "Impressora 3D Bambu Lab A1 — A partir de R$ 3.099,00 à vista ou até 10x de R$ 346,80 na Loja SJ 3D",
-      desktopWebp: "assets/banners/v3/banner-a1-v3-1920.webp",
-      desktopPng: "assets/banners/v3/banner-a1-v3-1280.jpg",
-      mobileWebp: "assets/banners/v3/banner-a1-v3-mobile.webp",
-      mobilePng: "assets/banners/v3/banner-a1-v3-mobile-720.jpg",
+      id: "banner-sorteio-a1-mini",
+      itemId: "sorteio-a1-mini",
+      titulo: "Grande Sorteio Bambu Lab A1 Mini + Kit com 4kg de Filamentos — Sorteio 20 de Dezembro",
+      desktopWebp: "",
+      desktopPng: "assets/banners/desktop/00-sorteio.jpg",
+      mobileWebp: "",
+      mobilePng: "assets/banners/mobile/00-sorteio.jpg",
       dataInicio: "",
-      dataFim: ""
-    },
-    {
-      id: "banner-a1-combo",
-      itemId: "imp-bambu-a1-combo",
-      titulo: "Impressora 3D Bambu Lab A1 Combo com AMS Lite — A partir de R$ 4.449,00 à vista ou até 10x de R$ 497,88 na Loja SJ 3D",
-      desktopWebp: "assets/banners/v3/banner-a1-combo-v3-1920.webp",
-      desktopPng: "assets/banners/v3/banner-a1-combo-v3-1280.jpg",
-      mobileWebp: "assets/banners/v3/banner-a1-combo-v3-mobile.webp",
-      mobilePng: "assets/banners/v3/banner-a1-combo-v3-mobile-720.jpg",
-      dataInicio: "",
-      dataFim: ""
-    },
-    {
-      id: "banner-p2s-combo",
-      itemId: "imp-bambu-p2s",
-      titulo: "Impressora 3D Bambu Lab P2S Combo — A partir de R$ 8.849,00 à vista ou até 10x de R$ 990,27 na Loja SJ 3D",
-      desktopWebp: "assets/banners/v3/banner-p2s-combo-v3-1920.webp",
-      desktopPng: "assets/banners/v3/banner-p2s-combo-v3-1280.jpg",
-      mobileWebp: "assets/banners/v3/banner-p2s-combo-v3-mobile.webp",
-      mobilePng: "assets/banners/v3/banner-p2s-combo-v3-mobile-720.jpg",
-      dataInicio: "",
-      dataFim: ""
-    },
-    {
-      id: "banner-snapmaker-u1",
-      itemId: "imp-snapmaker",
-      titulo: "Impressora 3D Snapmaker U1 — A partir de R$ 9.991,00 à vista ou até 10x de R$ 1.118,07 na Loja SJ 3D",
-      desktopWebp: "assets/banners/v3/banner-snapmaker-u1-v3-1920.webp",
-      desktopPng: "assets/banners/v3/banner-snapmaker-u1-v3-1280.jpg",
-      mobileWebp: "assets/banners/v3/banner-snapmaker-u1-v3-mobile.webp",
-      mobilePng: "assets/banners/v3/banner-snapmaker-u1-v3-mobile-720.jpg",
-      dataInicio: "",
-      dataFim: ""
+      dataFim: "2026-12-20",
+      isSorteio: true
     }
   ],
 
@@ -531,9 +531,9 @@ window.SITE_DATA = {
       precoVista: "R$ 2.087,10",
       precoVistaValor: 2087.10,
       precoParcelado: "ou 10x de R$ 231,90",
-      imagem: "assets/produtos/galeria/imp-bambu-a1-mini/imp-bambu-a1-mini-01.jpg",
+      imagem: "assets/produtos/galeria/imp-bambu-a1-mini/imp-bambu-a1-mini-01-hd.jpg",
       galeria: [
-        "assets/produtos/galeria/imp-bambu-a1-mini/imp-bambu-a1-mini-01.jpg",
+        "assets/produtos/galeria/imp-bambu-a1-mini/imp-bambu-a1-mini-01-hd.jpg",
         "assets/produtos/galeria/imp-bambu-a1-mini/imp-bambu-a1-mini-02.jpg",
         "assets/produtos/galeria/imp-bambu-a1-mini/imp-bambu-a1-mini-03.jpg"
       ],
@@ -589,9 +589,9 @@ window.SITE_DATA = {
       precoVista: "R$ 3.509,10",
       precoVistaValor: 3509.10,
       precoParcelado: "ou 10x de R$ 389,90",
-      imagem: "assets/produtos/galeria/imp-bambu-a1-mini-combo/imp-bambu-a1-mini-combo-01.jpg",
+      imagem: "assets/produtos/galeria/imp-bambu-a1-mini-combo/imp-bambu-a1-mini-combo-01-hd.jpg",
       galeria: [
-        "assets/produtos/galeria/imp-bambu-a1-mini-combo/imp-bambu-a1-mini-combo-01.jpg",
+        "assets/produtos/galeria/imp-bambu-a1-mini-combo/imp-bambu-a1-mini-combo-01-hd.jpg",
         "assets/produtos/galeria/imp-bambu-a1-mini-combo/imp-bambu-a1-mini-combo-02.jpg",
         "assets/produtos/galeria/imp-bambu-a1-mini-combo/imp-bambu-a1-mini-combo-03.jpg",
         "assets/produtos/galeria/imp-bambu-a1-mini-combo/imp-bambu-a1-mini-combo-04.jpg"
@@ -648,9 +648,9 @@ window.SITE_DATA = {
       precoVista: "R$ 2.915,10",
       precoVistaValor: 2915.10,
       precoParcelado: "ou 10x de R$ 323,90",
-      imagem: "assets/produtos/galeria/imp-bambu-a1-normal/imp-bambu-a1-normal-01.jpg",
+      imagem: "assets/produtos/galeria/imp-bambu-a1-normal/imp-bambu-a1-normal-01-hd.jpg",
       galeria: [
-        "assets/produtos/galeria/imp-bambu-a1-normal/imp-bambu-a1-normal-01.jpg",
+        "assets/produtos/galeria/imp-bambu-a1-normal/imp-bambu-a1-normal-01-hd.jpg",
         "assets/produtos/galeria/imp-bambu-a1-normal/imp-bambu-a1-normal-02.jpg",
         "assets/produtos/galeria/imp-bambu-a1-normal/imp-bambu-a1-normal-03.jpg",
         "assets/produtos/galeria/imp-bambu-a1-normal/imp-bambu-a1-normal-04.jpg"
@@ -707,9 +707,9 @@ window.SITE_DATA = {
       precoVista: "R$ 4.409,10",
       precoVistaValor: 4409.10,
       precoParcelado: "ou 10x de R$ 489,90",
-      imagem: "assets/produtos/galeria/imp-bambu-a1-combo/imp-bambu-a1-combo-01.jpg",
+      imagem: "assets/produtos/galeria/imp-bambu-a1-combo/imp-bambu-a1-combo-01-hd.jpg",
       galeria: [
-        "assets/produtos/galeria/imp-bambu-a1-combo/imp-bambu-a1-combo-01.jpg",
+        "assets/produtos/galeria/imp-bambu-a1-combo/imp-bambu-a1-combo-01-hd.jpg",
         "assets/produtos/galeria/imp-bambu-a1-combo/imp-bambu-a1-combo-02.jpg",
         "assets/produtos/galeria/imp-bambu-a1-combo/imp-bambu-a1-combo-03.jpg",
         "assets/produtos/galeria/imp-bambu-a1-combo/imp-bambu-a1-combo-04.jpg"

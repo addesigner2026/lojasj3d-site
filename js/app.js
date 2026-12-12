@@ -10094,7 +10094,7 @@
           const xPct = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
           const yPct = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
           mainImgEl.style.transformOrigin = `${xPct.toFixed(1)}% ${yPct.toFixed(1)}%`;
-          mainImgEl.style.transform = "scale(1.85)";
+          mainImgEl.style.transform = "scale(1.4)";
         });
 
         mainImgBox.addEventListener("mouseleave", () => {

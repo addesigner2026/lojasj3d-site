@@ -86,8 +86,8 @@
   <link rel="manifest" href="/site.webmanifest?v=20261123" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="preload" as="image" href="assets/banners/desktop/00-sorteio.jpg" media="(min-width: 769px)" fetchpriority="high" />
-  <link rel="preload" as="image" href="assets/banners/mobile/00-sorteio.jpg" media="(max-width: 768px)" fetchpriority="high" />
+  <link rel="preload" as="image" href="assets/banners/v4/banner-capa-a2l-combo-v4-1920.webp" media="(min-width: 769px)" fetchpriority="high" />
+  <link rel="preload" as="image" href="assets/banners/v4/banner-capa-a2l-combo-v4-mobile.webp" media="(max-width: 768px)" fetchpriority="high" />
   <link
     rel="preload"
     as="style"
@@ -534,12 +534,14 @@
     <section id="home-landing-view" class="home-landing-section" aria-label="Destaques Loja SJ 3D">
       <div class="sj-ssr-hero-shell">
         <picture>
-          <source media="(max-width: 768px)" srcset="assets/banners/mobile/00-sorteio.jpg" />
+          <source media="(max-width: 768px)" type="image/webp" srcset="assets/banners/v4/banner-capa-a2l-combo-v4-mobile.webp" />
+          <source media="(max-width: 768px)" srcset="assets/banners/v4/banner-capa-a2l-combo-v4-mobile-720.jpg" />
+          <source type="image/webp" srcset="assets/banners/v4/banner-capa-a2l-combo-v4-1920.webp" />
           <img
-            src="assets/banners/desktop/00-sorteio.jpg"
-            alt="Campanha Especial Loja SJ 3D — Impressoras 3D Bambu Lab e Filamentos em Umuarama - PR"
-            width="1440"
-            height="480"
+            src="assets/banners/v4/banner-capa-a2l-combo-v4-1280.jpg"
+            alt="Loja SJ 3D — Bambu Lab A2L Combo — Eleve sua criatividade no universo da impressão 3D"
+            width="1920"
+            height="640"
             class="sj-ssr-hero-img"
             fetchpriority="high"
             loading="eager"
@@ -3919,10 +3921,10 @@
 
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" crossorigin="anonymous"></script>
   <script defer src="js/supabase-client.js?v=20261126_02"></script>
-  <script defer src="js/dados.js?v=20261211_07"></script>
+  <script defer src="js/dados.js?v=20261211_09"></script>
   <script defer src="js/site-chrome.js?v=20261128_03"></script>
-  <script defer src="js/database.js?v=20261211_05"></script>
-  <script defer src="js/app.js?v=20261211_04"></script>
+  <script defer src="js/database.js?v=20261211_10"></script>
+  <script defer src="js/app.js?v=20261211_09"></script>
 </body>
 
 </html>
