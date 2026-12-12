@@ -1133,6 +1133,22 @@
     return "nome:" + String(cor.nome || "").trim().toLowerCase();
   }
 
+  const PRECOS_LEGADOS_IMPRESSORAS = {
+    "imp-bambu-a1-mini": [1961, 2100],
+    "imp-bambu-a1-mini-combo": [3199, 3599],
+    "imp-bambu-a1-normal": [2699, 3099],
+    "imp-bambu-a1-combo": [4049, 4449],
+    "imp-bambu-p2s": [8849],
+    "imp-snapmaker": [9991]
+  };
+
+  function ehPrecoLegadoImpressora(id, valor) {
+    const lista = PRECOS_LEGADOS_IMPRESSORAS[id];
+    if (!lista) return false;
+    const num = Math.round(Number(valor || 0));
+    return lista.includes(num);
+  }
+
   const catalogo = {
     // Obtém customizações salvas localmente
     obterCustomizacoes: function () {
@@ -1181,7 +1197,23 @@
               if (editado && editado.imagem === "assets/produtos/filamentos/cod_41.jpg") {
                 editado.imagem = "assets/produtos/filamentos/cod_69.jpg";
               }
-              return { ...prod, ...editado };
+              const mesclado = { ...prod, ...editado };
+              if (prod.categoria === "impressoras") {
+                if (ehPrecoLegadoImpressora(prod.id, editado?.precoVistaValor)) {
+                  mesclado.precoVista = prod.precoVista;
+                  mesclado.precoVistaValor = prod.precoVistaValor;
+                  mesclado.precoParcelado = prod.precoParcelado;
+                  mesclado.select1Opcoes = prod.select1Opcoes;
+                }
+                if (typeof prod.imagem === "string" && prod.imagem.includes("assets/produtos/galeria/") &&
+                  (!editado?.imagem || /^assets\/produtos\/impressora-/.test(editado.imagem) || /-01\.(jpg|png)$/.test(editado.imagem))) {
+                  mesclado.imagem = prod.imagem;
+                }
+                if ((!Array.isArray(editado?.galeria) || editado.galeria.length === 0) && Array.isArray(prod.galeria)) {
+                  mesclado.galeria = prod.galeria;
+                }
+              }
+              return mesclado;
             }
             return prod;
           });
@@ -1417,14 +1449,15 @@
               baseItem.imagem.includes("assets/produtos/galeria/") &&
               (/^assets\/produtos\/impressora-/.test(imgBanco) || /-01\.(jpg|png)$/.test(imgBanco));
 
-            // Se o registro da impressora no Supabase for anterior à tabela oficial PIX/10x (2026-12-11),
-            // usa os valores atualizados de js/dados.js até que o admin ou a migration 018 atualize o banco.
+            const valorBanco = Number(r.preco_valor ?? meta.precoVistaValor ?? baseItem.precoVistaValor ?? 0);
             const updatedTs = r.updated_at ? Date.parse(r.updated_at) : 0;
             const corteTabelaImpressoras = Date.parse("2026-12-11T17:20:00Z");
             const usarPrecoNovoFabrica =
               baseItem.categoria === "impressoras" &&
               Number(baseItem.precoVistaValor || 0) > 0 &&
-              (!Number.isFinite(updatedTs) || updatedTs < corteTabelaImpressoras);
+              (ehPrecoLegadoImpressora(r.id, valorBanco) ||
+                !Number.isFinite(updatedTs) ||
+                updatedTs < corteTabelaImpressoras);
 
             return {
               ...baseItem,
