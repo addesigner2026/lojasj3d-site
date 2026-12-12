@@ -4758,6 +4758,21 @@
       (Number(item.precoVistaValor || 0) <= 0 ||
         String(item.precoVista || "Sob consulta").toLowerCase().includes("consulta"));
 
+    const ehImpressoraCard = item.categoria === "impressoras";
+    const ehImpressoraSobConsulta =
+      ehImpressoraCard &&
+      (Number(item.precoVistaValor || 0) <= 0 ||
+        String(item.precoVista || "").toLowerCase().includes("consulta"));
+
+    function formatarPrecoGrandeImpressora(precoStr) {
+      const limpo = String(precoStr || "").trim();
+      const m = limpo.match(/^R\$\s*([\d.]+)(,\d{2})?$/i);
+      if (!m) return escaparHtml(limpo);
+      const inteiro = m[1];
+      const dec = m[2] || "";
+      return `<span class="printer-price-rs">R$</span><span class="printer-price-int">${escaparHtml(inteiro)}</span>${dec ? `<span class="printer-price-dec">${escaparHtml(dec)}</span>` : ""}`;
+    }
+
     const priceLineHtml = item.categoria === "pecas"
       ? `
         <div class="combo-card-peca-clean-meta">
@@ -4767,14 +4782,32 @@
           </div>
         </div>
       `
-      : (precoInicialExibicao
-        ? `
+      : ehImpressoraCard
+        ? (
+          ehImpressoraSobConsulta
+            ? `
+              <div class="printer-price-showcase is-consult">
+                <span class="printer-consult-pill">💬 ATENDIMENTO EXCLUSIVO</span>
+                <strong class="printer-price-consult-title" id="price-val-${item.id}">Sob Consulta</strong>
+                <span class="printer-parc-line">Condições especiais no WhatsApp</span>
+              </div>
+            `
+            : `
+              <div class="printer-price-showcase">
+                <span class="printer-pix-pill">⚡ NO PIX À VISTA</span>
+                <strong class="printer-price-big" id="price-val-${item.id}">${formatarPrecoGrandeImpressora(precoInicialExibicao)}</strong>
+                ${item.precoParcelado ? `<span class="printer-parc-line" id="price-sub-${item.id}">💳 ${escaparHtml(item.precoParcelado)} no cartão</span>` : ""}
+              </div>
+            `
+        )
+        : (precoInicialExibicao
+          ? `
         <div class="combo-card-clean-price">
           <strong id="price-val-${item.id}">${precoInicialExibicao}</strong>
           ${parcelaCurta}
         </div>
       `
-        : "");
+          : "");
 
     const codBadgeHtml =
       item.tipoFilamento && corInicialObj?.cod
@@ -4796,7 +4829,6 @@
       !item.variantesDiametro &&
       Array.isArray(opcoesSelect1) &&
       opcoesSelect1.length > 1;
-    const ehImpressoraCard = item.categoria === "impressoras";
     const usarChipsImpressora = false;
     const mostrarSel2 =
       item.categoria !== "pecas" &&
@@ -4907,10 +4939,12 @@
         ${item.categoria === "pecas"
         ? (
           ehPecaSobConsulta
-            ? `<a href="${waPecaUrl}" target="_blank" rel="noopener" class="btn-add-to-box btn-peca-clean-details btn-peca-consult-direct">Consultar</a>`
+            ? `<a href="${waPecaUrl}" target="_blank" rel="noopener noreferrer" class="btn-add-to-box btn-peca-clean-details btn-peca-consult-direct">Consultar</a>`
             : `<button type="button" class="btn-add-to-box ${ehEsgotado ? "btn-out-of-stock" : ""}" id="btn-add-${item.id}" data-add-item="${item.id}" ${ehEsgotado ? "disabled" : ""}>${ehEsgotado ? "Esgotado" : "Adicionar ao pedido"}</button>`
         )
-        : `
+        : ehImpressoraSobConsulta
+          ? `<a href="${waPecaUrl}" target="_blank" rel="noopener noreferrer" class="btn-add-to-box btn-printer-consult-wa">Consultar no WhatsApp</a>`
+          : `
             <button type="button" class="btn-add-to-box ${ehEsgotado ? "btn-out-of-stock" : ""}" id="btn-add-${item.id}" data-add-item="${item.id}" data-default-txt="${item.botaoTexto || "Adicionar ao pedido"}" ${ehEsgotado ? "disabled" : ""}>
               ${ehEsgotado ? "Esgotado" : "Adicionar ao pedido"}
             </button>
@@ -10876,8 +10910,8 @@
     const itensRapidos = [
       { nome: "PLA Masterprint (CÓD. 34)", cod: "CÓD. 34", preco: 84.90, full: "Filamento PLA Masterprint 1.75mm (1kg)" },
       { nome: "Bambu Lab PLA (CÓD. 137)", cod: "CÓD. 137", preco: 139.90, full: "Filamento Bambu Lab PLA Basic RFID (1kg)" },
-      { nome: "Bambu Lab A1 Combo", cod: "BAMBU-02", preco: 4449.00, full: "Impressora 3D Bambu Lab A1 Combo (AMS Lite)" },
-      { nome: "Bambu Lab A1 Mini Combo", cod: "BAMBU-01", preco: 3599.00, full: "Impressora 3D Bambu Lab A1 Mini Combo" },
+      { nome: "Bambu Lab A1 Combo", cod: "BAMBU-02", preco: 4409.10, full: "Impressora 3D Bambu Lab A1 Combo (AMS Lite)" },
+      { nome: "Bambu Lab A1 Mini Combo", cod: "BAMBU-01", preco: 3509.10, full: "Impressora 3D Bambu Lab A1 Mini Combo" },
       { nome: "Bico Hotend Aço 0.4mm", cod: "PECA-01", preco: 119.00, full: "Bico Hotend Aço Endurecido 0.4mm Bambu Lab" }
     ];
 
@@ -11695,8 +11729,8 @@
     const listaRapida = [
       { nome: "Filamento PLA Masterprint 1.75mm (1kg)", cod: "CÓD. 34", preco: 84.90 },
       { nome: "Filamento Bambu Lab PLA Basic RFID (1kg)", cod: "CÓD. 137", preco: 139.90 },
-      { nome: "Impressora 3D Bambu Lab A1 Combo (AMS Lite)", cod: "BAMBU-02", preco: 4449.00 },
-      { nome: "Impressora 3D Bambu Lab A1 Mini Combo", cod: "BAMBU-01", preco: 3599.00 },
+      { nome: "Impressora 3D Bambu Lab A1 Combo (AMS Lite)", cod: "BAMBU-02", preco: 4409.10 },
+      { nome: "Impressora 3D Bambu Lab A1 Mini Combo", cod: "BAMBU-01", preco: 3509.10 },
       { nome: "Bico Hotend Aço Endurecido 0.4mm Bambu Lab", cod: "PECA-01", preco: 119.00 }
     ];
 
@@ -17378,7 +17412,7 @@ Agradecemos a confiança! Ficamos à disposição para esclarecimentos e fechame
             </div>
             <input type="text" class="cms-c-input-name" data-c-field="nome" data-c-idx="${idx}" value="${String(c.nome || "").replace(/"/g, "&quot;")}" placeholder="Nome da Cor (ex: Preto 1kg)" />
             <input type="text" class="cms-c-input-cod" data-c-field="cod" data-c-idx="${idx}" value="${String(c.cod || "").replace(/"/g, "&quot;")}" placeholder="CÓD." title="Código no Catálogo" />
-            <input type="text" class="cms-c-input-price" data-c-field="preco" data-c-idx="${idx}" value="${String(c.preco || "R$ 79,90").replace(/"/g, "&quot;")}" placeholder="Preço (R$)" />
+            <input type="text" class="cms-c-input-price" data-c-field="preco" data-c-idx="${idx}" value="${String(c.preco || "R$ 84,90").replace(/"/g, "&quot;")}" placeholder="Preço (R$)" />
             <select class="cms-c-input-stock stock-${stCor}" data-c-field="estoqueStatus" data-c-idx="${idx}" title="Disponibilidade desta cor">
               <option value="disponivel" ${stCor === "disponivel" ? "selected" : ""}>Disponível</option>
               <option value="poucas_unidades" ${stCor === "poucas_unidades" ? "selected" : ""}>Poucas unid.</option>
@@ -17479,8 +17513,8 @@ Agradecemos a confiança! Ficamos à disposição para esclarecimentos e fechame
       marca: "Loja SJ 3D",
       nome: "",
       subtitulo: "",
-      precoVista: "R$ 99,90",
-      precoVistaValor: 99.90,
+      precoVista: "R$ 104,90",
+      precoVistaValor: 104.90,
       precoParcelado: "",
       tagDestaque: "",
       imagem: "assets/produtos/impressora-a1_mini.jpg",
@@ -19539,7 +19573,7 @@ Agradecemos a confiança! Ficamos à disposição para esclarecimentos e fechame
       cmsState.coresTempEditando.push({
         nome: "Nova Cor 1kg",
         cod: String(Math.floor(200 + Math.random() * 700)),
-        preco: document.getElementById("cms-prod-preco-vista")?.value || "R$ 79,90",
+        preco: document.getElementById("cms-prod-preco-vista")?.value || "R$ 84,90",
         valor: Number(document.getElementById("cms-prod-preco-valor")?.value) || 79.9,
         hex: "#F04E23",
         filtroCss: "none",

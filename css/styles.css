@@ -25911,3 +25911,153 @@ tr.is-just-added {
     grid-template-columns: 1fr;
   }
 }
+
+
+/* =========================================================================
+   BLOCO DE PREÇO DESTAQUE NOS CARDS E PDP DE IMPRESSORAS (PIX + 10x LÚDICO)
+   ========================================================================= */
+.printer-price-showcase {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  background: linear-gradient(180deg, #f8fafc 0%, #ffffff 100%);
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 12px 12px 11px;
+  margin: 4px 0 16px;
+  min-height: 98px;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.combo-filament-card.is-printer-card:hover .printer-price-showcase {
+  border-color: #fed7aa;
+  background: linear-gradient(180deg, #fff7ed 0%, #ffffff 100%);
+}
+
+.printer-pix-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: #ecfdf5;
+  color: #047857;
+  border: 1px solid #a7f3d0;
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border-radius: 999px;
+  line-height: 1.2;
+}
+
+.printer-price-big {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 3px;
+  color: #0f172a;
+  line-height: 1.08;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+
+.printer-price-rs {
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: #F04E23;
+  margin-right: 1px;
+}
+
+.printer-price-int {
+  font-size: 1.78rem;
+  font-weight: 900;
+  color: #0f172a;
+}
+
+.printer-price-dec {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #475569;
+}
+
+.printer-parc-line {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #475569;
+  line-height: 1.3;
+}
+
+.printer-price-showcase.is-consult {
+  background: linear-gradient(180deg, #fff7ed 0%, #ffffff 100%);
+  border-color: #fed7aa;
+}
+
+.printer-consult-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: #ffedd5;
+  color: #c2410c;
+  border: 1px solid #fdba74;
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.printer-price-consult-title {
+  font-size: 1.48rem;
+  font-weight: 900;
+  color: #0f172a;
+  line-height: 1.15;
+}
+
+.combo-filament-card.is-printer-card .btn-add-to-box.btn-printer-consult-wa {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  background: #0f172a;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18);
+}
+
+.combo-filament-card.is-printer-card .btn-add-to-box.btn-printer-consult-wa:hover {
+  background: #1e293b;
+}
+
+/* Destaque maior e mais lúdico no bloco de preço da PDP da impressora */
+.pdp-main-grid.is-printer-pdp .pdp-price-card {
+  background: linear-gradient(180deg, #f8fafc 0%, #ffffff 100%);
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 18px 20px;
+  margin: 14px 0 20px;
+}
+
+.pdp-main-grid.is-printer-pdp .pdp-price-label {
+  background: #ecfdf5;
+  color: #047857;
+  border: 1px solid #a7f3d0;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 800;
+}
+
+.pdp-main-grid.is-printer-pdp .pdp-price-value {
+  font-size: 2.25rem;
+  font-weight: 900;
+  color: #0f172a;
+  letter-spacing: -0.02em;
+}
+
+.pdp-main-grid.is-printer-pdp .pdp-price-sub-row {
+  margin-top: 6px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: #475569;
+}
