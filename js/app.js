@@ -6477,6 +6477,507 @@
   }
 
   // 3. Renderiza as páginas internas (Filamentos, Impressoras, Peças, Serviços e Catálogo Completo)
+  // =========================================================================
+  // CATEGORIA DE FILAMENTOS — CARDS POR COR (ESPELHO DA PRÉVIA OFICIAL SJ 3D)
+  // =========================================================================
+  const FILAMENTO_ATALHOS_CAT = [
+    { id: "todos", nome: "Todos" },
+    { id: "bambu-carretel", nome: "Carretel RFID", marca: "bambu", apres: "Carretel RFID", logo: "bambu" },
+    { id: "bambu-refil", nome: "Refil RFID", marca: "bambu", apres: "Refil RFID", logo: "bambu" },
+    { id: "mp-pla", nome: "PLA", marca: "masterprint", linha: "PLA", logo: "masterprint" },
+    { id: "mp-silk", nome: "PLA Silk", marca: "masterprint", linha: "PLA Silk", logo: "masterprint" },
+    { id: "mp-petg", nome: "PETG", marca: "masterprint", linha: "PETG", logo: "masterprint" },
+    { id: "mp-tpu", nome: "TPU Flexível", marca: "masterprint", linha: "TPU Flexível", logo: "masterprint" },
+    { id: "mp-abs", nome: "ABS", marca: "masterprint", linha: "ABS", logo: "masterprint" }
+  ];
+
+  const FILAMENTO_ATALHOS_SEO = {
+    "bambu-carretel": {
+      titulo: "PLA Bambu Lab — Carretel RFID",
+      desc: "Filamentos originais PLA Bambu Lab 1 kg com carretel reutilizável e chip RFID."
+    },
+    "bambu-refil": {
+      titulo: "PLA Bambu Lab — Refil RFID",
+      desc: "Filamentos originais PLA Bambu Lab 1 kg em Refil com chip RFID para AMS."
+    },
+    "mp-pla": {
+      titulo: "PLA Masterprint 1 kg",
+      desc: "Mais de 50 cores de filamento PLA Masterprint 1.75 mm lacrado a vácuo."
+    },
+    "mp-silk": {
+      titulo: "PLA Silk Masterprint 1 kg",
+      desc: "Filamentos PLA Silk Masterprint com acabamento acetinado metálico e bicolor."
+    },
+    "mp-petg": {
+      titulo: "PETG Masterprint 1 kg",
+      desc: "Filamentos PETG Masterprint 1.75 mm de alta resistência mecânica e térmica."
+    },
+    "mp-tpu": {
+      titulo: "TPU Flexível Masterprint 1 kg",
+      desc: "Filamentos TPU Flexível Masterprint 1.75 mm para peças elásticas e resistentes."
+    },
+    "mp-abs": {
+      titulo: "ABS Masterprint 1 kg",
+      desc: "Filamentos ABS Masterprint 1.75 mm para peças técnicas de alta resistência."
+    }
+  };
+
+  const FILAMENTO_FAMILIAS_CAT = [
+    ["neutros", "Preto, branco e cinza", "linear-gradient(135deg,#18181b 50%,#f4f4f5 50%)"],
+    ["vermelhos", "Vermelhos e rosas", "#dc2626"],
+    ["laranjas", "Laranjas e amarelos", "#f59e0b"],
+    ["verdes", "Verdes", "#16a34a"],
+    ["azuis", "Azuis", "#2563eb"],
+    ["roxos", "Roxos", "#7c3aed"],
+    ["marrons", "Marrons e beges", "#92400e"]
+  ];
+
+  const filCatEstado = {
+    atalho: "todos",
+    marca: new Set(),
+    linha: new Set(),
+    apres: new Set(),
+    familia: new Set(),
+    min: null,
+    max: null,
+    ordem: "destaque"
+  };
+
+  function familiaDaCorFilamento(hex) {
+    const clean = String(hex || "#888888").replace(/^#/, "");
+    const n = parseInt(clean.length === 3 ? clean.split("").map((x) => x + x).join("") : clean, 16);
+    if (!Number.isFinite(n)) return "neutros";
+    const r = ((n >> 16) & 255) / 255;
+    const g = ((n >> 8) & 255) / 255;
+    const b = (n & 255) / 255;
+    const max = Math.max(r, g, b);
+    const min = Math.min(r, g, b);
+    const l = (max + min) / 2;
+    const d = max - min;
+    const s = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
+    if (s < 0.16 || l < 0.11 || l > 0.92) return "neutros";
+    let h = d === 0 ? 0 : max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    h = (h * 60 + 360) % 360;
+    if (h >= 320 || h < 10) return "vermelhos";
+    if (h < 45) return (l < 0.45 || s < 0.45) ? "marrons" : "laranjas";
+    if (h < 65) return "laranjas";
+    if (h < 170) return "verdes";
+    if (h < 255) return "azuis";
+    return "roxos";
+  }
+
+  function coletarItensFilamentosPorCor() {
+    const sd = window.SITE_DATA || {};
+    const fontes = [
+      { paleta: "coresBambuLab", marca: "bambu", marcaNome: "Bambu Lab", marcaInterna: "Bambu Lab", linha: "PLA RFID", produtoId: "fil-pla-bambulab" },
+      { paleta: "coresMaxPrint", marca: "masterprint", marcaNome: "Masterprint", marcaInterna: "MaxPrint", linha: "PLA", produtoId: "fil-pla-maxprint" },
+      { paleta: "coresPlaSilk", marca: "masterprint", marcaNome: "Masterprint", marcaInterna: "MaxPrint", linha: "PLA Silk", produtoId: "fil-silk-maxprint" },
+      { paleta: "coresPetg", marca: "masterprint", marcaNome: "Masterprint", marcaInterna: "MaxPrint", linha: "PETG", produtoId: "fil-petg-maxprint" },
+      { paleta: "coresTpu", marca: "masterprint", marcaNome: "Masterprint", marcaInterna: "MaxPrint", linha: "TPU Flexível", produtoId: "fil-tpu-maxprint" },
+      { paleta: "coresAbsEspeciais", marca: "masterprint", marcaNome: "Masterprint", marcaInterna: "MaxPrint", linha: "ABS", produtoId: "fil-abs-especiais" }
+    ];
+
+    const lista = [];
+    fontes.forEach((f) => {
+      const arr = Array.isArray(sd[f.paleta]) ? sd[f.paleta] : [];
+      arr.forEach((c0, idx) => {
+        if (!c0) return;
+        const nomeRaw = String(c0.nome || "");
+        const nomeLimpo = nomeRaw.replace(/^Refil\s+/i, "").trim();
+        const ehRefil =
+          f.marca === "bambu" &&
+          (String(c0.tipo || "").toLowerCase().includes("refil") || nomeRaw.toLowerCase().includes("refil"));
+        const apresentacao =
+          f.marca === "bambu"
+            ? (ehRefil ? "Refil RFID" : "Carretel RFID")
+            : "Carretel 1 kg";
+        const titulo =
+          f.marca === "bambu"
+            ? `PLA Bambu Lab ${nomeLimpo} 1 kg — ${apresentacao}`
+            : `${f.linha} Masterprint ${nomeLimpo} 1 kg`;
+        const valorNum = Number(c0.valor || 0);
+        const imgSrc = c0.imgCatalogo || (f.marca === "bambu" ? "assets/produtos/pla-bambulab.jpg" : "assets/produtos/pla-maxprint.jpg");
+
+        lista.push({
+          paleta: f.paleta,
+          indice: idx,
+          produtoId: f.produtoId,
+          marca: f.marca,
+          marcaNome: f.marcaNome,
+          marcaInterna: f.marcaInterna,
+          linha: f.linha,
+          apresentacao,
+          nome: nomeLimpo,
+          cod: String(c0.cod || ""),
+          hex: String(c0.hex || "#94a3b8"),
+          valor: valorNum,
+          preco: c0.preco || formatarMoedaBR(valorNum),
+          img: imgSrc,
+          estoqueStatus: c0.estoqueStatus || "disponivel",
+          familia: c0.familia || familiaDaCorFilamento(c0.hex),
+          titulo,
+          corObj: c0
+        });
+      });
+    });
+    return lista;
+  }
+
+  function aplicarLinhaFilamentoDaUrl(params) {
+    if (!params) return false;
+    const linha = (params.get("linha") || "").toLowerCase().trim();
+    const validIds = new Set(FILAMENTO_ATALHOS_CAT.map((a) => a.id));
+    if (linha && validIds.has(linha)) {
+      filCatEstado.atalho = linha;
+      return true;
+    }
+    const marca = (params.get("marca") || "").toLowerCase();
+    const mat = (params.get("material") || "").toLowerCase();
+    const tipo = (params.get("tipo") || "").toLowerCase();
+    if (marca === "bambu") {
+      filCatEstado.atalho = tipo === "refil" ? "bambu-refil" : tipo === "carretel" ? "bambu-carretel" : "todos";
+      if (filCatEstado.atalho === "todos") filCatEstado.marca.add("bambu");
+      return true;
+    }
+    if (mat === "pla") { filCatEstado.atalho = "mp-pla"; return true; }
+    if (mat === "silk" || mat === "pla-silk") { filCatEstado.atalho = "mp-silk"; return true; }
+    if (mat === "petg") { filCatEstado.atalho = "mp-petg"; return true; }
+    if (mat === "tpu") { filCatEstado.atalho = "mp-tpu"; return true; }
+    if (mat === "abs") { filCatEstado.atalho = "mp-abs"; return true; }
+    filCatEstado.atalho = "todos";
+    return false;
+  }
+
+  function sincronizarUrlCategoriaFilamentos(usePush = false) {
+    if (ehPaginaAdminAtual() || state.categoriaMenu !== "filamentos" || !window.history) return;
+    const params = new URLSearchParams();
+    params.set("categoria", "filamentos");
+    if (filCatEstado.atalho && filCatEstado.atalho !== "todos") {
+      params.set("linha", filCatEstado.atalho);
+    }
+    const nextUrl = `/?${params.toString()}`;
+    const statePayload = { view: "cat", cat: "filamentos", linha: filCatEstado.atalho };
+    if (usePush && window.history.pushState) {
+      window.history.pushState(statePayload, "", nextUrl);
+    } else if (window.history.replaceState) {
+      window.history.replaceState(statePayload, "", nextUrl);
+    }
+    atualizarSeoDinamico({ view: "cat", cat: "filamentos", linha: filCatEstado.atalho });
+  }
+
+  function renderizarCategoriaFilamentosPorCor(container) {
+    const PIX_DESCONTO = 0.05;
+    const PARCELAS_MAX = 10;
+    const LOGOS = {
+      bambu: "assets/img/marcas/bambulab-logo.svg",
+      masterprint: "assets/img/marcas/masterprint-logo.png"
+    };
+    const itens = coletarItensFilamentosPorCor();
+
+    function casaAtalho(i, a) {
+      if (!a) return true;
+      return (
+        (!a.marca || i.marca === a.marca) &&
+        (!a.apres || i.apresentacao === a.apres) &&
+        (!a.linha || i.linha === a.linha)
+      );
+    }
+
+    const contar = (campo, valor) => itens.filter((i) => i[campo] === valor).length;
+    const linhasUnicas = [...new Set(itens.map((i) => i.linha))];
+    const apresUnicas = [...new Set(itens.map((i) => i.apresentacao))];
+
+    const checkboxesHtml = (campo, valores, rotulo = (v) => v) =>
+      valores
+        .map((v) => {
+          const checked = filCatEstado[campo].has(v) ? "checked" : "";
+          const campoItem = campo === "apres" ? "apresentacao" : campo;
+          return `<label class="fil-check"><input type="checkbox" data-fil-campo="${campo}" value="${escaparHtml(v)}" ${checked}> ${escaparHtml(rotulo(v))} <small>(${contar(campoItem, v)})</small></label>`;
+        })
+        .join("");
+
+    const atalhosHtml = FILAMENTO_ATALHOS_CAT.map((a) => {
+      const n = itens.filter((i) => casaAtalho(i, a)).length;
+      const logo = a.logo ? `<img src="${LOGOS[a.logo]}" alt="" loading="lazy">` : "";
+      const sel = a.id === filCatEstado.atalho ? "true" : "false";
+      return `<button type="button" class="fil-atalho" role="tab" data-fil-atalho="${escaparHtml(a.id)}" aria-selected="${sel}">${logo}${escaparHtml(a.nome)} <small>${n}</small></button>`;
+    }).join("");
+
+    const familiasHtml = FILAMENTO_FAMILIAS_CAT.map(([id, nome, bg]) => {
+      const pressed = filCatEstado.familia.has(id) ? "true" : "false";
+      return `<button type="button" class="fil-familia" data-fil-familia="${escaparHtml(id)}" aria-pressed="${pressed}" title="${escaparHtml(nome)}" aria-label="${escaparHtml(nome)}" style="background:${bg}"></button>`;
+    }).join("");
+
+    container.innerHTML = `
+      <div class="fil-page" id="sj-fil-cat-page">
+        <nav class="fil-breadcrumb" aria-label="Você está em">
+          <button type="button" data-fil-nav="home">Início</button>
+          <span aria-hidden="true">›</span>
+          <button type="button" data-fil-nav="todos">Filamentos</button>
+          <span aria-hidden="true">›</span>
+          <span id="fil-bc-atual">Todos</span>
+        </nav>
+
+        <h1 class="fil-titulo" id="fil-titulo">Filamentos</h1>
+
+        <div class="fil-atalhos" id="fil-atalhos" role="tablist" aria-label="Linhas de filamento">
+          ${atalhosHtml}
+        </div>
+
+        <div class="fil-layout">
+          <aside class="fil-filtros" id="fil-filtros" aria-label="Filtros">
+            <div class="fil-filtros-topo">
+              <strong>Filtros</strong>
+              <button type="button" class="fil-fechar" id="fil-fechar-filtros" aria-label="Fechar filtros">✕</button>
+            </div>
+            <form id="fil-form-filtros">
+              <fieldset><legend>Marca</legend><div id="fil-f-marca">${checkboxesHtml("marca", ["bambu", "masterprint"], (v) => (v === "bambu" ? "Bambu Lab" : "Masterprint"))}</div></fieldset>
+              <fieldset><legend>Linha</legend><div id="fil-f-linha">${checkboxesHtml("linha", linhasUnicas)}</div></fieldset>
+              <fieldset><legend>Apresentação</legend><div id="fil-f-apres">${checkboxesHtml("apres", apresUnicas)}</div></fieldset>
+              <fieldset><legend>Cor</legend><div id="fil-f-familia" class="fil-familias">${familiasHtml}</div></fieldset>
+              <fieldset>
+                <legend>Preço</legend>
+                <div class="fil-preco">
+                  <label>De<input type="number" id="fil-preco-min" inputmode="decimal" min="0" value="${filCatEstado.min ?? ""}"></label>
+                  <label>Até<input type="number" id="fil-preco-max" inputmode="decimal" min="0" value="${filCatEstado.max ?? ""}"></label>
+                </div>
+              </fieldset>
+              <button type="button" class="fil-limpar" id="fil-limpar">Limpar filtros</button>
+            </form>
+          </aside>
+
+          <section class="fil-resultados" aria-live="polite">
+            <div class="fil-barra">
+              <button type="button" class="fil-abrir-filtros" id="fil-abrir-filtros">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+                Filtros
+              </button>
+              <span class="fil-contagem" id="fil-contagem"></span>
+              <label class="fil-ordenar">
+                <span>Ordenar por</span>
+                <select id="fil-ordenar">
+                  <option value="destaque" ${filCatEstado.ordem === "destaque" ? "selected" : ""}>Destaque</option>
+                  <option value="menor" ${filCatEstado.ordem === "menor" ? "selected" : ""}>Menor preço</option>
+                  <option value="maior" ${filCatEstado.ordem === "maior" ? "selected" : ""}>Maior preço</option>
+                  <option value="nome" ${filCatEstado.ordem === "nome" ? "selected" : ""}>Nome (A–Z)</option>
+                </select>
+              </label>
+            </div>
+            <ul class="fil-grade" id="fil-grade"></ul>
+            <p class="fil-vazio" id="fil-vazio" hidden>Nenhum filamento com esses filtros. <button type="button" id="fil-limpar-2">Limpar filtros</button></p>
+          </section>
+        </div>
+      </div>
+      <div class="fil-overlay" id="fil-overlay"></div>
+    `;
+
+    const iconeCarrinho = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 4h2l2.4 11h11l2-8H6.2"/><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/></svg>`;
+
+    function filtrarLista() {
+      const a = FILAMENTO_ATALHOS_CAT.find((x) => x.id === filCatEstado.atalho) || FILAMENTO_ATALHOS_CAT[0];
+      const qTerm = String(state.busca || "").trim().toLowerCase();
+      let lista = itens.filter(
+        (i) =>
+          casaAtalho(i, a) &&
+          (!filCatEstado.marca.size || filCatEstado.marca.has(i.marca)) &&
+          (!filCatEstado.linha.size || filCatEstado.linha.has(i.linha)) &&
+          (!filCatEstado.apres.size || filCatEstado.apres.has(i.apresentacao)) &&
+          (!filCatEstado.familia.size || filCatEstado.familia.has(i.familia)) &&
+          (filCatEstado.min == null || i.valor >= filCatEstado.min) &&
+          (filCatEstado.max == null || i.valor <= filCatEstado.max) &&
+          (!qTerm || `${i.titulo} ${i.nome} ${i.cod} ${i.marcaNome} ${i.linha} ${i.apresentacao}`.toLowerCase().includes(qTerm))
+      );
+      if (filCatEstado.ordem === "menor") lista = [...lista].sort((x, y) => x.valor - y.valor);
+      if (filCatEstado.ordem === "maior") lista = [...lista].sort((x, y) => y.valor - x.valor);
+      if (filCatEstado.ordem === "nome") lista = [...lista].sort((x, y) => x.titulo.localeCompare(y.titulo, "pt-BR"));
+      return lista;
+    }
+
+    function montarCardFilamento(i) {
+      const pix = i.valor * (1 - PIX_DESCONTO);
+      const rotulo = i.marca === "bambu" ? i.apresentacao.replace(" RFID", "") : i.linha;
+      const ehEsgotado = i.estoqueStatus === "esgotado";
+      const ehPoucas = i.estoqueStatus === "poucas_unidades";
+      const selo = ehEsgotado
+        ? `<span class="fcard-selo esgotado">Esgotado</span>`
+        : ehPoucas
+          ? `<span class="fcard-selo poucas">Últimas</span>`
+          : "";
+      const hrefProduto = `/?produto=${encodeURIComponent(i.produtoId)}`;
+
+      return `
+        <li class="fcard ${ehEsgotado ? "is-out-of-stock" : ""}" style="--cor:${escaparHtml(i.hex)}">
+          <a class="fcard-arte" href="${hrefProduto}" data-fil-abrir="${escaparHtml(i.produtoId)}" data-fil-cor="${i.indice}" aria-label="${escaparHtml(i.titulo)}">
+            ${selo}
+            <span class="fcard-logo ${escaparHtml(i.marca)}"><img src="${LOGOS[i.marca]}" alt="${escaparHtml(i.marcaNome)}" loading="lazy"></span>
+            <span class="fcard-foto"><img src="${escaparHtml(i.img)}" alt="${escaparHtml(i.titulo)}" loading="lazy" width="220" height="180"></span>
+            <span class="fcard-rotulo">${escaparHtml(rotulo)}</span>
+          </a>
+          <div class="fcard-info">
+            <span class="fcard-cor"><span class="fcard-bolinha"></span>${escaparHtml(i.nome)}<span class="fcard-cod">CÓD. ${escaparHtml(i.cod)}</span></span>
+            <h3 class="fcard-nome"><a href="${hrefProduto}" data-fil-abrir="${escaparHtml(i.produtoId)}" data-fil-cor="${i.indice}">${escaparHtml(i.titulo)}</a></h3>
+            <div class="fcard-preco">${escaparHtml(formatarMoedaBR(i.valor))}</div>
+            <div class="fcard-parcela">ou em até ${PARCELAS_MAX}x no cartão</div>
+            <div class="fcard-pix"><span aria-hidden="true">⚡</span><b>${escaparHtml(formatarMoedaBR(pix))}</b><span>no PIX (5% OFF)</span></div>
+            <div class="fcard-acoes">
+              <button type="button" class="fcard-comprar" data-fil-abrir="${escaparHtml(i.produtoId)}" data-fil-cor="${i.indice}">COMPRAR</button>
+              <button type="button" class="fcard-carrinho" data-fil-add-paleta="${escaparHtml(i.paleta)}" data-fil-add-prod="${escaparHtml(i.produtoId)}" data-fil-add-cor="${i.indice}" data-fil-add-marca="${escaparHtml(i.marcaInterna)}" aria-label="Adicionar ${escaparHtml(i.titulo)} ao pedido" ${ehEsgotado ? "disabled" : ""}>${iconeCarrinho}</button>
+            </div>
+          </div>
+        </li>
+      `;
+    }
+
+    function atualizarGradeFilamentos() {
+      const lista = filtrarLista();
+      const a = FILAMENTO_ATALHOS_CAT.find((x) => x.id === filCatEstado.atalho) || FILAMENTO_ATALHOS_CAT[0];
+      const titulo = a.id === "todos" ? "Filamentos" : a.marca === "bambu" ? `PLA Bambu Lab — ${a.nome}` : `${a.nome} Masterprint`;
+
+      const tituloEl = container.querySelector("#fil-titulo");
+      const bcAtualEl = container.querySelector("#fil-bc-atual");
+      const contagemEl = container.querySelector("#fil-contagem");
+      const gradeEl = container.querySelector("#fil-grade");
+      const vazioEl = container.querySelector("#fil-vazio");
+
+      if (tituloEl) tituloEl.textContent = titulo;
+      if (bcAtualEl) bcAtualEl.textContent = a.id === "todos" ? "Todos" : titulo;
+      if (contagemEl) contagemEl.textContent = `${lista.length} ${lista.length === 1 ? "cor" : "cores"}`;
+      if (gradeEl) gradeEl.innerHTML = lista.map(montarCardFilamento).join("");
+      if (vazioEl) vazioEl.hidden = lista.length > 0;
+
+      container.querySelectorAll(".fil-atalho").forEach((b) => {
+        b.setAttribute("aria-selected", b.dataset.filAtalho === filCatEstado.atalho ? "true" : "false");
+      });
+    }
+
+    // Eventos de breadcrumb e chips de atalho
+    container.querySelectorAll("[data-fil-nav]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const dest = btn.dataset.filNav;
+        if (dest === "home") {
+          navegarParaCategoria("home", true);
+        } else {
+          filCatEstado.atalho = "todos";
+          sincronizarUrlCategoriaFilamentos(true);
+          atualizarGradeFilamentos();
+        }
+      });
+    });
+
+    container.querySelector("#fil-atalhos")?.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-fil-atalho]");
+      if (!b) return;
+      filCatEstado.atalho = b.dataset.filAtalho || "todos";
+      sincronizarUrlCategoriaFilamentos(true);
+      atualizarGradeFilamentos();
+    });
+
+    // Filtros laterais
+    container.querySelector("#fil-form-filtros")?.addEventListener("change", (e) => {
+      const campo = e.target.dataset.filCampo;
+      if (!campo || !filCatEstado[campo]) return;
+      if (e.target.checked) filCatEstado[campo].add(e.target.value);
+      else filCatEstado[campo].delete(e.target.value);
+      atualizarGradeFilamentos();
+    });
+
+    container.querySelector("#fil-f-familia")?.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-fil-familia]");
+      if (!b) return;
+      const f = b.dataset.filFamilia;
+      const on = !filCatEstado.familia.has(f);
+      if (on) filCatEstado.familia.add(f);
+      else filCatEstado.familia.delete(f);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+      atualizarGradeFilamentos();
+    });
+
+    const lerPreco = (v) => (v === "" ? null : Number(v));
+    container.querySelector("#fil-preco-min")?.addEventListener("input", (e) => {
+      filCatEstado.min = lerPreco(e.target.value);
+      atualizarGradeFilamentos();
+    });
+    container.querySelector("#fil-preco-max")?.addEventListener("input", (e) => {
+      filCatEstado.max = lerPreco(e.target.value);
+      atualizarGradeFilamentos();
+    });
+    container.querySelector("#fil-ordenar")?.addEventListener("change", (e) => {
+      filCatEstado.ordem = e.target.value || "destaque";
+      atualizarGradeFilamentos();
+    });
+
+    const limparFiltrosFilamentos = () => {
+      filCatEstado.atalho = "todos";
+      filCatEstado.min = null;
+      filCatEstado.max = null;
+      filCatEstado.ordem = "destaque";
+      ["marca", "linha", "apres", "familia"].forEach((k) => filCatEstado[k].clear());
+      state.busca = "";
+      container.querySelector("#fil-form-filtros")?.reset();
+      container.querySelectorAll(".fil-familia").forEach((b) => b.setAttribute("aria-pressed", "false"));
+      const ordEl = container.querySelector("#fil-ordenar");
+      if (ordEl) ordEl.value = "destaque";
+      sincronizarUrlCategoriaFilamentos(true);
+      atualizarGradeFilamentos();
+    };
+    container.querySelector("#fil-limpar")?.addEventListener("click", limparFiltrosFilamentos);
+    container.querySelector("#fil-limpar-2")?.addEventListener("click", limparFiltrosFilamentos);
+
+    // Gaveta mobile de filtros
+    const filtrosAside = container.querySelector("#fil-filtros");
+    const filtrosOverlay = container.querySelector("#fil-overlay");
+    const toggleGavetaFiltros = (abrir) => {
+      filtrosAside?.classList.toggle("aberto", abrir);
+      filtrosOverlay?.classList.toggle("aberto", abrir);
+      document.body.style.overflow = abrir ? "hidden" : "";
+    };
+    container.querySelector("#fil-abrir-filtros")?.addEventListener("click", () => toggleGavetaFiltros(true));
+    container.querySelector("#fil-fechar-filtros")?.addEventListener("click", () => toggleGavetaFiltros(false));
+    filtrosOverlay?.addEventListener("click", () => toggleGavetaFiltros(false));
+
+    // Ações nos cards: COMPRAR (abre PDP na cor certa) e Carrinho (adiciona ao pedido)
+    container.querySelector("#fil-grade")?.addEventListener("click", (e) => {
+      const btnAbrir = e.target.closest("[data-fil-abrir]");
+      if (btnAbrir) {
+        e.preventDefault();
+        const prodId = btnAbrir.dataset.filAbrir;
+        const corIdx = Number(btnAbrir.dataset.filCor || 0);
+        if (prodId) abrirPaginaProduto(prodId, { corIdxInicial: corIdx }, true);
+        return;
+      }
+
+      const btnAdd = e.target.closest("[data-fil-add-prod]");
+      if (btnAdd) {
+        const prodId = btnAdd.dataset.filAddProd;
+        const paletaKey = btnAdd.dataset.filAddPaleta;
+        const corIdx = Number(btnAdd.dataset.filAddCor || 0);
+        const marca = btnAdd.dataset.filAddMarca || "MaxPrint";
+        const paleta = (window.SITE_DATA && window.SITE_DATA[paletaKey]) || [];
+        const corObj = paleta[corIdx] || paleta[0];
+        if (!corObj) return;
+        if (corObj.estoqueStatus === "esgotado") {
+          mostrarToast("Produto esgotado.", "warning");
+          return;
+        }
+        const isBambu = marca === "Bambu Lab";
+        const apresentacao = isBambu
+          ? ((corObj.nome || "").toLowerCase().includes("refil") || String(corObj.tipo || "").toLowerCase().includes("refil")
+            ? "1KG Refil RFID"
+            : "1KG Carretel RFID")
+          : "1KG";
+        adicionarItemNaCaixa(prodId, btnAdd, {
+          marca,
+          detalhe1: apresentacao,
+          corObj,
+          qtd: 1
+        });
+      }
+    });
+
+    atualizarGradeFilamentos();
+    atualizarSeoDinamico({ view: "cat", cat: "filamentos", linha: filCatEstado.atalho });
+  }
+
   function renderizarCatalogoCompleto() {
     const container = document.getElementById("catalog-sections-container");
     if (!container) return;
@@ -6484,10 +6985,9 @@
     const catAtiva = state.categoriaMenu || "todos";
     const vipBannerHtml = window.SJ_SITE_CHROME?.renderizarBannerVipInternoHtml?.() || "";
 
-    // PÁGINA INTERNA EXCLUSIVA: FILAMENTOS 3D
+    // PÁGINA INTERNA EXCLUSIVA: FILAMENTOS 3D (CARDS POR COR)
     if (catAtiva === "filamentos") {
-      container.innerHTML = gerarHubFilamentosHtml("catalogo");
-      vincularEventosHubFilamentos(container, "catalogo");
+      renderizarCategoriaFilamentosPorCor(container);
       return;
     }
 
@@ -8055,7 +8555,7 @@
             <h2 id="home-heading-filamentos">Filamentos 1.75 mm</h2>
             <p class="sj-section-subtitle">Mais de 80 cores lacradas a vácuo com pronta entrega.</p>
           </div>
-          <a href="/?categoria=filamentos" class="sj-section-link-btn" data-home-go-cat="filamentos">Ver tudo →</a>
+          <a href="/?categoria=filamentos" class="sj-section-link-btn" data-home-go-cat="filamentos">Ver todas as cores →</a>
         </div>
 
         <div class="sj-home-fil-showcase-grid">
@@ -8635,7 +9135,7 @@
     }
   }
 
-  function atualizarSeoDinamico({ view = "home", cat = "home", item = null } = {}) {
+  function atualizarSeoDinamico({ view = "home", cat = "home", item = null, linha = null } = {}) {
     if (ehPaginaAdminAtual()) return;
     const ORIGIN = "https://www.lojasj3d.com.br";
     const metaPorCat = {
@@ -8683,6 +9183,13 @@
         title: `${item.nome}${precoInfo} | Loja SJ 3D`,
         desc: `${item.nome}${item.marca ? ` ${item.marca}` : ""}${precoInfo}. ${item.subtitulo || "Pronta entrega com nota fiscal e suporte técnico em Umuarama - PR."}`.slice(0, 158),
         url: `${ORIGIN}/?produto=${encodeURIComponent(item.id)}`
+      };
+    } else if (cat === "filamentos" && linha && linha !== "todos" && FILAMENTO_ATALHOS_SEO[linha]) {
+      const seoLinha = FILAMENTO_ATALHOS_SEO[linha];
+      info = {
+        title: `${seoLinha.titulo} | Loja SJ 3D`,
+        desc: `${seoLinha.desc} Pronta entrega em Umuarama - PR com 5% OFF no PIX.`,
+        url: `${ORIGIN}/?categoria=filamentos&linha=${encodeURIComponent(linha)}`
       };
     } else if (metaPorCat[cat]) {
       info = metaPorCat[cat];
@@ -19890,7 +20397,8 @@ Agradecemos a confiança! Ficamos à disposição para esclarecimentos e fechame
     if (!verificarRotaAdminOuHash()) {
       if (paramProduto) {
         abrirPaginaProduto(paramProduto, null, false);
-      } else if (paramCat === "filamentos" || paramFilQ !== null || initialParams.has("material") || initialHash === "#filamentos") {
+      } else if (paramCat === "filamentos" || paramFilQ !== null || initialParams.has("material") || initialParams.has("linha") || initialHash === "#filamentos") {
+        aplicarLinhaFilamentoDaUrl(initialParams);
         aplicarFiltrosFilamentoDaUrl(initialParams);
         navegarParaCategoria("filamentos", false);
       } else if (paramCat && ["home", "impressoras", "pecas", "manutencao", "catalogo", "todos"].includes(paramCat)) {
@@ -19964,8 +20472,9 @@ Agradecemos a confiança! Ficamos à disposição para esclarecimentos e fechame
       const stateObj = e.state;
       if (stateObj && stateObj.view === "pdp" && stateObj.itemId) {
         abrirPaginaProduto(stateObj.itemId, null, false);
-      } else if (qCat === "filamentos" || paramsNow.has("q") || paramsNow.has("material") || hash === "#filamentos") {
+      } else if (qCat === "filamentos" || paramsNow.has("q") || paramsNow.has("material") || paramsNow.has("linha") || hash === "#filamentos") {
         fecharPaginaProduto(false, false);
+        aplicarLinhaFilamentoDaUrl(paramsNow);
         if (!aplicarFiltrosFilamentoDaUrl(paramsNow)) {
           state.busca = "";
           state.hubFilamentoBuscaMarca = "todas";
