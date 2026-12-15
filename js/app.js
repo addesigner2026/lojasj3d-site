@@ -8182,6 +8182,204 @@
     });
   }
 
+  // =====================================================================
+  // HOME EM CAMADAS (vitrines de filamento intercaladas com Impressoras e Peças)
+  // Cópia fiel de _referencias/home-camadas/previa/home.js — configuração em SITE_DATA.homeVitrines
+  // =====================================================================
+  const HC_PIX_DESCONTO = 0.05;
+  const HC_LOGOS = {
+    bambu: "assets/img/marcas/bambulab-logo.svg",
+    masterprint: "assets/img/marcas/masterprint-logo.png"
+  };
+  const HC_FAIXAS = { pix: `⚡ ${HC_PIX_DESCONTO * 100}% OFF no PIX`, novo: "Lançamento", natal: "🎄 Natal", sem: "" };
+
+  function hcMoeda(v) {
+    return Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  }
+
+  function gerarFaixaConfiancaCamadasHtml() {
+    const ic = (d) => `<span class="hc-confia-icone" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg></span>`;
+    const itens = [
+      [ic('<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>'), "Revenda autorizada", "Bambu Lab e Masterprint"],
+      [ic('<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>'), "Pronta entrega", "Retire em Umuarama - PR"],
+      [ic('<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>'), "Até 10x no cartão", `ou ${HC_PIX_DESCONTO * 100}% OFF no PIX`],
+      [ic('<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z"/>'), "Assistência técnica", "Própria, com peças originais"]
+    ];
+    return `<section class="hc-confianca" aria-label="Por que comprar na Loja SJ"><div class="hc-wrap hc-confianca-grade">${itens
+      .map(([i, t, sub]) => `<div class="hc-confia">${i}<div><b>${t}</b><span>${sub}</span></div></div>`)
+      .join("")}</div></section>`;
+  }
+
+  function gerarCamadasHomeHtml(blocosExistentes) {
+    const esc = escaparHtml;
+    const vitrines = Array.isArray(window.SITE_DATA?.homeVitrines) ? window.SITE_DATA.homeVitrines : [];
+    const todas = coletarItensFilamentosPorCor();
+    const porCod = new Map(todas.map((c) => [String(c.cod), c]));
+    const cor = (cod) => porCod.get(String(cod));
+    const disponivel = (c) => c && c.estoqueStatus !== "esgotado";
+    const titulo = (c) =>
+      c.marca === "bambu" ? `PLA Bambu Lab ${c.nome} 1 kg — ${String(c.apresentacao).replace(" RFID", "")}` : `${c.linha} Masterprint ${c.nome} 1 kg`;
+
+    function card(c, faixa) {
+      const pix = c.valor * (1 - HC_PIX_DESCONTO);
+      const t = titulo(c);
+      const linha = c.marca === "bambu" ? String(c.apresentacao).replace(" RFID", "") : c.linha;
+      return `
+      <article class="vcard" style="--cor:${esc(c.hex)}">
+        <div class="vcard-faixa ${esc(faixa)}">${esc(HC_FAIXAS[faixa] ?? "")}</div>
+        <a class="vcard-arte" href="/?produto=${encodeURIComponent(c.produtoId)}" data-hc-abrir="${esc(c.produtoId)}" data-hc-cor="${c.indice}" aria-label="${esc(t)}">
+          <img class="vcard-marca ${esc(c.marca)}" src="${HC_LOGOS[c.marca] || ""}" alt="${esc(c.marcaNome)}">
+          <span class="vcard-linha">${esc(linha)}</span>
+          <img class="foto" src="${esc(c.img)}" alt="" loading="lazy" width="400" height="400">
+        </a>
+        <div class="vcard-info">
+          <span class="vcard-cor"><i></i>${esc(c.nome)}</span>
+          <h3 class="vcard-nome"><a href="/?produto=${encodeURIComponent(c.produtoId)}" data-hc-abrir="${esc(c.produtoId)}" data-hc-cor="${c.indice}">${esc(t)}</a></h3>
+          <div class="vcard-pix">${hcMoeda(pix)}<small>no PIX</small></div>
+          <div class="vcard-cartao"><b>${hcMoeda(c.valor)}</b> em até 10x no cartão</div>
+          <button type="button" class="vcard-comprar" data-hc-abrir="${esc(c.produtoId)}" data-hc-cor="${c.indice}">Comprar</button>
+        </div>
+      </article>`;
+    }
+
+    const carrossel = (cods, faixa) => `
+    <div class="hc-carrossel">
+      <button type="button" class="hc-seta ant" aria-label="Anterior"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 18l-6-6 6-6"/></svg></button>
+      <div class="hc-trilho" tabindex="0">${(cods || []).map(cor).filter(disponivel).map((c) => card(c, faixa)).join("")}</div>
+      <button type="button" class="hc-seta prox" aria-label="Próximo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 6l6 6-6 6"/></svg></button>
+      <div class="hc-pontos" role="tablist" aria-label="Páginas"></div>
+    </div>`;
+
+    const topo = (v) => `
+    <div class="hc-camada-topo ${v.centro ? "centro" : ""}">
+      <div><h2 id="hc-${esc(v.id)}">${esc(v.titulo)}</h2>${v.sub ? `<p class="hc-camada-sub">${esc(v.sub)}</p>` : ""}</div>
+      ${v.link ? `<a class="hc-ver-tudo" href="${esc(v.link.href)}" data-hc-href="${esc(v.link.href)}">${esc(v.link.texto)}</a>` : ""}
+    </div>`;
+
+    const casaFiltro = (c, f) => Object.keys(f || {}).every((k) => c[k] === f[k]);
+
+    const RENDER = {
+      carrossel: (v) => topo(v) + carrossel(v.itens, v.faixa),
+      "banner-carrossel": (v) => {
+        const b = v.banner || {};
+        const tit = Array.isArray(b.titulo) ? b.titulo : ["", ""];
+        return `
+        <div class="hc-banner-carrossel">
+          <a class="hc-kit-banner" href="${esc(b.href || "/?categoria=filamentos")}" data-hc-href="${esc(b.href || "/?categoria=filamentos")}" aria-label="${esc(b.cta)}">
+            <div><small>${esc(b.chamada)}</small><strong>${esc(tit[0])}<br><em>${esc(tit[1])}</em></strong><p>${esc(b.texto)}</p></div>
+            <div class="hc-kit-fotos">${(b.fotos || []).map(cor).filter(Boolean).map((c) => `<img src="${esc(c.img)}" alt="" loading="lazy">`).join("")}</div>
+            <span class="hc-kit-cta">${esc(b.cta)} →</span>
+          </a>
+          ${carrossel(v.itens, v.faixa)}
+        </div>`;
+      },
+      linhas: (v) => topo(v) + `<div class="hc-linhas">${(v.linhas || []).map((l) => {
+        const lista = todas.filter((c) => casaFiltro(c, l.filtro));
+        if (!lista.length) return "";
+        const min = Math.min(...lista.map((c) => c.valor));
+        const f = cor(l.foto) || lista[0];
+        const href = `/?categoria=filamentos&linha=${encodeURIComponent(l.linhaCat || "")}`;
+        return `<a class="hc-linha" href="${esc(href)}" data-hc-linha="${esc(l.linhaCat || "")}" style="--cor:${esc(f.hex)}">
+        <img class="marca" src="${HC_LOGOS[l.marca] || ""}" alt="${l.marca === "bambu" ? "Bambu Lab" : "Masterprint"}">
+        <img class="foto" src="${esc(f.img)}" alt="" loading="lazy">
+        <b>${esc(l.nome)}</b><span>${lista.length} cores · ${esc(l.desc)}</span><em>a partir de ${hcMoeda(min * (1 - HC_PIX_DESCONTO))} no PIX</em>
+      </a>`;
+      }).join("")}</div>`,
+      mosaico: (v) => topo(v) + `
+      <div class="hc-mosaico">
+        <div class="hc-bloco grande"><span class="num">+${Math.floor(todas.length / 10) * 10}</span><div class="hc-leque">${(v.leque || []).map(cor).filter(Boolean).map((c) => `<img src="${esc(c.img)}" alt="" loading="lazy">`).join("")}</div><b>cores de filamento</b><span>PLA, PLA Silk, PETG, TPU e ABS — Bambu Lab e Masterprint</span></div>
+        <div class="hc-bloco escuro"><b>Revenda autorizada</b><span>Bambu Lab e Masterprint, com nota fiscal</span></div>
+        <div class="hc-bloco claro"><b>Pronta entrega</b><span>Retire na loja em Umuarama - PR</span></div>
+        <div class="hc-bloco claro"><b>Chip RFID</b><span>PLA Bambu Lab lido automaticamente no AMS</span></div>
+        <div class="hc-bloco escuro"><b>Assistência técnica</b><span>Própria, com peças originais</span></div>
+      </div>`
+    };
+
+    const usados = new Set();
+    const html = vitrines
+      .filter((v) => v && v.ativo !== false)
+      .map((v) => {
+        if (v.tipo === "existente") {
+          usados.add(v.bloco);
+          return (blocosExistentes && blocosExistentes[v.bloco]) || "";
+        }
+        if (!RENDER[v.tipo]) return "";
+        const tituloH2 = v.tipo === "banner-carrossel" ? `<h2 id="hc-${esc(v.id)}" class="sr-only-hc">${esc((v.banner?.titulo || []).join(" "))}</h2>` : "";
+        return `
+    <section class="hc-camada ${v.fundo === "tinta" ? "tinta" : ""}" aria-labelledby="hc-${esc(v.id)}">
+      <div class="hc-wrap">${tituloH2}${RENDER[v.tipo](v)}</div>
+    </section>`;
+      })
+      .join("");
+    // Segurança: se a configuração não posicionar Impressoras/Peças, elas entram no fim (nunca somem da home)
+    const sobra = ["impressoras", "pecas"].filter((k) => !usados.has(k) && blocosExistentes?.[k]).map((k) => blocosExistentes[k]).join("");
+    return html + sobra;
+  }
+
+  function ligarCamadasHome(raiz) {
+    if (!raiz) return;
+    raiz.querySelectorAll(".hc-carrossel").forEach((car) => {
+      const trilho = car.querySelector(".hc-trilho");
+      const ant = car.querySelector(".ant");
+      const prox = car.querySelector(".prox");
+      const pontos = car.querySelector(".hc-pontos");
+      if (!trilho || !ant || !prox || !pontos) return;
+      const paginas = () => Math.max(1, Math.ceil((trilho.scrollWidth - 4) / Math.max(1, trilho.clientWidth)));
+      const atual = () => Math.round(trilho.scrollLeft / Math.max(1, trilho.clientWidth));
+      const ir = (p) => trilho.scrollTo({ left: p * trilho.clientWidth });
+      function atualizar() {
+        const fim = trilho.scrollLeft + trilho.clientWidth >= trilho.scrollWidth - 4;
+        ant.disabled = trilho.scrollLeft <= 4;
+        prox.disabled = fim;
+        const p = fim ? paginas() - 1 : atual();
+        [...pontos.children].forEach((b, i) => b.setAttribute("aria-current", i === p ? "true" : "false"));
+      }
+      function montarPontos() {
+        const n = paginas();
+        pontos.innerHTML = n > 1 ? Array.from({ length: n }, (_, i) => `<button type="button" role="tab" aria-label="Página ${i + 1}"></button>`).join("") : "";
+        [...pontos.children].forEach((b, i) => (b.onclick = () => ir(i)));
+        atualizar();
+      }
+      ant.onclick = () => trilho.scrollBy({ left: -trilho.clientWidth });
+      prox.onclick = () => trilho.scrollBy({ left: trilho.clientWidth });
+      trilho.addEventListener("scroll", () => requestAnimationFrame(atualizar), { passive: true });
+      if (typeof ResizeObserver === "function") new ResizeObserver(montarPontos).observe(trilho);
+      else montarPontos();
+    });
+
+    raiz.querySelectorAll("[data-hc-abrir]").forEach((el) => {
+      el.addEventListener("click", (e) => {
+        e.preventDefault();
+        const prodId = el.dataset.hcAbrir;
+        if (prodId) abrirPaginaProduto(prodId, { corIdxInicial: Number(el.dataset.hcCor || 0) }, true);
+      });
+    });
+
+    const abrirLinhaFilamentos = (linha) => {
+      filCatEstado.atalho = linha && FILAMENTO_ATALHOS_CAT.some((a) => a.id === linha) ? linha : "todos";
+      ["marca", "linha", "apres", "familia"].forEach((k) => filCatEstado[k].clear());
+      filCatEstado.min = null;
+      filCatEstado.max = null;
+      navegarParaCategoria("filamentos");
+      sincronizarUrlCategoriaFilamentos(false);
+    };
+    raiz.querySelectorAll("[data-hc-linha]").forEach((el) => {
+      el.addEventListener("click", (e) => {
+        e.preventDefault();
+        abrirLinhaFilamentos(el.dataset.hcLinha);
+      });
+    });
+    raiz.querySelectorAll("[data-hc-href]").forEach((el) => {
+      el.addEventListener("click", (e) => {
+        const href = el.dataset.hcHref || "";
+        if (!href.startsWith("/?categoria=filamentos")) return;
+        e.preventDefault();
+        const linha = new URLSearchParams(href.split("?")[1] || "").get("linha") || "todos";
+        abrirLinhaFilamentos(linha);
+      });
+    });
+  }
+
   // 7. CAPA DO SITE / HOME (ESTRUTURA ESTILO ANYCUBIC OFFICIAL NA PALETA LOJA SJ)
   function renderizarCapaHome() {
     const homeEl = document.getElementById("home-landing-view");
@@ -8381,6 +8579,87 @@
     const menorPrecoMaster = obterMenorPrecoFilamentoDisponivel("masterprint");
     const menorPrecoBambu = obterMenorPrecoFilamentoDisponivel("bambu");
 
+    // Seções atuais da home (conteúdo sem mudança) — a posição delas vem de SITE_DATA.homeVitrines
+    const blocoImpressorasHomeHtml = `
+      <!-- 3. IMPRESSORAS 3D (HIERARQUIA LIMPA, CHIPS E FILTROS) -->
+      <section class="home-section-block" aria-labelledby="home-heading-impressoras">
+        <div class="home-section-head sj-section-head">
+          <div class="sj-section-title-group">
+            <h2 id="home-heading-impressoras">Impressoras 3D</h2>
+            <p class="sj-section-subtitle">Bambu Lab e Snapmaker com nota fiscal, garantia e suporte técnico.</p>
+          </div>
+          <button type="button" class="sj-section-link-btn" data-open-printer-compare="1">Comparar modelos →</button>
+        </div>
+
+        <div class="home-tabs-row sj-printer-tabs" id="home-printer-tabs" role="tablist" aria-label="Filtrar impressoras por perfil">
+          <button type="button" class="home-tab-btn active" role="tab" aria-selected="true" data-printer-tab="todas">Todas</button>
+          <button type="button" class="home-tab-btn" role="tab" aria-selected="false" data-printer-tab="COMECE A CRIAR">Iniciantes</button>
+          <button type="button" class="home-tab-btn" role="tab" aria-selected="false" data-printer-tab="EVOLUA SUA PRODUÇÃO">Produção</button>
+          <button type="button" class="home-tab-btn" role="tab" aria-selected="false" data-printer-tab="ALTA PERFORMANCE">Alta performance</button>
+        </div>
+
+        <div class="combo-products-row" id="home-printers-grid">
+          ${todasImpressoras.map((imp) => gerarCardHTML(imp)).join("")}
+        </div>
+      </section>
+
+      <!-- BANNER DO SORTEIO BAMBU LAB A1 MINI (PRESERVADO COM RESPIRO GENEROSO) -->
+      <div class="sj-home-raffle-wrap">
+        ${gerarBannerPromocionalSecaoHtml()}
+      </div>
+    `;
+
+    const blocoPecasHomeHtml = `
+      <!-- 5. PEÇAS EM DESTAQUE (3 A 4 CARTÕES LIMPOS + LINK DISCRETO) -->
+      <section class="home-section-block" id="home-pecas-showcase" aria-labelledby="home-heading-pecas">
+        <div class="home-section-head sj-section-head">
+          <div class="sj-section-title-group">
+            <h2 id="home-heading-pecas">Peças em destaque</h2>
+            <p class="sj-section-subtitle">Componentes originais para reposição rápida e manutenção.</p>
+          </div>
+          <a href="/?categoria=pecas" class="sj-section-link-btn" data-home-go-cat="pecas">Ver tudo →</a>
+        </div>
+
+        <div class="combo-products-row sj-home-pecas-grid-4" id="home-pecas-grid">
+          ${pecasParaExibirHome.map((peca) => gerarCardHTML(peca)).join("")}
+        </div>
+
+        <!-- NÍVEL 2: 2 CARTÕES MENORES DE ATALHO (PEÇAS & MANUTENÇÃO) -->
+        <div class="sj-home-shortcuts-row" aria-label="Atalhos de peças e serviços">
+          <a href="/?categoria=pecas" class="sj-home-shortcut-card" data-home-go-cat="pecas">
+            <span class="sj-shortcut-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"></rect><rect x="9" y="9" width="6" height="6"></rect><line x1="9" y1="1" x2="9" y2="4"></line><line x1="15" y1="1" x2="15" y2="4"></line><line x1="9" y1="20" x2="9" y2="23"></line><line x1="15" y1="20" x2="15" y2="23"></line></svg>
+            </span>
+            <span class="sj-shortcut-text">
+              <strong>Peças e upgrades</strong>
+              <span>Hotends, extrusoras, placas PEI e acessórios originais.</span>
+            </span>
+            <span class="sj-shortcut-arrow" aria-hidden="true">→</span>
+          </a>
+
+          <a href="/?categoria=manutencao" class="sj-home-shortcut-card" data-home-go-cat="manutencao">
+            <span class="sj-shortcut-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>
+            </span>
+            <span class="sj-shortcut-text">
+              <strong>Manutenção e revisão</strong>
+              <span>Revisão preventiva, desentupimento e calibração técnica.</span>
+            </span>
+            <span class="sj-shortcut-arrow" aria-hidden="true">→</span>
+          </a>
+        </div>
+
+        <div class="sj-home-section-footer-link">
+          <a href="/?categoria=pecas" class="sj-btn-ghost-subtle" data-home-go-cat="pecas">
+            Ver todas as peças (${todasPecas.length}) →
+          </a>
+        </div>
+      </section>
+    `;
+
+    const htmlConfiancaCamadas = gerarFaixaConfiancaCamadasHtml();
+    const htmlCamadasHome = gerarCamadasHomeHtml({ impressoras: blocoImpressorasHomeHtml, pecas: blocoPecasHomeHtml });
+
     homeEl.innerHTML = `
       <!-- 1. HERO CAROUSEL DE DESTAQUES (BANNERS OFICIAIS LOJA SJ 3D — RESPONSIVOS V2) -->
       <div class="hero-slider-container" id="hero-slider-container" role="region" aria-label="Carrossel de Ofertas Loja SJ 3D">
@@ -8487,33 +8766,8 @@
         </div>
       </div>
 
-      <!-- 2. FAIXA COMPACTA DE CONFIANÇA (4 ITENS CURTOS, 1 LINHA) -->
-      <div class="home-benefits-strip sj-trust-compact" aria-label="Diferenciais Loja SJ 3D">
-        <div class="home-benefit-card">
-          <span class="sj-benefit-icon-box" aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><polyline points="9 12 11 14 15 10"></polyline></svg>
-          </span>
-          <strong>Revendedor autorizado Bambu Lab</strong>
-        </div>
-        <div class="home-benefit-card">
-          <span class="sj-benefit-icon-box" aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-          </span>
-          <strong>Pronta entrega em Umuarama</strong>
-        </div>
-        <div class="home-benefit-card">
-          <span class="sj-benefit-icon-box" aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg>
-          </span>
-          <strong>Até 10x no cartão</strong>
-        </div>
-        <div class="home-benefit-card">
-          <span class="sj-benefit-icon-box" aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>
-          </span>
-          <strong>Assistência técnica própria</strong>
-        </div>
-      </div>
+      <!-- 2. FAIXA DE CONFIANÇA (HOME EM CAMADAS) -->
+      ${htmlConfiancaCamadas}
 
       <!-- H1 SEMÂNTICO DA PÁGINA INICIAL (SEO GOOGLE SEARCH) -->
       <section class="sj-home-seo-hero-bar" aria-label="Apresentação Loja SJ 3D">
@@ -8521,136 +8775,11 @@
         <p class="sj-home-main-sub">Revendedor autorizado com pronta entrega, nota fiscal, peças originais e assistência técnica especializada.</p>
       </section>
 
-      <!-- 3. IMPRESSORAS 3D (HIERARQUIA LIMPA, CHIPS E FILTROS) -->
-      <section class="home-section-block" aria-labelledby="home-heading-impressoras">
-        <div class="home-section-head sj-section-head">
-          <div class="sj-section-title-group">
-            <h2 id="home-heading-impressoras">Impressoras 3D</h2>
-            <p class="sj-section-subtitle">Bambu Lab e Snapmaker com nota fiscal, garantia e suporte técnico.</p>
-          </div>
-          <button type="button" class="sj-section-link-btn" data-open-printer-compare="1">Comparar modelos →</button>
-        </div>
-
-        <div class="home-tabs-row sj-printer-tabs" id="home-printer-tabs" role="tablist" aria-label="Filtrar impressoras por perfil">
-          <button type="button" class="home-tab-btn active" role="tab" aria-selected="true" data-printer-tab="todas">Todas</button>
-          <button type="button" class="home-tab-btn" role="tab" aria-selected="false" data-printer-tab="COMECE A CRIAR">Iniciantes</button>
-          <button type="button" class="home-tab-btn" role="tab" aria-selected="false" data-printer-tab="EVOLUA SUA PRODUÇÃO">Produção</button>
-          <button type="button" class="home-tab-btn" role="tab" aria-selected="false" data-printer-tab="ALTA PERFORMANCE">Alta performance</button>
-        </div>
-
-        <div class="combo-products-row" id="home-printers-grid">
-          ${todasImpressoras.map((imp) => gerarCardHTML(imp)).join("")}
-        </div>
-      </section>
-
-      <!-- BANNER DO SORTEIO BAMBU LAB A1 MINI (PRESERVADO COM RESPIRO GENEROSO) -->
-      <div class="sj-home-raffle-wrap">
-        ${gerarBannerPromocionalSecaoHtml()}
-      </div>
-
-      <!-- 4. FILAMENTOS (NÍVEL 1 — DESTAQUE PRINCIPAL) + ATALHOS (NÍVEL 2) -->
-      <section class="home-section-block" id="home-filamentos-showcase" aria-labelledby="home-heading-filamentos">
-        <div class="home-section-head sj-section-head">
-          <div class="sj-section-title-group">
-            <h2 id="home-heading-filamentos">Filamentos 1.75 mm</h2>
-            <p class="sj-section-subtitle">Mais de 80 cores lacradas a vácuo com pronta entrega.</p>
-          </div>
-          <a href="/?categoria=filamentos" class="sj-section-link-btn" data-home-go-cat="filamentos">Ver todas as cores →</a>
-        </div>
-
-        <div class="sj-home-fil-showcase-grid">
-          <div class="sj-home-fil-brand-card" data-home-fil-jump-brand="MaxPrint" data-home-fil-jump-mat="fil-pla-maxprint" role="button" tabindex="0">
-            <div class="sj-home-fil-card-visual">
-              <img src="assets/produtos/pla-maxprint.jpg" alt="Filamentos Masterprint 1 kg" width="160" height="160" loading="lazy" />
-              <span class="sj-home-fil-badge">68 cores</span>
-            </div>
-            <div class="sj-home-fil-card-content">
-              <div class="sj-home-fil-card-top">
-                <h3>Filamentos Masterprint</h3>
-                <p class="sj-home-fil-card-desc">PLA, Silk, PETG, TPU e ABS para qualquer impressora 3D.</p>
-              </div>
-              <div class="sj-home-fil-card-footer">
-                ${menorPrecoMaster ? `
-                <div class="sj-home-fil-price-box">
-                  <small>A partir de</small>
-                  <strong>${escaparHtml(menorPrecoMaster)} <span>/ 1 kg</span></strong>
-                </div>
-                ` : ""}
-                <span class="sj-home-fil-cta">Ver cores →</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="sj-home-fil-brand-card is-bambu" data-home-fil-jump-brand="Bambu Lab" data-home-fil-jump-bambu="todos" role="button" tabindex="0">
-            <div class="sj-home-fil-card-visual">
-              <img src="assets/produtos/pla-bambulab.jpg" alt="Filamentos Bambu Lab RFID 1 kg" width="160" height="160" loading="lazy" />
-              <span class="sj-home-fil-badge bambu">Chip RFID</span>
-            </div>
-            <div class="sj-home-fil-card-content">
-              <div class="sj-home-fil-card-top">
-                <h3>Filamentos Bambu Lab RFID</h3>
-                <p class="sj-home-fil-card-desc">Leitura automática no AMS e AMS Lite em bobina ou refil.</p>
-              </div>
-              <div class="sj-home-fil-card-footer">
-                ${menorPrecoBambu ? `
-                <div class="sj-home-fil-price-box">
-                  <small>A partir de</small>
-                  <strong>${escaparHtml(menorPrecoBambu)} <span>/ 1 kg</span></strong>
-                </div>
-                ` : ""}
-                <span class="sj-home-fil-cta bambu">Ver cores →</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- NÍVEL 2: 2 CARTÕES MENORES DE ATALHO (PEÇAS & MANUTENÇÃO) -->
-        <div class="sj-home-shortcuts-row" aria-label="Atalhos de peças e serviços">
-          <a href="/?categoria=pecas" class="sj-home-shortcut-card" data-home-go-cat="pecas">
-            <span class="sj-shortcut-icon" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"></rect><rect x="9" y="9" width="6" height="6"></rect><line x1="9" y1="1" x2="9" y2="4"></line><line x1="15" y1="1" x2="15" y2="4"></line><line x1="9" y1="20" x2="9" y2="23"></line><line x1="15" y1="20" x2="15" y2="23"></line></svg>
-            </span>
-            <span class="sj-shortcut-text">
-              <strong>Peças e upgrades</strong>
-              <span>Hotends, extrusoras, placas PEI e acessórios originais.</span>
-            </span>
-            <span class="sj-shortcut-arrow" aria-hidden="true">→</span>
-          </a>
-
-          <a href="/?categoria=manutencao" class="sj-home-shortcut-card" data-home-go-cat="manutencao">
-            <span class="sj-shortcut-icon" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>
-            </span>
-            <span class="sj-shortcut-text">
-              <strong>Manutenção e revisão</strong>
-              <span>Revisão preventiva, desentupimento e calibração técnica.</span>
-            </span>
-            <span class="sj-shortcut-arrow" aria-hidden="true">→</span>
-          </a>
-        </div>
-      </section>
-
-      <!-- 5. PEÇAS EM DESTAQUE (3 A 4 CARTÕES LIMPOS + LINK DISCRETO) -->
-      <section class="home-section-block" id="home-pecas-showcase" aria-labelledby="home-heading-pecas">
-        <div class="home-section-head sj-section-head">
-          <div class="sj-section-title-group">
-            <h2 id="home-heading-pecas">Peças em destaque</h2>
-            <p class="sj-section-subtitle">Componentes originais para reposição rápida e manutenção.</p>
-          </div>
-          <a href="/?categoria=pecas" class="sj-section-link-btn" data-home-go-cat="pecas">Ver tudo →</a>
-        </div>
-
-        <div class="combo-products-row sj-home-pecas-grid-4" id="home-pecas-grid">
-          ${pecasParaExibirHome.map((peca) => gerarCardHTML(peca)).join("")}
-        </div>
-
-        <div class="sj-home-section-footer-link">
-          <a href="/?categoria=pecas" class="sj-btn-ghost-subtle" data-home-go-cat="pecas">
-            Ver todas as peças (${todasPecas.length}) →
-          </a>
-        </div>
-      </section>
+      <!-- 3+. HOME EM CAMADAS: filamento intercalado com Impressoras e Peças (ordem em SITE_DATA.homeVitrines) -->
+      ${htmlCamadasHome}
     `;
+
+    ligarCamadasHome(homeEl);
 
     // Botão Admin Rápido nos banners da Home
     homeEl.querySelectorAll("[data-admin-edit-banner]").forEach((btn) => {

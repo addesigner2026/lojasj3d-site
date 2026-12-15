@@ -1,0 +1,205 @@
+/* =====================================================================
+   HOME EM CAMADAS — Loja SJ 3D
+   Estrutura: faixas de largura total alternando fundo branco / fundo
+   "tinta" (laranja bem claro), cada uma com um título e um carrossel
+   horizontal de cards de filamento. Usa os tokens de css/sj-tokens.css.
+   Prefixo hc- (home camadas) e vcard- (card do carrossel).
+   Origem: _referencias/home-camadas/previa/home.css (cópia fiel, sem o cabeçalho demo).
+   ===================================================================== */
+:root {
+  /* novos tokens da home em camadas */
+  --hc-tinta: #fff3ec;            /* fundo alternado (equivalente ao lilás da referência) */
+  --hc-tinta-borda: #fde0d2;
+  --hc-marinho: #0f172a;          /* faixa do topo, selo "Lançamento" */
+  --hc-pix: #15803d;
+  --hc-card-borda: #f1e6df;
+  --hc-wrap: 1280px;
+}
+
+/* ---------- Integração com o site ---------- */
+/* A home já fica dentro de .container (1280px + padding), então .hc-wrap não limita a largura. */
+.home-landing-section .hc-wrap { max-width: none; padding: 0; }
+/* Faixas "tinta" pintam o fundo de borda a borda da tela sem alterar a largura do conteúdo */
+.home-landing-section .hc-camada.tinta { box-shadow: 0 0 0 100vmax var(--hc-tinta); clip-path: inset(0 -100vmax); }
+.hc-confianca, .hc-camada { font-family: var(--sj-font-sans); color: var(--sj-text-primary); }
+.hc-camada img, .hc-confianca img { max-width: 100%; display: block; }
+.hc-camada *, .hc-confianca * { box-sizing: border-box; }
+.sr-only-hc { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- Faixa de confiança ---------- */
+.hc-confianca { padding: 26px 0; border-bottom: 1px solid var(--sj-border-subtle); }
+.hc-confianca-grade { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.hc-confia { display: flex; align-items: center; gap: 12px; justify-content: center; }
+.hc-confia-icone { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; background: var(--hc-tinta); color: var(--sj-brand-orange); flex: none; }
+.hc-confia b { display: block; font-size: 14.5px; }
+.hc-confia span { font-size: 12.5px; color: var(--sj-text-muted); }
+
+/* ---------- Camadas (faixas) ---------- */
+.hc-camada { padding: 56px 0; }
+.hc-camada.tinta { background: var(--hc-tinta); }
+.hc-camada-topo { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+.hc-camada-topo.centro { justify-content: center; text-align: center; flex-direction: column; align-items: center; }
+.hc-camada h2 { margin: 0; font-size: clamp(22px, 2.4vw, 32px); font-weight: 800; letter-spacing: -.02em; line-height: 1.15; }
+.hc-camada-sub { margin: 6px 0 0; color: var(--sj-text-muted); font-size: 14.5px; }
+.hc-ver-tudo { font-size: 14px; font-weight: 700; color: var(--sj-brand-orange); text-decoration: none; white-space: nowrap; }
+.hc-ver-tudo:hover { text-decoration: underline; }
+
+/* ---------- Carrossel ---------- */
+.hc-carrossel { position: relative; }
+.hc-trilho {
+  --por-tela: 4; --gap: 20px;
+  display: grid; grid-auto-flow: column;
+  grid-auto-columns: calc((100% - (var(--por-tela) - 1) * var(--gap)) / var(--por-tela));
+  gap: var(--gap); overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth;
+  padding: 4px 2px 8px; scrollbar-width: none; overscroll-behavior-x: contain;
+}
+.hc-trilho::-webkit-scrollbar { display: none; }
+.hc-trilho > * { scroll-snap-align: start; }
+.hc-seta {
+  position: absolute; top: 42%; transform: translateY(-50%); z-index: 2;
+  width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--sj-border-subtle);
+  background: #fff; color: var(--sj-text-primary); display: grid; place-items: center; cursor: pointer;
+  box-shadow: var(--sj-shadow-md); transition: opacity var(--sj-transition), transform var(--sj-transition);
+}
+.hc-seta:hover { color: var(--sj-brand-orange); }
+.hc-seta:disabled { opacity: 0; pointer-events: none; }
+.hc-seta.ant { left: -22px; } .hc-seta.prox { right: -22px; }
+.hc-pontos { display: flex; justify-content: center; gap: 8px; margin-top: 18px; }
+.hc-pontos button { width: 8px; height: 8px; border-radius: 99px; border: 0; padding: 0; background: #d6d3d1; cursor: pointer; transition: width var(--sj-transition), background var(--sj-transition); }
+.hc-pontos button[aria-current="true"] { width: 24px; background: var(--sj-brand-orange); }
+
+/* ---------- Card do carrossel ---------- */
+.vcard {
+  --cor: #999;
+  display: flex; flex-direction: column; background: #fff; border: 1px solid var(--hc-card-borda);
+  border-radius: var(--sj-radius-xl); overflow: hidden; min-width: 0;
+  transition: transform var(--sj-transition), box-shadow var(--sj-transition), border-color var(--sj-transition);
+}
+.vcard:hover { transform: translateY(-3px); box-shadow: var(--sj-shadow-md); border-color: var(--hc-tinta-borda); }
+.vcard-faixa { height: 30px; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #fff; background: var(--sj-brand-orange); }
+.vcard-faixa.novo { background: var(--hc-marinho); }
+.vcard-faixa.natal { background: linear-gradient(90deg, #b91c1c, #15803d); }
+.vcard-faixa.sem { background: transparent; }
+.vcard-arte {
+  position: relative; display: block; aspect-ratio: 1 / 1; text-decoration: none;
+  background: radial-gradient(70% 60% at 50% 58%, color-mix(in srgb, var(--cor) 22%, #fff) 0%, #fff 72%);
+}
+.vcard-arte img.foto { width: 100%; height: 100%; object-fit: contain; padding: 14% 12% 10%; mix-blend-mode: multiply; transition: transform .35s cubic-bezier(.22, 1, .36, 1); }
+.vcard:hover .vcard-arte img.foto { transform: scale(1.05); }
+.vcard-marca { position: absolute; top: 12px; left: 12px; height: 22px; width: auto; }
+.vcard-marca.masterprint { height: 20px; border-radius: 4px; }
+.vcard-linha { position: absolute; top: 12px; right: 12px; font-size: 11px; font-weight: 700; background: rgba(255,255,255,.9); border: 1px solid var(--sj-border-subtle); padding: 3px 8px; border-radius: 99px; }
+.vcard-info { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+.vcard-cor { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--sj-text-muted); font-weight: 600; }
+.vcard-cor i { width: 12px; height: 12px; border-radius: 50%; background: var(--cor); box-shadow: inset 0 0 0 1px rgba(0,0,0,.15); }
+.vcard-nome { margin: 0 0 6px; font-size: 14.5px; font-weight: 600; line-height: 1.35; min-height: 2.7em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.vcard-nome a { text-decoration: none; }
+.vcard-pix { font-size: 22px; font-weight: 800; color: var(--sj-brand-orange); letter-spacing: -.01em; }
+.vcard-pix small { font-size: 12.5px; font-weight: 700; margin-left: 4px; }
+.vcard-cartao { font-size: 13px; color: var(--sj-text-secondary); }
+.vcard-cartao b { font-weight: 700; }
+.vcard-comprar {
+  margin-top: auto; height: 46px; border: 0; border-radius: var(--sj-radius-md); cursor: pointer;
+  background: var(--sj-brand-orange); color: #fff; font: inherit; font-size: 15px; font-weight: 700;
+  transition: background var(--sj-transition), transform var(--sj-transition);
+}
+.vcard-info .vcard-comprar { margin-top: 12px; }
+.vcard-comprar:hover { background: var(--sj-brand-orange-hover); }
+.vcard-comprar:active { transform: scale(.98); }
+
+/* ---------- Camada "banner + carrossel" (Kit ideal) ---------- */
+.hc-banner-carrossel { display: grid; grid-template-columns: minmax(260px, 1fr) 3fr; gap: 20px; align-items: stretch; }
+.hc-banner-carrossel .hc-trilho { --por-tela: 3; }
+.hc-kit-banner {
+  position: relative; overflow: hidden; border-radius: var(--sj-radius-xl); color: var(--sj-text-primary); padding: 30px 26px;
+  display: flex; flex-direction: column; justify-content: space-between; min-height: 420px; text-decoration: none;
+  border: 1px solid var(--hc-tinta-borda);
+  /* fundo claro de propósito: as fotos das cores têm fundo branco e usam mix-blend-mode: multiply */
+  background:
+    radial-gradient(circle, rgba(185,28,28,.16) 0 3px, transparent 4px) 0 0 / 38px 38px,
+    radial-gradient(circle, rgba(21,128,61,.16) 0 3px, transparent 4px) 19px 19px / 38px 38px,
+    linear-gradient(170deg, #ffffff 30%, #ffe8dc);
+}
+.hc-kit-banner small { font-size: 12.5px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #b91c1c; }
+.hc-kit-banner strong { display: block; font-size: 40px; line-height: 1; font-weight: 800; letter-spacing: -.035em; margin: 10px 0 10px; }
+.hc-kit-banner strong em { font-style: normal; color: var(--sj-brand-orange); }
+.hc-kit-banner p { margin: 0; font-size: 15px; color: var(--sj-text-secondary); }
+.hc-kit-fotos { display: flex; justify-content: center; margin: 14px 0; }
+.hc-kit-fotos img { width: 48%; aspect-ratio: 1; object-fit: contain; margin: 0 -7%; mix-blend-mode: multiply; }
+.hc-kit-fotos img:nth-child(2) { transform: translateY(-12px) scale(1.14); }
+.hc-kit-cta { align-self: flex-start; background: var(--sj-brand-orange); color: #fff; font-weight: 800; font-size: 14px; padding: 12px 20px; border-radius: var(--sj-radius-pill); }
+.hc-kit-banner:hover .hc-kit-cta { background: var(--sj-brand-orange-hover); }
+
+/* ---------- Camada "Escolha pela linha" ---------- */
+.hc-linhas { display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px; }
+.hc-linha {
+  --cor: #f04e23; position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px;
+  background: #fff; border: 1px solid var(--hc-card-borda); border-radius: var(--sj-radius-xl); padding: 18px 12px 16px; text-decoration: none;
+  transition: transform var(--sj-transition), box-shadow var(--sj-transition);
+}
+.hc-linha:hover { transform: translateY(-3px); box-shadow: var(--sj-shadow-md); }
+.hc-linha .marca { height: 18px; width: auto; }
+.hc-linha .foto { width: 100%; aspect-ratio: 1; object-fit: contain; padding: 6%; mix-blend-mode: multiply;
+  background: radial-gradient(60% 55% at 50% 55%, color-mix(in srgb, var(--cor) 22%, #fff), #fff 72%); border-radius: 50%; }
+.hc-linha b { font-size: 15px; }
+.hc-linha span { font-size: 12.5px; color: var(--sj-text-muted); }
+.hc-linha em { font-style: normal; font-size: 12.5px; font-weight: 700; color: var(--sj-brand-orange); }
+
+/* ---------- Camada "Por que a Loja SJ" (mosaico) ---------- */
+.hc-mosaico { display: grid; grid-template-columns: 1.2fr 1fr 1fr; grid-template-rows: 190px 190px; gap: 16px; }
+.hc-bloco { border-radius: var(--sj-radius-xl); padding: 24px; display: flex; flex-direction: column; justify-content: flex-end; color: #fff; position: relative; overflow: hidden; }
+.hc-bloco b { font-size: 20px; font-weight: 800; letter-spacing: -.01em; }
+.hc-bloco span { font-size: 13.5px; opacity: .85; margin-top: 4px; }
+.hc-bloco.grande { grid-row: span 2; color: var(--sj-text-primary); border: 1px solid var(--hc-tinta-borda); background: linear-gradient(170deg, #fff 35%, var(--hc-tinta)); }
+.hc-bloco.grande .num { color: var(--sj-brand-orange); }
+.hc-bloco.grande span { opacity: 1; color: var(--sj-text-muted); }
+.hc-leque { display: flex; justify-content: center; margin: 4px 0 12px; }
+.hc-leque img { width: 23%; aspect-ratio: 1; object-fit: contain; margin: 0 -3.5%; mix-blend-mode: multiply; }
+.hc-leque img:nth-child(2), .hc-leque img:nth-child(4) { transform: translateY(-8px); }
+.hc-leque img:nth-child(3) { transform: translateY(-16px) scale(1.1); }
+.hc-bloco.escuro { background: linear-gradient(160deg, #1e293b, #0f172a); }
+.hc-bloco.claro { background: #fff; color: var(--sj-text-primary); border: 1px solid var(--hc-card-borda); }
+.hc-bloco.claro span { color: var(--sj-text-muted); opacity: 1; }
+.hc-bloco .num { font-size: 56px; font-weight: 800; line-height: 1; letter-spacing: -.04em; margin-bottom: auto; }
+
+/* ---------- Responsivo ---------- */
+@media (max-width: 1100px) {
+  .hc-trilho { --por-tela: 3; }
+  .hc-banner-carrossel { grid-template-columns: 1fr 2fr; }
+  .hc-banner-carrossel .hc-trilho { --por-tela: 2; }
+  .hc-linhas { grid-template-columns: repeat(3, 1fr); }
+  .hc-seta.ant { left: -8px; } .hc-seta.prox { right: -8px; }
+}
+@media (max-width: 760px) {
+  .hc-confianca-grade { grid-template-columns: repeat(2, 1fr); }
+  .hc-confia { justify-content: flex-start; }
+  .hc-camada { padding: 36px 0; }
+  .hc-camada-topo { flex-direction: column; align-items: flex-start; gap: 6px; }
+  /* carrossel "espiando" o próximo card */
+  .hc-trilho, .hc-banner-carrossel .hc-trilho { --por-tela: 2.15; --gap: 12px; }
+  .hc-seta { display: none; }
+  .hc-banner-carrossel { grid-template-columns: 1fr; }
+  .hc-kit-banner { min-height: 0; }
+  .hc-kit-banner strong { font-size: 30px; }
+  .hc-kit-fotos img { width: 30%; }
+  .vcard-info { padding: 12px; }
+  .vcard-marca { height: 16px; top: 10px; left: 10px; }
+  .vcard-marca.masterprint { height: 15px; }
+  .vcard-linha { display: none; }
+  .vcard-arte img.foto { padding: 20% 10% 6%; }
+  .hc-kit-banner { padding: 24px 20px; }
+  .hc-kit-fotos img { width: 34%; }
+  .vcard-pix { font-size: 18px; }
+  .vcard-nome { font-size: 13.5px; }
+  .vcard-comprar { height: 42px; font-size: 14px; }
+  .hc-linhas { grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .hc-linha { padding: 12px 6px; }
+  .hc-linha span { display: none; }
+  .hc-mosaico { grid-template-columns: 1fr 1fr; grid-template-rows: auto; }
+  .hc-bloco { min-height: 150px; }
+  .hc-bloco.grande { grid-row: auto; grid-column: span 2; min-height: 200px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [class*="hc-"], [class*="hc-"] *, .vcard, .vcard * { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}
+[class*="hc-"] :focus-visible, .vcard :focus-visible, .hc-trilho:focus-visible { outline: 2.5px solid var(--sj-brand-orange); outline-offset: 2px; }

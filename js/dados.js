@@ -364,6 +364,51 @@ window.SITE_DATA = {
   // =========================================================================
   // CATÁLOGO COMPLETO UNIFICADO
   // =========================================================================
+  // HOME EM CAMADAS — ordem, títulos e cores (campo `cod`) de cada faixa da página inicial.
+  // tipo: carrossel | banner-carrossel | linhas | mosaico | existente (seção atual do site: "impressoras" ou "pecas")
+  // fundo: branco | tinta · faixa: pix | novo | natal | sem · ativo: false esconde a camada sem apagar
+  homeVitrines: [
+    {
+      id: "favoritos", tipo: "carrossel", fundo: "branco", faixa: "pix", ativo: true,
+      titulo: "Os favoritos dos makers", sub: "As cores que mais saem do nosso estoque",
+      link: { texto: "Ver todas as cores →", href: "/?categoria=filamentos" },
+      itens: ["110", "137", "135", "178", "36", "40", "69", "145", "86", "100"]
+    },
+    { id: "impressoras", tipo: "existente", bloco: "impressoras", ativo: true },
+    {
+      id: "kit-natal", tipo: "banner-carrossel", fundo: "tinta", faixa: "natal", ativo: true,
+      banner: {
+        chamada: "Especial de Natal", titulo: ["Encontre o", "kit ideal"], texto: "Cores para enfeites, presentes e decoração.",
+        fotos: ["139", "69", "92"], cta: "Ver cores de Natal", href: "/?categoria=filamentos&linha=mp-silk"
+      },
+      itens: ["139", "92", "69", "38", "36", "167", "185", "176", "121"]
+    },
+    {
+      id: "lancamentos", tipo: "carrossel", fundo: "branco", faixa: "novo", ativo: true,
+      titulo: "Confira os lançamentos", sub: "Cores que acabaram de chegar na Loja SJ",
+      link: { texto: "Ver novidades →", href: "/?categoria=filamentos" },
+      itens: ["191", "192", "169", "170", "171", "194", "193", "174"]
+    },
+    { id: "pecas", tipo: "existente", bloco: "pecas", ativo: true },
+    {
+      id: "linhas", tipo: "linhas", fundo: "tinta", ativo: true, centro: true,
+      titulo: "Escolha pela linha", sub: "Do PLA do dia a dia ao TPU flexível",
+      linhas: [
+        { nome: "Carretel RFID", marca: "bambu", filtro: { marca: "bambu", apresentacao: "Carretel RFID" }, foto: "137", desc: "PLA Bambu Lab", linhaCat: "bambu-carretel" },
+        { nome: "Refil RFID", marca: "bambu", filtro: { marca: "bambu", apresentacao: "Refil RFID" }, foto: "151", desc: "PLA Bambu Lab", linhaCat: "bambu-refil" },
+        { nome: "PLA", marca: "masterprint", filtro: { marca: "masterprint", linha: "PLA" }, foto: "95", desc: "Masterprint", linhaCat: "mp-pla" },
+        { nome: "PLA Silk", marca: "masterprint", filtro: { linha: "PLA Silk" }, foto: "69", desc: "Masterprint", linhaCat: "mp-silk" },
+        { nome: "PETG", marca: "masterprint", filtro: { linha: "PETG" }, foto: "100", desc: "Masterprint", linhaCat: "mp-petg" },
+        { nome: "TPU Flexível", marca: "masterprint", filtro: { linha: "TPU Flexível" }, foto: "163", desc: "Masterprint", linhaCat: "mp-tpu" }
+      ]
+    },
+    {
+      id: "por-que", tipo: "mosaico", fundo: "branco", ativo: true, centro: true,
+      titulo: "Por que comprar filamento na Loja SJ",
+      leque: ["86", "137", "69", "100", "92"]
+    }
+  ],
+
   catalogo: [
     // -------------------- 1. FILAMENTOS (CATÁLOGO OFICIAL LOJA SJ — 55 PÁGINAS) --------------------
     {
