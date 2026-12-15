@@ -41,7 +41,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/sj-tokens.css?v=20261123_03" />
-  <link rel="stylesheet" href="css/styles.css?v=20261125_03" />
+  <link rel="stylesheet" href="css/styles.css?v=20261215_02" />
 </head>
 
 <body class="admin-standalone-body">
@@ -486,7 +486,7 @@
               <div class="cms-filters-top-row">
                 <div class="cms-search-box-wrap cms-search-box-wide">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-                  <input type="search" id="cms-product-search" class="cms-search-input-lean" placeholder="Buscar cor ou código (ex: glit, 162, #110, preto)..." aria-label="Buscar cor ou código no catálogo" autocomplete="off" />
+                  <input type="search" id="cms-product-search" class="cms-search-input-lean" placeholder="Buscar produto, cor ou código em todo o catálogo (ex: A1 mini, glit, 162, #110)..." aria-label="Buscar produto, cor ou código no catálogo" autocomplete="off" />
                   <button type="button" id="cms-search-clear-btn" class="cms-search-clear-x" aria-label="Limpar busca" hidden>×</button>
                   <kbd class="cms-kbd-hint" id="cms-search-kbd-hint" title="Atalho: pressione / para buscar">/</kbd>
                 </div>
@@ -598,8 +598,62 @@
             <input type="hidden" id="cms-prod-id" />
 
             <div class="cms-drawer-body">
+              <!-- Modo "Editar cor": campos da cor clicada na tabela (preço, código, estoque e foto desta cor) -->
+              <div id="cms-color-focus-panel" class="cms-drawer-section cms-color-focus" hidden>
+                <div class="cms-color-focus-head">
+                  <div class="cms-color-focus-thumb">
+                    <img id="cms-cf-thumb" src="assets/produtos/pla-maxprint.jpg" alt="" />
+                    <span id="cms-cf-dot" class="cms-color-focus-dot"></span>
+                  </div>
+                  <div>
+                    <span class="cms-color-focus-kicker" id="cms-cf-linha">Linha</span>
+                    <strong class="cms-color-focus-name" id="cms-cf-titulo">Cor</strong>
+                  </div>
+                </div>
+
+                <div class="cms-field-row-2">
+                  <div class="cms-field">
+                    <label for="cms-cf-preco">Preço desta cor *</label>
+                    <input type="text" id="cms-cf-preco" inputmode="decimal" placeholder="Ex: R$ 59,90" autocomplete="off" />
+                  </div>
+                  <div class="cms-field">
+                    <label for="cms-cf-estoque">Estoque desta cor</label>
+                    <select id="cms-cf-estoque">
+                      <option value="disponivel">Disponível</option>
+                      <option value="poucas_unidades">Poucas unidades</option>
+                      <option value="esgotado">Esgotado</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="cms-field-row-2">
+                  <div class="cms-field">
+                    <label for="cms-cf-nome">Nome da cor</label>
+                    <input type="text" id="cms-cf-nome" placeholder="Ex: Amarelo" autocomplete="off" />
+                  </div>
+                  <div class="cms-field">
+                    <label for="cms-cf-cod">Código</label>
+                    <input type="text" id="cms-cf-cod" placeholder="Ex: 131" autocomplete="off" />
+                  </div>
+                </div>
+
+                <div class="cms-field-row-2">
+                  <div class="cms-field">
+                    <label for="cms-cf-hex">Tom da cor</label>
+                    <input type="color" id="cms-cf-hex" value="#F04E23" />
+                  </div>
+                  <div class="cms-field">
+                    <label for="cms-cf-img">Foto desta cor</label>
+                    <input type="text" id="cms-cf-img" placeholder="Caminho ou URL da foto" autocomplete="off" />
+                  </div>
+                </div>
+
+                <p class="cms-color-focus-hint">O preço salvo aqui é o mesmo que aparece na tabela do catálogo e na página da cor no site.</p>
+                <button type="button" class="btn-cms-secondary" id="btn-cms-show-line-fields">Editar dados da linha inteira</button>
+              </div>
+
               <!-- Bloco Essencial Visível -->
-              <div class="cms-drawer-section">
+              <div class="cms-drawer-section" id="cms-prod-essentials">
                 <div class="cms-drawer-photo-row">
                   <div class="cms-drawer-photo-thumb">
                     <img id="cms-prod-img-preview" src="assets/produtos/impressora-a1_mini.jpg" alt="Prévia do Produto" />
@@ -640,7 +694,7 @@
 
                 <div class="cms-field-row-2">
                   <div class="cms-field">
-                    <label for="cms-prod-preco-vista">Preço exibido *</label>
+                    <label for="cms-prod-preco-vista" id="cms-prod-preco-label">Preço exibido *</label>
                     <input type="text" id="cms-prod-preco-vista" placeholder="Ex: R$ 84,90" required />
                   </div>
                   <div class="cms-field">
@@ -648,6 +702,7 @@
                     <input type="number" step="0.01" id="cms-prod-preco-valor" placeholder="Ex: 84.90" />
                   </div>
                 </div>
+                <p class="cms-color-focus-hint" id="cms-prod-preco-hint" hidden>Este é o preço do card da linha no site. Cada cor tem o próprio preço: ao salvar, você escolhe se aplica este valor em todas as cores.</p>
               </div>
 
               <!-- Cores (visível apenas quando o produto tem paleta de cores) -->
@@ -2374,7 +2429,7 @@
   <script src="js/supabase-client.js?v=20261123_03"></script>
   <script src="js/dados.js?v=20261125_03"></script>
   <script src="js/database.js?v=20261123_03"></script>
-  <script src="js/app.js?v=20261125_03"></script>
+  <script src="js/app.js?v=20261215_02"></script>
   <script src="js/customers-directory.js?v=20261123_03"></script>
   <script src="js/issued-quotes.js?v=20261123_03"></script>
 

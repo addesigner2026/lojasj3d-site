@@ -26061,3 +26061,118 @@ tr.is-just-added {
   font-weight: 600;
   color: #475569;
 }
+
+/* =========================================================================
+   CATÁLOGO ADMIN — Editar cor (painel focado) + preço editável na tabela
+   ========================================================================= */
+.cms-color-focus {
+  padding: 14px;
+  border: 1.5px solid #fed7c3;
+  border-radius: 14px;
+  background: #fff7ed;
+}
+.cms-color-focus[hidden],
+#cms-prod-essentials[hidden],
+.cms-color-focus-hint[hidden] {
+  display: none !important;
+}
+.cms-color-focus-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.cms-color-focus-thumb {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: #fff;
+  border: 1px solid #f1e6df;
+}
+.cms-color-focus-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 12px;
+}
+.cms-color-focus-dot {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.15);
+}
+.cms-color-focus-kicker {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #9a3412;
+}
+.cms-color-focus-name {
+  display: block;
+  font-size: 1.05rem;
+  color: #0f172a;
+}
+.cms-color-focus-hint {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: #64748b;
+}
+.cms-color-focus input[type="color"] {
+  width: 100%;
+  height: 40px;
+  padding: 2px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+#btn-cms-show-line-fields {
+  align-self: flex-start;
+}
+
+.cms-price-edit-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  margin: -4px -8px;
+  border: 1px dashed transparent;
+  border-radius: 8px;
+  background: none;
+  font: inherit;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: inherit;
+  cursor: pointer;
+}
+.cms-price-edit-btn:hover,
+.cms-price-edit-btn:focus-visible {
+  border-color: #f04e23;
+  background: #fff7ed;
+  outline: none;
+}
+.cms-price-edit-btn .cms-price-edit-ico {
+  font-size: 0.75rem;
+  color: #94a3b8;
+}
+.cms-price-edit-input {
+  width: 110px;
+  padding: 6px 8px;
+  border: 1.5px solid #f04e23;
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.cms-search-scope-note {
+  display: inline-block;
+  margin-left: 8px;
+  font-size: 0.78rem;
+  color: #9a3412;
+}

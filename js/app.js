@@ -16577,6 +16577,7 @@ Agradecemos a confiança! Ficamos à disposição para esclarecimentos e fechame
     if (listView) listView.style.display = "block";
     if (editorView) editorView.style.display = "none";
     cmsState.produtoEditandoId = null;
+    cmsState.corFocoEditando = null;
     renderizarListaProdutosCms();
   }
 
@@ -17155,8 +17156,9 @@ Agradecemos a confiança! Ficamos à disposição para esclarecimentos e fechame
         formatGroup.style.display = mostrarFmt ? "inline-flex" : "none";
       }
 
-      // Base da categoria ativa ("todos" inclui todas as 4 categorias)
-      const skusCategoria = cmsState.categoriaFiltro === "todos"
+      // Base da categoria ativa ("todos" inclui todas as 4 categorias).
+      // Com busca ativa, procura no catálogo inteiro (ex.: buscar "A1 mini" estando na aba Filamentos).
+      const skusCategoria = (cmsState.categoriaFiltro === "todos" || buscaAtiva)
         ? skusTodos
         : skusTodos.filter((s) => s.categoria === cmsState.categoriaFiltro);
 
@@ -17480,7 +17482,9 @@ Agradecemos a confiança! Ficamos à disposição para esclarecimentos e fechame
       const totalBaseCat = skusCategoria.length;
       if (resultado) {
         const labelUnid = isFilamentosTab ? (totalBaseCat === 1 ? "cor" : "cores") : (totalBaseCat === 1 ? "item" : "itens");
-        resultado.textContent = `Mostrando ${totalItens} de ${totalBaseCat} ${labelUnid}`;
+        resultado.textContent = buscaAtiva
+          ? `${totalItens} ${totalItens === 1 ? "resultado" : "resultados"} para "${parsedBusca.raw}" em todo o catálogo (filamentos, impressoras, peças e serviços)`
+          : `Mostrando ${totalItens} de ${totalBaseCat} ${labelUnid}`;
       }
 
       const porPagina = cmsState.porPaginaSkus || 50;
@@ -17560,7 +17564,9 @@ Agradecemos a confiança! Ficamos à disposição para esclarecimentos e fechame
                       ${escaparHtml(sku.peso || "—")}
                     </td>
                     <td data-label="Preço" style="font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap;">
-                      ${escaparHtml(precoExib)}
+                      <button type="button" class="cms-price-edit-btn" data-cms-price-key="${escaparHtml(key)}" title="Clique para mudar o preço" aria-label="Mudar preço de ${escaparHtml(sku.nomeLimpo || sku.nome)} (${escaparHtml(precoExib)})">
+                        ${escaparHtml(precoExib)}<span class="cms-price-edit-ico" aria-hidden="true">✎</span>
+                      </button>
                       ${isDirty ? `<span class="cms-pending-tag">Alterado</span>` : ""}
                     </td>
                     <td data-label="Status">
@@ -17905,6 +17911,50 @@ Agradecemos a confiança! Ficamos à disposição para esclarecimentos e fechame
       });
     });
 
+    // Preço editável direto na tabela: Enter ou sair do campo salva; Esc cancela
+    grid.querySelectorAll("[data-cms-price-key]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const key = btn.dataset.cmsPriceKey;
+        const info = obterItemCatalogoPorKeyCms(key);
+        if (!info) return;
+        const input = document.createElement("input");
+        input.type = "text";
+        input.inputMode = "decimal";
+        input.className = "cms-price-edit-input";
+        input.value = info.precoTexto || "";
+        input.setAttribute("aria-label", `Novo preço de ${info.corNome || info.nome}`);
+        btn.replaceWith(input);
+        input.focus();
+        input.select();
+
+        let finalizado = false;
+        const finalizar = async (salvar) => {
+          if (finalizado) return;
+          finalizado = true;
+          const num = extrairNumeroDePrecoBR(input.value);
+          if (!salvar || !(num > 0) || num === Number(info.precoNum)) {
+            if (salvar && !(num > 0) && input.value.trim()) {
+              mostrarToast("Preço inválido. Use o formato 59,90.", "warning");
+            }
+            renderizarListaProdutosCms();
+            return;
+          }
+          input.disabled = true;
+          cmsState.pendingEdits.set(key, {
+            ...(cmsState.pendingEdits.get(key) || {}),
+            preco: textoPrecoPadraoCms(num),
+            valor: num
+          });
+          await executarPersistenciaLoteCatalogoCms();
+        };
+        input.addEventListener("keydown", (ev) => {
+          if (ev.key === "Enter") { ev.preventDefault(); finalizar(true); }
+          else if (ev.key === "Escape") { ev.preventDefault(); finalizar(false); }
+        });
+        input.addEventListener("blur", () => finalizar(true));
+      });
+    });
+
     grid.querySelectorAll("[data-cms-edit-id]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const corRaw = btn.dataset.cmsFocusCor;
@@ -18119,6 +18169,117 @@ Agradecemos a confiança! Ficamos à disposição para esclarecimentos e fechame
     }
   }
 
+  function configurarModoEdicaoCorCms(corIdx, produto, temPaleta) {
+    cmsState.corFocoEditando = corIdx;
+    const painel = document.getElementById("cms-color-focus-panel");
+    const essenciais = document.getElementById("cms-prod-essentials");
+    const precoLabel = document.getElementById("cms-prod-preco-label");
+    const precoHint = document.getElementById("cms-prod-preco-hint");
+    const precoVistaInput = document.getElementById("cms-prod-preco-vista");
+    const badgeEl = document.getElementById("cms-editor-mode-badge");
+
+    if (precoLabel) precoLabel.textContent = temPaleta ? "Preço do card da linha no site *" : "Preço exibido *";
+    if (precoHint) precoHint.hidden = !temPaleta;
+    cmsState.precoLinhaOriginal = precoVistaInput ? precoVistaInput.value : "";
+
+    if (corIdx === null || !painel) {
+      if (painel) painel.hidden = true;
+      if (essenciais) essenciais.hidden = false;
+      if (precoVistaInput) precoVistaInput.required = true;
+      return;
+    }
+
+    const cor = cmsState.coresTempEditando[corIdx];
+    const nomeCor = limparNomeCorPadraoCms(cor.nome, cmsState.chavePaletaEditando) || cor.nome || "Cor";
+    painel.hidden = false;
+    if (essenciais) essenciais.hidden = true;
+    // Escondido não pode bloquear o envio do formulário
+    if (precoVistaInput) precoVistaInput.required = false;
+    if (badgeEl) badgeEl.textContent = `Editar cor: ${nomeCor}`;
+
+    const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+    const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+    setTxt("cms-cf-linha", produto?.nome || "");
+    setTxt("cms-cf-titulo", cor.cod ? `${nomeCor} · Cód. ${cor.cod}` : nomeCor);
+    setVal("cms-cf-preco", cor.preco || (Number(cor.valor) > 0 ? textoPrecoPadraoCms(Number(cor.valor)) : ""));
+    setVal("cms-cf-estoque", cor.estoqueStatus || "disponivel");
+    setVal("cms-cf-nome", cor.nome || "");
+    setVal("cms-cf-cod", cor.cod || "");
+    setVal("cms-cf-hex", (cor.hex && /^#[0-9a-f]{6}$/i.test(cor.hex)) ? cor.hex : "#F04E23");
+    setVal("cms-cf-img", cor.imgCatalogo || "");
+    const thumb = document.getElementById("cms-cf-thumb");
+    if (thumb) thumb.src = cor.imgCatalogo || produto?.imagem || "assets/produtos/pla-maxprint.jpg";
+    const dot = document.getElementById("cms-cf-dot");
+    if (dot) dot.style.background = cor.hex || "#F04E23";
+
+    setTimeout(() => document.getElementById("cms-cf-preco")?.focus(), 60);
+  }
+
+  // Liga os campos do painel "Editar cor" à cor em edição (uma vez só)
+  function ligarPainelEdicaoCorCms() {
+    const campos = [
+      ["cms-cf-preco", "preco", "input"],
+      ["cms-cf-estoque", "estoqueStatus", "change"],
+      ["cms-cf-nome", "nome", "input"],
+      ["cms-cf-cod", "cod", "input"],
+      ["cms-cf-hex", "hex", "input"],
+      ["cms-cf-img", "imgCatalogo", "input"]
+    ];
+    campos.forEach(([id, campo, evento]) => {
+      document.getElementById(id)?.addEventListener(evento, (e) => {
+        const idx = cmsState.corFocoEditando;
+        if (idx === null || idx === undefined) return;
+        const cor = cmsState.coresTempEditando[idx];
+        if (!cor) return;
+        const valor = e.target.value;
+        cor[campo] = valor;
+        if (campo === "preco") {
+          const num = extrairNumeroDePrecoBR(valor);
+          if (num > 0) cor.valor = num;
+        }
+        if (campo === "imgCatalogo") {
+          cor.usaFotoCatalogoDireta = true;
+          const thumb = document.getElementById("cms-cf-thumb");
+          if (thumb && valor) thumb.src = valor;
+        }
+        if (campo === "hex") {
+          const dot = document.getElementById("cms-cf-dot");
+          if (dot) dot.style.background = valor;
+        }
+        // Mantém a lista "Cores desta linha" igual ao painel
+        const espelho = document.querySelector(`#cms-filament-colors-list [data-c-field="${campo}"][data-c-idx="${idx}"]`);
+        if (espelho && espelho !== e.target) espelho.value = valor;
+      });
+    });
+
+    document.getElementById("btn-cms-show-line-fields")?.addEventListener("click", (e) => {
+      const essenciais = document.getElementById("cms-prod-essentials");
+      if (!essenciais) return;
+      essenciais.hidden = !essenciais.hidden;
+      const precoVistaInput = document.getElementById("cms-prod-preco-vista");
+      if (precoVistaInput) precoVistaInput.required = !essenciais.hidden;
+      e.currentTarget.textContent = essenciais.hidden ? "Editar dados da linha inteira" : "Ocultar dados da linha";
+    });
+  }
+
+  // Normaliza o preço de todas as cores antes de salvar ("59,9" → "R$ 59,90" e valor numérico igual)
+  function textoPrecoPadraoCms(num) {
+    return "R$ " + Number(num || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function normalizarPrecosCoresCms(cores) {
+    (cores || []).forEach((c) => {
+      if (!c) return;
+      const num = extrairNumeroDePrecoBR(c.preco);
+      if (num > 0) {
+        c.preco = textoPrecoPadraoCms(num);
+        c.valor = num;
+      } else if (Number(c.valor) > 0) {
+        c.preco = textoPrecoPadraoCms(Number(c.valor));
+      }
+    });
+  }
+
   function abrirEditorProdutoCms(produtoId = null, focoCorIdx = null) {
     const drawer = document.getElementById("cms-product-drawer");
     const listView = document.getElementById("cms-products-list-view");
@@ -18256,6 +18417,16 @@ Agradecemos a confiança! Ficamos à disposição para esclarecimentos e fechame
       if (colorsBlock) colorsBlock.style.display = "none";
       if (select2Wrap) select2Wrap.style.display = "flex";
       if (btnPrintColorsQr) btnPrintColorsQr.style.display = "none";
+    }
+
+    // "Editar" numa cor da tabela abre só os campos daquela cor (preço da cor = preço da tabela).
+    // Os dados da linha inteira (preço do card, nome, foto da linha) ficam atrás de um botão.
+    const corFocoValida = chavePaleta
+      && focoCorIdx !== null
+      && cmsState.coresTempEditando[Number(focoCorIdx)];
+    configurarModoEdicaoCorCms(corFocoValida ? Number(focoCorIdx) : null, item, Boolean(chavePaleta));
+    if (corFocoValida && colorsBlock && colorsBlock.tagName === "DETAILS") {
+      colorsBlock.open = false;
     }
 
     if (drawer) {
@@ -20219,6 +20390,8 @@ Agradecemos a confiança! Ficamos à disposição para esclarecimentos e fechame
       renderizarListaCoresFilamentoCms();
     });
 
+    ligarPainelEdicaoCorCms();
+
     // Salvar Produto Editado ou Novo
     document.getElementById("form-cms-product")?.addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -20280,6 +20453,32 @@ Agradecemos a confiança! Ficamos à disposição para esclarecimentos e fechame
         submitBtn.textContent = "⏳ Salvando no banco global...";
       }
 
+      // Linha de filamento: o preço do card é separado do preço de cada cor.
+      // Se ele mudou, pergunta se deve valer também para todas as cores (que é o que a tabela e a página da cor mostram).
+      const corFocoIdx = cmsState.corFocoEditando;
+      if (cmsState.chavePaletaEditando && Array.isArray(cmsState.coresTempEditando)) {
+        const precoLinhaMudou = precoVistaValor > 0
+          && extrairNumeroDePrecoBR(cmsState.precoLinhaOriginal) !== precoVistaValor;
+        if (precoLinhaMudou && cmsState.coresTempEditando.length > 0) {
+          const qtd = cmsState.coresTempEditando.length;
+          const aplicar = confirm(
+            `O preço do card da linha mudou para ${textoPrecoPadraoCms(precoVistaValor)}.\n\n` +
+            `Aplicar esse preço também nas ${qtd} cores desta linha?\n\n` +
+            `OK = aplicar em todas as cores · Cancelar = mudar só o card da linha`
+          );
+          if (aplicar) {
+            cmsState.coresTempEditando.forEach((c) => {
+              c.preco = textoPrecoPadraoCms(precoVistaValor);
+              c.valor = precoVistaValor;
+            });
+          }
+        }
+        normalizarPrecosCoresCms(cmsState.coresTempEditando);
+      }
+      const corSalvaNome = (corFocoIdx !== null && corFocoIdx !== undefined && cmsState.coresTempEditando[corFocoIdx])
+        ? limparNomeCorPadraoCms(cmsState.coresTempEditando[corFocoIdx].nome, cmsState.chavePaletaEditando)
+        : null;
+
       let resProd = { ok: true, nuvem: false };
       let resCores = { ok: true, nuvem: true };
       try {
@@ -20287,15 +20486,21 @@ Agradecemos a confiança! Ficamos à disposição para esclarecimentos e fechame
         if (cmsState.chavePaletaEditando && Array.isArray(cmsState.coresTempEditando)) {
           window.SITE_DATA[cmsState.chavePaletaEditando] = JSON.parse(JSON.stringify(cmsState.coresTempEditando));
           if (window.SJ_DB && window.SJ_DB.catalogo) {
-            resCores = await window.SJ_DB.catalogo.salvarPaletaCores(
+            await window.SJ_DB.catalogo.salvarPaletaCores(
               cmsState.chavePaletaEditando,
               window.SITE_DATA[cmsState.chavePaletaEditando]
             );
+            // salvarPaletaCores devolve true/false; o resultado da nuvem fica em ultimoStatusNuvem
+            const st = window.SJ_DB.catalogo.ultimoStatusNuvem || {};
+            resCores = { ok: true, nuvem: st.nuvemOk !== false, erro: st.erro || null };
           }
         }
 
         if (window.SJ_DB && window.SJ_DB.catalogo) {
-          resProd = await window.SJ_DB.catalogo.salvarProduto(produtoAtualizado);
+          // salvarProduto devolve o produto salvo, não o status: lê o status da nuvem logo depois
+          await window.SJ_DB.catalogo.salvarProduto(produtoAtualizado);
+          const st = window.SJ_DB.catalogo.ultimoStatusNuvem || {};
+          resProd = { ok: true, nuvem: st.nuvemOk === true, erro: st.erro || null };
         } else {
           const idx = window.SITE_DATA.catalogo.findIndex((p) => p.id === id);
           if (idx >= 0) window.SITE_DATA.catalogo[idx] = produtoAtualizado;
@@ -20311,7 +20516,10 @@ Agradecemos a confiança! Ficamos à disposição para esclarecimentos e fechame
       atualizarSiteAposEdicaoCms();
       voltarParaListaProdutosCms();
       if (resProd && resProd.nuvem && (!resCores || resCores.nuvem !== false)) {
-        mostrarToast(`✅ Produto <strong>"${escaparHtml(nome)}"</strong> salvo globalmente no Supabase para todos os visitantes!`, "success");
+        const alvoSalvo = corSalvaNome
+          ? `<strong>Cor "${escaparHtml(corSalvaNome)}"</strong> (${escaparHtml(nome)}) salva`
+          : `<strong>Produto "${escaparHtml(nome)}"</strong> salvo`;
+        mostrarToast(`✅ ${alvoSalvo} no catálogo e no site.`, "success");
       } else {
         const erroMsg = resProd?.erro || resCores?.erro || "verifique se as migrations do Supabase foram executadas.";
         mostrarToast(`⚠️ Salvo localmente, mas não sincronizou na nuvem: ${escaparHtml(erroMsg)}`, "warning");
@@ -20799,50 +21007,65 @@ Agradecemos a confiança! Ficamos à disposição para esclarecimentos e fechame
       }
 
       const resultados = [];
+      const parsedBusca = analisarBuscaFilamento(termoRaw);
+      const tokensBusca = normFilTexto(termoRaw).split(/\s+/).filter(Boolean);
+      const termoNorm = normFilTexto(termoRaw);
 
-      // 1. Procura produtos do catálogo (Impressoras, Filamentos, Peças, Manutenção)
-      (window.SITE_DATA.catalogo || []).forEach((item) => {
-        const nomeMarcaExibicao = item.marca === "MaxPrint" ? "Masterprint" : item.marca;
-        const alvoProd = `${item.nome} ${item.subtitulo} ${nomeMarcaExibicao} ${item.marca}`.toLowerCase();
-        if (alvoProd.includes(termo)) {
+      // 1. Produtos (impressoras, peças, serviços e linhas de filamento): todas as palavras, sem diferenciar acento
+      if (parsedBusca.ativa && !parsedBusca.isNumericQuery) {
+        (window.SITE_DATA.catalogo || []).forEach((item) => {
+          if (!item || item.oculto || item.arquivado) return;
+          const nomeMarcaExibicao = item.marca === "MaxPrint" ? "Masterprint" : (item.marca || "");
+          const alvoProd = normFilTexto(`${item.nome} ${item.subtitulo || ""} ${nomeMarcaExibicao} ${item.marca || ""} ${item.grupoCatalogo || ""}`);
+          if (!tokensBusca.every((t) => alvoProd.includes(t))) return;
           resultados.push({
             tipo: "produto",
+            score: normFilTexto(item.nome).startsWith(termoNorm) ? 1 : 3,
             itemId: item.id,
             corIdx: null,
             titulo: item.nome,
-            sub: `${nomeMarcaExibicao} • ${item.subtitulo}`,
+            sub: [nomeMarcaExibicao, item.subtitulo].filter(Boolean).join(" • "),
             preco: item.precoVista || "Sob consulta",
             img: item.imagem,
             hex: null,
-            cod: ""
+            cod: "",
+            esgotado: item.estoqueStatus === "esgotado"
           });
-        }
+        });
+      }
 
-        // 2. Se for filamento, procura também nas cores e códigos individuais (ex: "137", "mármore", "laranja")
-        if (item.tipoFilamento) {
-          const isBambu = item.marca === "Bambu Lab";
-          const paleta = obterPaletaPorChave(item.usaCoresDinamicas, isBambu) || [];
-          paleta.forEach((cor, idx) => {
-            const alvoCor = `${cor.nome} ${cor.cod} cod ${cor.cod} cód ${cor.cod} ${item.nome} ${nomeMarcaExibicao}`.toLowerCase();
-            if (alvoCor.includes(termo)) {
-              resultados.push({
-                tipo: "cor",
-                itemId: item.id,
-                corIdx: idx,
-                corObj: cor,
-                marca: item.marca,
-                titulo: `${item.nome.replace(" — 1.75mm (1 kg)", "")} — ${cor.nome}`,
-                sub: `CÓD. ${cor.cod} • ${nomeMarcaExibicao}`,
-                preco: cor.preco || item.precoVista || "",
-                img: cor.imgCatalogo || item.imagem,
-                hex: cor.hex,
-                cod: cor.cod
-              });
-            }
+      // 2. Cores de filamento: mesmo índice da página de filamentos (código exato primeiro, sem acento,
+      //    tolera 1 letra errada e ignora cores ocultas/arquivadas)
+      if (parsedBusca.ativa) {
+        obterIndiceFilamentosGlobal().forEach((entry) => {
+          const m = avaliarMatchFilamento(entry, parsedBusca);
+          if (!m.ok) return;
+          // Sobe quem tem a palavra buscada no próprio nome da cor (ex.: "preto" antes de cores da mesma família)
+          const palavrasNome = entry.normNome.split(/[^a-z0-9]+/).filter(Boolean);
+          const acertaNome = parsedBusca.isNumericQuery || parsedBusca.tokens.some((t) => !/^\d+$/.test(t) && (
+            entry.normNome.includes(t) ||
+            (t.length >= 4 && palavrasNome.some((w) => Math.abs(w.length - t.length) <= 1 && distanciaEdicaoMax1(w, t)))
+          ));
+          const nomeLinha = String(entry.item?.nome || entry.materialLabel || "").replace(" — 1.75mm (1 kg)", "");
+          resultados.push({
+            tipo: "cor",
+            score: m.score + (acertaNome ? 0 : 5),
+            itemId: entry.itemId,
+            corIdx: entry.originalIdx,
+            corObj: entry.cor,
+            marca: entry.marcaKey,
+            titulo: `${nomeLinha} — ${entry.nomeLimpo}`,
+            sub: [entry.codDigits ? `CÓD. ${entry.codDigits}` : "", entry.marcaLabel, entry.stCor === "esgotado" ? "Esgotado" : ""].filter(Boolean).join(" • "),
+            preco: entry.precoExibir,
+            img: entry.imgUrl,
+            hex: entry.cor?.hex || null,
+            cod: entry.codDigits,
+            esgotado: entry.stCor === "esgotado"
           });
-        }
-      });
+        });
+      }
 
+      resultados.sort((a, b) => (a.score - b.score) || (Number(a.esgotado) - Number(b.esgotado)));
       const topResultados = resultados.slice(0, 7);
 
       if (topResultados.length === 0) {
@@ -20874,22 +21097,25 @@ Agradecemos a confiança! Ficamos à disposição para esclarecimentos e fechame
               <div class="search-live-item" data-live-idx="${i}">
                 <div class="search-live-item-main" data-live-open="${i}">
                   <div class="search-live-thumb-wrap">
-                    <img src="${r.img}" alt="${r.titulo}" loading="lazy" />
-                    ${r.hex
+                    <img src="${escaparHtml(r.img || "")}" alt="${escaparHtml(r.titulo)}" loading="lazy" />
+                    ${r.hex && /^#[0-9a-f]{3,8}$/i.test(r.hex)
                 ? `<span class="search-live-color-dot" style="background:${r.hex};"></span>`
                 : ""
               }
                   </div>
                   <div class="search-live-info">
-                    <strong>${r.titulo}</strong>
-                    <span>${r.sub}</span>
+                    <strong>${destacarTrechoBuscaSeguro(r.titulo, termoRaw)}</strong>
+                    <span>${escaparHtml(r.sub)}</span>
                   </div>
                 </div>
                 <div class="search-live-right">
-                  <strong class="search-live-price">${r.preco}</strong>
-                  <button type="button" class="search-live-add-btn" data-live-add="${i}" title="Adicionar direto ao pedido">
+                  <strong class="search-live-price">${escaparHtml(r.preco)}</strong>
+                  ${r.esgotado
+                ? `<span class="search-live-add-btn" aria-disabled="true" style="opacity:.55; cursor:default;">Esgotado</span>`
+                : `<button type="button" class="search-live-add-btn" data-live-add="${i}" title="Adicionar direto ao pedido">
                     + Adicionar
-                  </button>
+                  </button>`
+              }
                 </div>
               </div>
             `
