@@ -699,3 +699,7 @@
     display: none;
   }
 }
+
+/* Preço à vista em destaque e parcelado no cartão logo abaixo */
+.fcard-pix.fcard-pix-vista { margin-bottom: 4px; }
+.fcard-parcela.fcard-parcela-cartao { margin: 0 0 14px; }

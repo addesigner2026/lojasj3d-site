@@ -222,6 +222,29 @@
     });
   }
 
+  // ===== Preço dos filamentos: à vista (valor do gestor) x cartão =====
+  // O valor salvo de cada cor é o preço À VISTA (PIX ou dinheiro), igual ao PDF do gestor.
+  // No cartão, em até 10x, soma a taxa da maquininha.
+  const TAXA_CARTAO_FILAMENTO = 0.1064;
+  const PARCELAS_CARTAO_FILAMENTO = 10;
+
+  function precoCartaoFilamento(valorVista) {
+    const v = Number(valorVista || 0);
+    return v > 0 ? Math.round(v * (1 + TAXA_CARTAO_FILAMENTO) * 100) / 100 : 0;
+  }
+
+  function parcelaCartaoFilamento(valorVista) {
+    const total = precoCartaoFilamento(valorVista);
+    return total > 0 ? Math.round((total / PARCELAS_CARTAO_FILAMENTO) * 100) / 100 : 0;
+  }
+
+  // Ex.: "ou 10x de R$ 9,39 no cartão (total R$ 93,93)"
+  function textoCartaoFilamento(valorVista) {
+    const total = precoCartaoFilamento(valorVista);
+    if (!total) return "";
+    return `ou ${PARCELAS_CARTAO_FILAMENTO}x de ${formatarMoedaBR(parcelaCartaoFilamento(valorVista))} no cartão (total ${formatarMoedaBR(total)})`;
+  }
+
   // Utilitários de Segurança e Sanitização contra XSS
   function escaparHtml(str) {
     if (str === null || str === undefined) return "";
@@ -821,9 +844,19 @@
 
     const resumoPeso =
       totalKgFil > 0 ? `\n*Total de Filamentos:* ${totalKgFil} kg` : "";
+    // Filamentos: o preço do carrinho é à vista; no cartão (até 10x) soma a taxa da maquininha.
+    const totalVistaFilamentos = state.itensCaixa
+      .filter((i) => i.isFilamento)
+      .reduce((acc, i) => acc + Number(i.precoUnitario || 0) * i.qtd, 0);
+    const totalCartao = totalVistaFilamentos > 0
+      ? valorTotalEstimado - totalVistaFilamentos + precoCartaoFilamento(totalVistaFilamentos)
+      : 0;
     const resumoValor =
       valorTotalEstimado > 0
-        ? `\n*Total Estimado:* ${formatarMoedaBR(valorTotalEstimado)}${temSobConsulta ? " (+ itens sob consulta)" : ""}`
+        ? `\n*Total à vista (PIX ou dinheiro):* ${formatarMoedaBR(valorTotalEstimado)}${temSobConsulta ? " (+ itens sob consulta)" : ""}` +
+          (totalCartao > 0
+            ? `\n*No cartão em até ${PARCELAS_CARTAO_FILAMENTO}x:* ${formatarMoedaBR(totalCartao)} (${PARCELAS_CARTAO_FILAMENTO}x de ${formatarMoedaBR(Math.round((totalCartao / PARCELAS_CARTAO_FILAMENTO) * 100) / 100)})`
+            : "")
         : "";
 
     const fraseNotaFiscal = precisaNf
@@ -6671,8 +6704,7 @@
   }
 
   function renderizarCategoriaFilamentosPorCor(container) {
-    const PIX_DESCONTO = 0.05;
-    const PARCELAS_MAX = 10;
+    const PARCELAS_MAX = PARCELAS_CARTAO_FILAMENTO;
     const LOGOS = {
       bambu: "assets/img/marcas/bambulab-logo.svg",
       masterprint: "assets/img/marcas/masterprint-logo.png"
@@ -6799,7 +6831,6 @@
     }
 
     function montarCardFilamento(i) {
-      const pix = i.valor * (1 - PIX_DESCONTO);
       const rotulo = i.marca === "bambu" ? i.apresentacao.replace(" RFID", "") : i.linha;
       const ehEsgotado = i.estoqueStatus === "esgotado";
       const ehPoucas = i.estoqueStatus === "poucas_unidades";
@@ -6821,9 +6852,8 @@
           <div class="fcard-info">
             <span class="fcard-cor"><span class="fcard-bolinha"></span>${escaparHtml(i.nome)}<span class="fcard-cod">CÓD. ${escaparHtml(i.cod)}</span></span>
             <h3 class="fcard-nome"><a href="${hrefProduto}" data-fil-abrir="${escaparHtml(i.produtoId)}" data-fil-cor="${i.indice}">${escaparHtml(i.titulo)}</a></h3>
-            <div class="fcard-preco">${escaparHtml(formatarMoedaBR(i.valor))}</div>
-            <div class="fcard-parcela">ou em até ${PARCELAS_MAX}x no cartão</div>
-            <div class="fcard-pix"><span aria-hidden="true">⚡</span><b>${escaparHtml(formatarMoedaBR(pix))}</b><span>no PIX (5% OFF)</span></div>
+            <div class="fcard-pix fcard-pix-vista"><span aria-hidden="true">⚡</span><b>${escaparHtml(formatarMoedaBR(i.valor))}</b><span>à vista no PIX</span></div>
+            <div class="fcard-parcela fcard-parcela-cartao">ou ${PARCELAS_MAX}x de ${escaparHtml(formatarMoedaBR(parcelaCartaoFilamento(i.valor)))} no cartão</div>
             <div class="fcard-acoes">
               <button type="button" class="fcard-comprar" data-fil-abrir="${escaparHtml(i.produtoId)}" data-fil-cor="${i.indice}">COMPRAR</button>
               <button type="button" class="fcard-carrinho" data-fil-add-paleta="${escaparHtml(i.paleta)}" data-fil-add-prod="${escaparHtml(i.produtoId)}" data-fil-add-cor="${i.indice}" data-fil-add-marca="${escaparHtml(i.marcaInterna)}" aria-label="Adicionar ${escaparHtml(i.titulo)} ao pedido" ${ehEsgotado ? "disabled" : ""}>${iconeCarrinho}</button>
@@ -7981,7 +8011,7 @@
 
     let textoTotalCaixa = "";
     if (valorTotalEstimado > 0) {
-      textoTotalCaixa = `Total Estimado: ${formatarMoedaBR(valorTotalEstimado)}${totalKgFil > 0 ? ` (${totalKgFil} kg)` : ""
+      textoTotalCaixa = `Total à vista: ${formatarMoedaBR(valorTotalEstimado)}${totalKgFil > 0 ? ` (${totalKgFil} kg)` : ""
         }${temItensSobConsulta ? " + sob consulta" : ""}`;
     } else if (totalItens > 0 && temItensSobConsulta) {
       textoTotalCaixa = `Total: ${totalItens} ${totalItens === 1 ? "item" : "itens"} (Valor sob consulta)`;
@@ -8191,12 +8221,11 @@
   // HOME EM CAMADAS (vitrines de filamento intercaladas com Impressoras e Peças)
   // Cópia fiel de _referencias/home-camadas/previa/home.js — configuração em SITE_DATA.homeVitrines
   // =====================================================================
-  const HC_PIX_DESCONTO = 0.05;
   const HC_LOGOS = {
     bambu: "assets/img/marcas/bambulab-logo.svg",
     masterprint: "assets/img/marcas/masterprint-logo.png"
   };
-  const HC_FAIXAS = { pix: `⚡ ${HC_PIX_DESCONTO * 100}% OFF no PIX`, novo: "Lançamento", natal: "🎄 Natal", sem: "" };
+  const HC_FAIXAS = { pix: "⚡ Melhor preço à vista no PIX", novo: "Lançamento", natal: "🎄 Natal", sem: "" };
 
   function hcMoeda(v) {
     return Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -8207,7 +8236,7 @@
     const itens = [
       [ic('<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>'), "Revenda autorizada", "Bambu Lab e Masterprint"],
       [ic('<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>'), "Pronta entrega", "Retire em Umuarama - PR"],
-      [ic('<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>'), "Até 10x no cartão", `ou ${HC_PIX_DESCONTO * 100}% OFF no PIX`],
+      [ic('<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>'), "Até 10x no cartão", "ou melhor preço à vista no PIX"],
       [ic('<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z"/>'), "Assistência técnica", "Própria, com peças originais"]
     ];
     return `<section class="hc-confianca" aria-label="Por que comprar na Loja SJ"><div class="hc-wrap hc-confianca-grade">${itens
@@ -8226,7 +8255,6 @@
       c.marca === "bambu" ? `PLA Bambu Lab ${c.nome} 1 kg — ${String(c.apresentacao).replace(" RFID", "")}` : `${c.linha} Masterprint ${c.nome} 1 kg`;
 
     function card(c, faixa) {
-      const pix = c.valor * (1 - HC_PIX_DESCONTO);
       const t = titulo(c);
       const linha = c.marca === "bambu" ? String(c.apresentacao).replace(" RFID", "") : c.linha;
       return `
@@ -8240,8 +8268,8 @@
         <div class="vcard-info">
           <span class="vcard-cor"><i></i>${esc(c.nome)}</span>
           <h3 class="vcard-nome"><a href="/?produto=${encodeURIComponent(c.produtoId)}" data-hc-abrir="${esc(c.produtoId)}" data-hc-cor="${c.indice}">${esc(t)}</a></h3>
-          <div class="vcard-pix">${hcMoeda(pix)}<small>no PIX</small></div>
-          <div class="vcard-cartao"><b>${hcMoeda(c.valor)}</b> em até 10x no cartão</div>
+          <div class="vcard-pix">${hcMoeda(c.valor)}<small>à vista no PIX</small></div>
+          <div class="vcard-cartao">ou <b>${PARCELAS_CARTAO_FILAMENTO}x de ${hcMoeda(parcelaCartaoFilamento(c.valor))}</b> no cartão</div>
           <button type="button" class="vcard-comprar" data-hc-abrir="${esc(c.produtoId)}" data-hc-cor="${c.indice}">Comprar</button>
         </div>
       </article>`;
@@ -8287,7 +8315,7 @@
         return `<a class="hc-linha" href="${esc(href)}" data-hc-linha="${esc(l.linhaCat || "")}" style="--cor:${esc(f.hex)}">
         <img class="marca" src="${HC_LOGOS[l.marca] || ""}" alt="${l.marca === "bambu" ? "Bambu Lab" : "Masterprint"}">
         <img class="foto" src="${esc(f.img)}" alt="" loading="lazy">
-        <b>${esc(l.nome)}</b><span>${lista.length} cores · ${esc(l.desc)}</span><em>a partir de ${hcMoeda(min * (1 - HC_PIX_DESCONTO))} no PIX</em>
+        <b>${esc(l.nome)}</b><span>${lista.length} cores · ${esc(l.desc)}</span><em>a partir de ${hcMoeda(min)} à vista no PIX</em>
       </a>`;
       }).join("")}</div>`,
       mosaico: (v) => topo(v) + `
@@ -9322,7 +9350,7 @@
       const seoLinha = FILAMENTO_ATALHOS_SEO[linha];
       info = {
         title: `${seoLinha.titulo} | Loja SJ 3D`,
-        desc: `${seoLinha.desc} Pronta entrega em Umuarama - PR com 5% OFF no PIX.`,
+        desc: `${seoLinha.desc} Pronta entrega em Umuarama - PR, à vista no PIX ou em até 10x no cartão.`,
         url: `${ORIGIN}/?categoria=filamentos&linha=${encodeURIComponent(linha)}`
       };
     } else if (metaPorCat[cat]) {
@@ -9888,7 +9916,9 @@
               <div class="pdp-spec-box pdp-spec-box-price">
                 <span class="pdp-spec-lbl" id="pdp-price-label">PREÇO À VISTA</span>
                 <strong class="pdp-spec-val pdp-spec-val-price" id="pdp-price-val">${precoTextoAtual}</strong>
-                ${item.precoParcelado ? `<span class="pdp-spec-sub-price" id="pdp-price-sub-row">${item.precoParcelado}</span>` : ""}
+                ${item.tipoFilamento
+                  ? `<span class="pdp-spec-sub-price" id="pdp-price-sub-row">${escaparHtml(textoCartaoFilamento(precoUnitarioAtual))}</span>`
+                  : (item.precoParcelado ? `<span class="pdp-spec-sub-price" id="pdp-price-sub-row">${item.precoParcelado}</span>` : "")}
               </div>
             </div>
 
@@ -10020,16 +10050,18 @@
           ` : `
           <div class="pdp-price-card">
             <div class="pdp-price-main-row">
-              <span class="pdp-price-label" id="pdp-price-label">${item.tipoFilamento ? "1 KG" : (Number(item.precoVistaValor || 0) > 0 ? "À VISTA" : "DISPONIBILIDADE")}</span>
+              <span class="pdp-price-label" id="pdp-price-label">${item.tipoFilamento ? "À VISTA · 1 KG" : (Number(item.precoVistaValor || 0) > 0 ? "À VISTA" : "DISPONIBILIDADE")}</span>
               <strong class="pdp-price-value" id="pdp-price-val">${precoTextoAtual}</strong>
               ${codAtual
         ? `<span class="pdp-cod-pill" id="pdp-info-cod">${codAtual}</span>`
         : ""
       }
             </div>
-            ${item.precoParcelado
-        ? `<div class="pdp-price-sub-row" id="pdp-price-sub-row">${item.precoParcelado}</div>`
-        : ""
+            ${item.tipoFilamento
+        ? `<div class="pdp-price-sub-row" id="pdp-price-sub-row">${escaparHtml(textoCartaoFilamento(precoUnitarioAtual))}</div>`
+        : item.precoParcelado
+          ? `<div class="pdp-price-sub-row" id="pdp-price-sub-row">${item.precoParcelado}</div>`
+          : ""
       }
           </div>
           `}
@@ -10249,8 +10281,8 @@
         ? Number(corAtiva.valor || 0)
         : Number(item.precoVistaValor || 0);
       let precoTxt = corAtiva?.preco || item.precoVista || "";
-      let labelPrecoTopo = item.tipoFilamento ? "1 KG" : "À VISTA";
-      let subPrecoTxt = item.precoParcelado || "";
+      let labelPrecoTopo = item.tipoFilamento ? "À VISTA · 1 KG" : "À VISTA";
+      let subPrecoTxt = item.tipoFilamento ? textoCartaoFilamento(precoUnit) : (item.precoParcelado || "");
 
       if (item.categoria === "impressoras") {
         const dadosImp = extrairDadosParcelamentoImpressora(item);
@@ -13879,7 +13911,20 @@ Agradecemos a confiança! Ficamos à disposição para esclarecimentos e fechame
           <h3 style="margin:2px 0 4px; font-size:1.35rem; font-weight:900; color:#0f172a; line-height:1.2;">${escaparHtml(item.nome)}</h3>
           <p style="margin:0 0 12px; font-size:0.84rem; color:#64748b;">${escaparHtml(item.subtitulo)}</p>
 
-          <!-- PREÇOS & DESCONTO PIX -->
+          <!-- PREÇOS (filamento: à vista x cartão 10x | demais: PIX 5% OFF) -->
+          ${item.tipo === "cor" && valorNum > 0 ? `
+          <div style="display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; margin-bottom:14px; background:#f8fafc; border:1px solid #e2e8f0; padding:10px 14px; border-radius:10px;">
+            <div>
+              <div style="font-size:0.7rem; font-weight:800; color:#16a34a; text-transform:uppercase;">À vista (PIX ou dinheiro)</div>
+              <div style="font-size:1.6rem; font-weight:900; color:#0f172a; line-height:1.1;">${escaparHtml(formatarMoedaBR(valorNum))}</div>
+            </div>
+            <div style="border-left:1px solid #cbd5e1; padding-left:14px;">
+              <div style="font-size:0.7rem; font-weight:700; color:#64748b; text-transform:uppercase;">No cartão em até ${PARCELAS_CARTAO_FILAMENTO}x</div>
+              <div style="font-size:1.35rem; font-weight:900; color:#334155; line-height:1.1;">${escaparHtml(formatarMoedaBR(precoCartaoFilamento(valorNum)))} <span style="font-size:0.75rem; font-weight:700; color:#64748b;">(${PARCELAS_CARTAO_FILAMENTO}x de ${escaparHtml(formatarMoedaBR(parcelaCartaoFilamento(valorNum)))})</span></div>
+            </div>
+          </div>
+
+          <!-- ALTERAÇÃO DE ESTOQUE (INTERATIVO) -->` : `          
           <div style="display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; margin-bottom:14px; background:#f8fafc; border:1px solid #e2e8f0; padding:10px 14px; border-radius:10px;">
             <div>
               <div style="font-size:0.7rem; font-weight:700; color:#64748b; text-transform:uppercase;">Preço Normal</div>
@@ -13890,9 +13935,8 @@ Agradecemos a confiança! Ficamos à disposição para esclarecimentos e fechame
               <div style="font-size:1.35rem; font-weight:900; color:#16a34a; line-height:1.1;">${precoPix} <span style="font-size:0.75rem; font-weight:700; color:#15803d;">(Economia de ${economiaPix})</span></div>
             </div>
             ${item.precoParcelado ? `<div style="font-size:0.78rem; color:#64748b; width:100%; margin-top:2px;">💳 ${escaparHtml(item.precoParcelado)}</div>` : ""}
-          </div>
+          </div>`}
 
-          <!-- ALTERAÇÃO DE ESTOQUE (INTERATIVO) -->
           <div>
             <div style="font-size:0.75rem; font-weight:800; color:#334155; margin-bottom:6px; display:flex; align-items:center; gap:6px;">
               <span>📦 Alterar Disponibilidade / Estoque:</span>
