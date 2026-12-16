@@ -20216,6 +20216,113 @@ Agradecemos a confiança! Ficamos à disposição para esclarecimentos e fechame
       return lib;
     }
 
+    // ===== PDF do estoque de filamentos (para conferir com o gestor) =====
+    const JSPDF_CDN_ESTOQUE = {
+      lib: {
+        src: "https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js",
+        integrity: "sha384-en/ztfPSRkGfME4KIm05joYXynqzUgbsG5nMrj/xEFAHXkeZfO3yMK8QQ+mP7p1/"
+      },
+      tabela: {
+        src: "https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js",
+        integrity: "sha384-Xl/CUCfJbzsngMp0CFxkmF0VW/8C160IsGujqeQlIhaGxKz2+JsIGORFqtCPeldF"
+      }
+    };
+
+    async function obterJsPdfEstoque() {
+      if (!window.jspdf?.jsPDF) await carregarScriptExternoGestor(JSPDF_CDN_ESTOQUE.lib);
+      if (!window.jspdf?.jsPDF?.API?.autoTable) await carregarScriptExternoGestor(JSPDF_CDN_ESTOQUE.tabela);
+      const JsPdf = window.jspdf?.jsPDF;
+      if (!JsPdf || typeof JsPdf.API?.autoTable !== "function") throw new Error("Gerador de PDF indisponível.");
+      return JsPdf;
+    }
+
+    // Uma linha por cor (sem repetir a mesma cor quando duas famílias usam a mesma paleta), em ordem de código.
+    function listarEstoqueFilamentosCms() {
+      const vistos = new Set();
+      const rotulo = { disponivel: "Disponível", poucas_unidades: "Poucas unid.", esgotado: "Esgotado" };
+      return gerarListaSkusCms(false)
+        .filter((s) => s.tipo === "cor")
+        .filter((s) => {
+          const chave = s.dbId || `${s.chavePaleta}:${s.corIndex}`;
+          if (vistos.has(chave)) return false;
+          vistos.add(chave);
+          return true;
+        })
+        .map((s) => ({
+          cod: s.codNumero || "",
+          produto: `${s.marca && s.marca !== "Sem marca" ? s.marca + " " : ""}${s.tipoMaterial || ""} - ${s.corNome || ""}`.replace(/\s+/g, " ").trim(),
+          linha: s.modeloNome || "",
+          preco: Number(s.precoNum) > 0 ? textoPrecoPadraoCms(Number(s.precoNum)) : (s.preco || "—"),
+          status: s.estoqueStatus || "disponivel",
+          estoque: rotulo[s.estoqueStatus] || "Disponível"
+        }))
+        .sort((a, b) => (Number(a.cod) || 1e9) - (Number(b.cod) || 1e9) || a.produto.localeCompare(b.produto, "pt-BR"));
+    }
+
+    async function baixarPdfEstoqueFilamentosCms() {
+      const btn = document.getElementById("btn-cms-pdf-estoque");
+      const textoOriginal = btn ? btn.innerHTML : "";
+      if (btn) { btn.disabled = true; btn.textContent = "Gerando PDF..."; }
+      try {
+        const linhas = listarEstoqueFilamentosCms();
+        if (!linhas.length) throw new Error("Nenhuma cor de filamento no catálogo.");
+        const JsPdf = await obterJsPdfEstoque();
+        const doc = new JsPdf({ orientation: "portrait", unit: "mm", format: "a4" });
+        const agora = new Date();
+        const dataTxt = agora.toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
+        const cont = { disponivel: 0, poucas_unidades: 0, esgotado: 0 };
+        linhas.forEach((l) => { cont[l.status] = (cont[l.status] || 0) + 1; });
+
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(14);
+        doc.text("Loja SJ 3D - Estoque de filamentos (site)", 14, 16);
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(9);
+        doc.text(`Gerado em ${dataTxt}  ·  ${linhas.length} cores  ·  Disponível: ${cont.disponivel}  ·  Poucas unid.: ${cont.poucas_unidades}  ·  Esgotado: ${cont.esgotado}`, 14, 22);
+        doc.text("Use a coluna Gestor para anotar a quantidade do gestor e conferir.", 14, 27);
+
+        doc.autoTable({
+          startY: 31,
+          head: [["CÓD", "PRODUTO", "LINHA NO SITE", "PREÇO", "ESTOQUE", "GESTOR"]],
+          body: linhas.map((l) => [l.cod || "—", l.produto, l.linha, l.preco, l.estoque, ""]),
+          styles: { font: "helvetica", fontSize: 8, cellPadding: 1.6, overflow: "linebreak" },
+          headStyles: { fillColor: [17, 33, 61], textColor: 255, fontStyle: "bold" },
+          alternateRowStyles: { fillColor: [247, 244, 238] },
+          columnStyles: {
+            0: { cellWidth: 13, halign: "right" },
+            1: { cellWidth: 62 },
+            2: { cellWidth: 48 },
+            3: { cellWidth: 20, halign: "right" },
+            4: { cellWidth: 22 },
+            5: { cellWidth: 17 }
+          },
+          didParseCell: (d) => {
+            if (d.section !== "body" || d.column.index !== 4) return;
+            const st = linhas[d.row.index]?.status;
+            if (st === "esgotado") { d.cell.styles.textColor = [185, 28, 28]; d.cell.styles.fontStyle = "bold"; }
+            else if (st === "poucas_unidades") { d.cell.styles.textColor = [180, 83, 9]; d.cell.styles.fontStyle = "bold"; }
+          },
+          didDrawPage: () => {
+            const total = doc.internal.getNumberOfPages();
+            doc.setFontSize(8);
+            doc.setTextColor(120);
+            doc.text(`Página ${doc.internal.getCurrentPageInfo().pageNumber} de ${total}`, 196, 290, { align: "right" });
+            doc.setTextColor(0);
+          }
+        });
+
+        const pad = (n) => String(n).padStart(2, "0");
+        const nomeArq = `estoque-filamentos-${agora.getFullYear()}-${pad(agora.getMonth() + 1)}-${pad(agora.getDate())}.pdf`;
+        doc.save(nomeArq);
+        mostrarToast(`PDF do estoque baixado (${linhas.length} cores).`, "success");
+      } catch (err) {
+        console.error("[Estoque PDF]", err);
+        mostrarToast(`Não consegui gerar o PDF: ${escaparHtml(err?.message || "erro")}`, "error");
+      } finally {
+        if (btn) { btn.disabled = false; btn.innerHTML = textoOriginal; }
+      }
+    }
+
     function numeroBRGestor(txt) {
       const limpo = String(txt || "").replace(/[^\d,.-]/g, "");
       if (!limpo) return NaN;
@@ -20592,6 +20699,7 @@ Agradecemos a confiança! Ficamos à disposição para esclarecimentos e fechame
     }
 
     document.getElementById("btn-cms-import-gestor")?.addEventListener("click", abrirImportGestorCms);
+    document.getElementById("btn-cms-pdf-estoque")?.addEventListener("click", baixarPdfEstoqueFilamentosCms);
     document.getElementById("btn-cms-gestor-close")?.addEventListener("click", () => document.getElementById("cms-gestor-dialog")?.close?.());
     document.getElementById("btn-cms-gestor-cancel")?.addEventListener("click", () => document.getElementById("cms-gestor-dialog")?.close?.());
     document.getElementById("btn-cms-gestor-apply")?.addEventListener("click", aplicarImportGestorCms);
