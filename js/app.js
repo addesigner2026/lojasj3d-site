@@ -20469,6 +20469,197 @@ Agradecemos a confiança! Ficamos à disposição para esclarecimentos e fechame
 
     const ROTULO_ESTOQUE_GESTOR = { disponivel: "Disponível", poucas_unidades: "Poucas unid.", esgotado: "Esgotado" };
 
+    // ===== Cadastrar cores do gestor que ainda não existem no site =====
+    const LINHAS_COR_GESTOR = [
+      { chave: "coresMaxPrint", rotulo: "PLA Masterprint" },
+      { chave: "coresPlaSilk", rotulo: "PLA Silk / Dual / Tri" },
+      { chave: "coresPetg", rotulo: "PETG" },
+      { chave: "coresTpu", rotulo: "TPU" },
+      { chave: "coresAbsEspeciais", rotulo: "ABS / Especiais" },
+      { chave: "coresBambuLab", rotulo: "Bambu Lab (carretel e refil)" }
+    ];
+
+    function linhaSugeridaGestorCms(nomeGestor) {
+      const n = String(nomeGestor || "").normalize("NFKC").replace(/\s+/g, " ").toLowerCase();
+      if (/\bre\s*fi\s*l\b|bambu\s*lab/.test(n)) return "coresBambuLab";
+      if (/\bpetg\b/.test(n)) return "coresPetg";
+      if (/\btpu\b/.test(n)) return "coresTpu";
+      if (/\babs\b/.test(n)) return "coresAbsEspeciais";
+      if (/\bsilk\b/.test(n)) return "coresPlaSilk";
+      return "coresMaxPrint";
+    }
+
+    // Cor aproximada para a bolinha da cor (dá para ajustar depois no editor da cor).
+    function hexSugeridoGestorCms(nome) {
+      const n = normFilTexto(nome);
+      const tabela = [
+        [/rainbow|raibow|arco/, "#A855F7"], [/neon/, "#84CC16"], [/girassol/, "#F59E0B"],
+        [/transl.*amarel|amarel.*transl/, "#FDE68A"], [/transparente|translucid/, "#E5E7EB"],
+        [/azul pastel|pastel azul/, "#93C5FD"], [/rosa pastel|pastel rosa/, "#F9A8D4"],
+        [/lilas|lavanda/, "#C4B5FD"], [/bege/, "#D6C7A1"], [/preto/, "#18181B"], [/branco|fibra/, "#F4F4F5"],
+        [/amarel/, "#FACC15"], [/azul/, "#1D4ED8"], [/rosa/, "#EC4899"], [/roxo|purple/, "#7C3AED"],
+        [/vermelh/, "#DC2626"], [/verde/, "#16A34A"], [/laranja/, "#F97316"], [/cinza/, "#71717A"],
+        [/marrom|cafe|madeira/, "#7C4A2D"], [/dourad/, "#D4AF37"], [/prata/, "#C0C0C0"]
+      ];
+      const achado = tabela.find(([re]) => re.test(n));
+      return achado ? achado[1] : "#9CA3AF";
+    }
+
+    // Já existe cor com esse nome nessa linha? (ex.: código antigo que foi unificado com outro)
+    function corJaExisteNaLinhaGestorCms(chave, nome) {
+      const alvo = normFilTexto(limparNomeCorPadraoCms(nome, chave));
+      if (!alvo) return null;
+      const paleta = window.SITE_DATA?.[chave] || [];
+      return paleta.find((c) => normFilTexto(limparNomeCorPadraoCms(c.nome, chave)) === alvo) || null;
+    }
+
+    function montarNovasCoresGestorCms(naoEncontrados) {
+      return naoEncontrados.map((l) => {
+        const chave = linhaSugeridaGestorCms(l.nomeGestor);
+        const nomeBase = nomeCorDoGestorCms(l.nomeGestor, chave) || String(l.nomeGestor || "").trim();
+        const nome = nomeBase.charAt(0).toUpperCase() + nomeBase.slice(1);
+        const nova = {
+          cod: String(l.cod).replace(/^0+(?=\d)/, ""),
+          nomeGestor: l.nomeGestor,
+          preco: l.preco,
+          quantidade: l.estoque,
+          chave,
+          nome,
+          ehRefil: /^\s*re\s*fi\s*l\b/i.test(String(l.nomeGestor || "").normalize("NFKC"))
+        };
+        nova.jaExiste = corJaExisteNaLinhaGestorCms(chave, nome);
+        nova.marcado = !nova.jaExiste && Number.isFinite(nova.preco) && nova.preco > 0;
+        return nova;
+      });
+    }
+
+    async function cadastrarNovasCoresGestorCms() {
+      const novas = (gestorImportState.novas || []).filter((n) => n.marcado && String(n.nome || "").trim());
+      if (!novas.length) return;
+      const btn = document.getElementById("btn-cms-gestor-novas");
+      if (btn) { btn.disabled = true; btn.textContent = "Cadastrando…"; }
+      const porLinha = {};
+      novas.forEach((n) => { (porLinha[n.chave] = porLinha[n.chave] || []).push(n); });
+      let cadastradas = 0;
+      try {
+        for (const [chave, itens] of Object.entries(porLinha)) {
+          const paleta = Array.isArray(window.SITE_DATA?.[chave]) ? window.SITE_DATA[chave] : [];
+          itens.forEach((n) => {
+            const jaTem = paleta.some((c) => String(c.cod || "").replace(/\D/g, "") === n.cod);
+            if (jaTem) return;
+            const valor = Math.round(Number(n.preco) * 100) / 100;
+            const nomeLimpo = limparNomeCorPadraoCms(String(n.nome).trim(), chave);
+            const cor = {
+              nome: chave === "coresBambuLab" && n.ehRefil && !/^refil\b/i.test(nomeLimpo) ? `Refil ${nomeLimpo}` : nomeLimpo,
+              cod: n.cod,
+              peso: "1 kg",
+              preco: textoPrecoPadraoCms(valor),
+              valor,
+              hex: hexSugeridoGestorCms(n.nome),
+              filtroCss: "none",
+              estoqueStatus: statusPorQuantidadeGestor(n.quantidade) || "disponivel"
+            };
+            if (chave === "coresBambuLab") cor.tipo = n.ehRefil ? "1KG Refil RFID" : "1KG Carretel RFID";
+            paleta.push(cor);
+            cadastradas++;
+          });
+          if (window.SJ_DB?.catalogo?.salvarPaletaCores) {
+            await window.SJ_DB.catalogo.salvarPaletaCores(chave, paleta);
+          } else {
+            window.SITE_DATA[chave] = paleta;
+          }
+        }
+        mostrarToast(`${cadastradas} ${cadastradas === 1 ? "cor nova cadastrada" : "cores novas cadastradas"} pelo PDF do gestor.`, "success");
+        renderizarListaProdutosCms();
+        atualizarSiteAposEdicaoCms();
+        // Refaz a comparação para tirar da lista o que já foi cadastrado.
+        if (gestorImportState.linhasPdf?.length) {
+          const comp = montarComparacaoGestorCms(gestorImportState.linhasPdf);
+          gestorImportState.linhas = comp.linhas;
+          gestorImportState.naoEncontrados = comp.naoEncontrados;
+          gestorImportState.semNoPdf = comp.semNoPdf;
+          gestorImportState.novas = montarNovasCoresGestorCms(comp.naoEncontrados);
+          renderizarPreviaGestorCms();
+        }
+      } catch (err) {
+        console.error("[Importar gestor] cadastrar novas", err);
+        mostrarToast("Não consegui cadastrar as cores novas. Tente de novo.", "error");
+        if (btn) { btn.disabled = false; btn.textContent = "Tentar de novo"; }
+      }
+    }
+
+    function htmlNovasCoresGestorCms() {
+      const novas = gestorImportState.novas || [];
+      if (!novas.length) return "";
+      const fmt = (v) => (Number.isFinite(v) && v > 0 ? textoPrecoPadraoCms(v) : "—");
+      const linhasHtml = novas.map((n, i) => {
+        const st = statusPorQuantidadeGestor(n.quantidade) || "disponivel";
+        const opcoes = LINHAS_COR_GESTOR.map((o) => `<option value="${o.chave}" ${o.chave === n.chave ? "selected" : ""}>${escaparHtml(o.rotulo)}</option>`).join("");
+        const aviso = n.jaExiste
+          ? `<div class="cms-gestor-linha" style="color:#b45309;">Já existe "${escaparHtml(n.jaExiste.nome)}" (cód. ${escaparHtml(n.jaExiste.cod || "?")}) nesta linha</div>`
+          : "";
+        return `<tr>
+          <td><input type="checkbox" data-gestor-nova="${i}" ${n.marcado ? "checked" : ""} aria-label="Cadastrar o código ${escaparHtml(n.cod)}" /></td>
+          <td class="cms-gestor-cod">${escaparHtml(n.cod)}</td>
+          <td>
+            <span class="cms-gestor-dot" style="background:${hexSugeridoGestorCms(n.nome)}"></span>
+            <input type="text" class="cms-gestor-nova-nome" data-gestor-nova-nome="${i}" value="${escaparHtml(n.nome)}" maxlength="80" aria-label="Nome da cor ${escaparHtml(n.cod)}" />
+            <div class="cms-gestor-linha">gestor: ${escaparHtml(n.nomeGestor)}</div>${aviso}
+          </td>
+          <td><select class="cms-gestor-nova-linha" data-gestor-nova-linha="${i}" aria-label="Linha da cor ${escaparHtml(n.cod)}">${opcoes}</select></td>
+          <td>${fmt(n.preco)}</td>
+          <td>${ROTULO_ESTOQUE_GESTOR[st]}${n.quantidade === null || n.quantidade === undefined ? "" : ` <small>(${escaparHtml(String(n.quantidade))} un.)</small>`}</td>
+        </tr>`;
+      }).join("");
+      const total = novas.filter((n) => n.marcado).length;
+      return `
+        <div class="cms-gestor-novas">
+          <div class="cms-gestor-novas-head">
+            <strong>${novas.length} ${novas.length === 1 ? "cor do gestor não está" : "cores do gestor não estão"} no site</strong>
+            <span>Confira o nome e a linha, marque as que quer cadastrar. Depois dá para trocar a foto e a cor no editor.</span>
+          </div>
+          <div class="cms-gestor-table-wrap"><table class="cms-gestor-table">
+            <thead><tr><th></th><th>Cód.</th><th>Nome da cor</th><th>Linha</th><th>Preço</th><th>Estoque</th></tr></thead>
+            <tbody>${linhasHtml}</tbody>
+          </table></div>
+          <button type="button" class="btn-cms-primary" id="btn-cms-gestor-novas" ${total ? "" : "disabled"}>
+            ${total ? `Cadastrar ${total} ${total === 1 ? "cor nova" : "cores novas"}` : "Nenhuma cor marcada"}
+          </button>
+        </div>`;
+    }
+
+    function ligarEventosNovasCoresGestorCms(box) {
+      const novas = gestorImportState.novas || [];
+      box.querySelectorAll("[data-gestor-nova]").forEach((chk) => {
+        chk.addEventListener("change", () => {
+          const n = novas[Number(chk.dataset.gestorNova)];
+          if (n) n.marcado = chk.checked;
+          renderizarPreviaGestorCms();
+        });
+      });
+      box.querySelectorAll("[data-gestor-nova-nome]").forEach((inp) => {
+        inp.addEventListener("input", () => {
+          const n = novas[Number(inp.dataset.gestorNovaNome)];
+          if (n) n.nome = inp.value;
+        });
+        inp.addEventListener("change", () => {
+          const n = novas[Number(inp.dataset.gestorNovaNome)];
+          if (n) n.jaExiste = corJaExisteNaLinhaGestorCms(n.chave, n.nome);
+          renderizarPreviaGestorCms();
+        });
+      });
+      box.querySelectorAll("[data-gestor-nova-linha]").forEach((sel) => {
+        sel.addEventListener("change", () => {
+          const n = novas[Number(sel.dataset.gestorNovaLinha)];
+          if (!n) return;
+          n.chave = sel.value;
+          n.jaExiste = corJaExisteNaLinhaGestorCms(n.chave, n.nome);
+          renderizarPreviaGestorCms();
+        });
+      });
+      document.getElementById("btn-cms-gestor-novas")?.addEventListener("click", cadastrarNovasCoresGestorCms);
+    }
+
     function montarComparacaoGestorCms(linhasPdf) {
       const skus = gerarListaSkusCms(false).filter((s) => s.tipo === "cor" && s.codNumero);
       const porCod = new Map();
@@ -20574,11 +20765,7 @@ Agradecemos a confiança! Ficamos à disposição para esclarecimentos e fechame
         </tr>`;
       }).join("");
 
-      const naoEncHtml = naoEncontrados.length ? `
-        <details class="cms-gestor-extra">
-          <summary>${naoEncontrados.length} códigos do PDF sem cor no site (não foram alterados)</summary>
-          <ul>${naoEncontrados.map((l) => `<li><strong>${escaparHtml(l.cod)}</strong> — ${escaparHtml(l.nomeGestor)}${l.preco ? ` · ${fmt(l.preco)}` : ""}</li>`).join("")}</ul>
-        </details>` : "";
+      const naoEncHtml = naoEncontrados.length ? htmlNovasCoresGestorCms() : "";
       const semPdfHtml = semNoPdf.length ? `
         <details class="cms-gestor-extra">
           <summary>${semNoPdf.length} cores do site não vieram neste PDF (ficam como estão)</summary>
@@ -20595,6 +20782,7 @@ Agradecemos a confiança! Ficamos à disposição para esclarecimentos e fechame
       btn.disabled = total === 0;
       btn.textContent = total ? `Aplicar ${total} ${total === 1 ? "mudança" : "mudanças"}` : "Nada para aplicar";
 
+      ligarEventosNovasCoresGestorCms(box);
       box.querySelectorAll("input[data-gestor-idx]").forEach((chk) => {
         chk.addEventListener("change", () => {
           const l = gestorImportState.linhas[Number(chk.dataset.gestorIdx)];
@@ -20624,6 +20812,8 @@ Agradecemos a confiança! Ficamos à disposição para esclarecimentos e fechame
       gestorImportState.linhas = [];
       gestorImportState.naoEncontrados = [];
       gestorImportState.semNoPdf = [];
+      gestorImportState.novas = [];
+      gestorImportState.linhasPdf = [];
       const file = document.getElementById("cms-gestor-file");
       if (file) file.value = "";
       const status = document.getElementById("cms-gestor-status");
@@ -20662,6 +20852,8 @@ Agradecemos a confiança! Ficamos à disposição para esclarecimentos e fechame
         gestorImportState.linhas = comp.linhas;
         gestorImportState.naoEncontrados = comp.naoEncontrados;
         gestorImportState.semNoPdf = comp.semNoPdf;
+        gestorImportState.linhasPdf = linhasPdf;
+        gestorImportState.novas = montarNovasCoresGestorCms(comp.naoEncontrados);
         gestorImportState.nomeArquivo = file.name || "";
         setStatus(`${linhasPdf.length} produtos lidos de "${file.name}". Confira a prévia e aplique.`, "is-ok");
         document.getElementById("cms-gestor-results").hidden = false;
