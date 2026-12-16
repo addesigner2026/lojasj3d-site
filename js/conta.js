@@ -1728,11 +1728,22 @@
     });
 
     async function fazerLogout() {
-      await window.SJ_SUPABASE?.auth?.logout();
+      // Troca a tela na hora; o encerramento no Supabase tem limite de tempo próprio
       contaState.perfil = null;
       exibirGateLogin();
       mostrarToast("Você saiu da sua conta.", "info");
+      try {
+        await window.SJ_SUPABASE?.auth?.logout();
+      } catch (_) { }
     }
+
+    // Saiu em outra aba: esta página também volta para a tela de login
+    window.addEventListener("sj-auth-state-changed", (evt) => {
+      if (!evt.detail?.usuario && contaState.perfil) {
+        contaState.perfil = null;
+        exibirGateLogin();
+      }
+    });
     document.getElementById("btn-conta-logout")?.addEventListener("click", fazerLogout);
     document.getElementById("btn-conta-status-logout")?.addEventListener("click", fazerLogout);
     document.getElementById("btn-conta-mfa-logout")?.addEventListener("click", fazerLogout);

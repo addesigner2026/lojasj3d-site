@@ -31,6 +31,40 @@
 
   let supabaseInstance = null;
   let authListenerSub = null;
+  // Último usuário avisado ao site (undefined = nenhum aviso ainda; null = deslogado).
+  // Renovações de token (TOKEN_REFRESHED) e trocas de aba repetem a mesma sessão:
+  // só avisamos o site quando a pessoa realmente entra ou sai.
+  let ultimoUsuarioNotificado;
+  let saindoDaConta = false;
+
+  function emitirMudancaAuth(event, session, usuario) {
+    const uid = session?.user?.id || null;
+    if (saindoDaConta && uid) return;
+    if (uid === ultimoUsuarioNotificado) return;
+    ultimoUsuarioNotificado = uid;
+    if (typeof window === "undefined") return;
+    // Fora do callback do Supabase: evita travar o lock de auth quando os
+    // ouvintes chamam getSession()/consultas logo em seguida.
+    setTimeout(() => {
+      window.dispatchEvent(
+        new CustomEvent("sj-auth-state-changed", {
+          detail: { event, session: uid ? session : null, usuario: uid ? usuario : null }
+        })
+      );
+    }, 0);
+  }
+
+  function limparSessaoLocalSupabase() {
+    try {
+      const ls = window.localStorage;
+      const chaves = [];
+      for (let i = 0; i < ls.length; i++) {
+        const k = ls.key(i);
+        if (k && /^sb-.*-auth-token/.test(k)) chaves.push(k);
+      }
+      chaves.forEach((k) => ls.removeItem(k));
+    } catch (_) { }
+  }
 
   function obterConfiguracaoSalva() {
     try {
@@ -89,15 +123,9 @@
     if (!client || authListenerSub) return;
 
     try {
-      const { data } = client.auth.onAuthStateChange(async (event, session) => {
+      const { data } = client.auth.onAuthStateChange((event, session) => {
         if (!session?.user) {
-          if (typeof window !== "undefined") {
-            window.dispatchEvent(
-              new CustomEvent("sj-auth-state-changed", {
-                detail: { event, session: null, usuario: null }
-              })
-            );
-          }
+          emitirMudancaAuth(event, null, null);
           return;
         }
 
@@ -123,13 +151,7 @@
         };
 
         // Dispara evento customizado no navegador para o portal do cliente
-        if (typeof window !== "undefined") {
-          window.dispatchEvent(
-            new CustomEvent("sj-auth-state-changed", {
-              detail: { event, session, usuario: usuarioFormatado }
-            })
-          );
-        }
+        emitirMudancaAuth(event, session, usuarioFormatado);
       });
       authListenerSub = data?.subscription;
     } catch (e) {
@@ -249,9 +271,10 @@
           provider: "google",
           options: {
             redirectTo: redirectTo,
+            // Só pede para escolher a conta; a tela de permissões completa
+            // (prompt=consent) aparecia em todo login e deixava a entrada lenta.
             queryParams: {
-              access_type: "offline",
-              prompt: "consent"
+              prompt: "select_account"
             }
           }
         });
@@ -367,18 +390,38 @@
     },
 
     // Logout
+    // Encerra só a sessão deste aparelho, com limite de 3 s. Se o Supabase
+    // demorar (internet lenta, outra aba segurando a sessão), apaga a sessão
+    // salva no navegador mesmo assim: o botão Sair nunca fica travado.
     logout: async function () {
       const client = inicializarCliente();
-      if (client) {
-        try {
-          await client.auth.signOut();
-        } catch (_) {
+      saindoDaConta = true;
+      try {
+        if (client) {
+          let resultado = "timeout";
           try {
-            await client.auth.signOut({ scope: "local" });
-          } catch (_) { }
+            resultado = await Promise.race([
+              client.auth.signOut({ scope: "local" }),
+              new Promise((resolve) => setTimeout(() => resolve("timeout"), 3000))
+            ]);
+          } catch (_) {
+            resultado = "erro";
+          }
+          if (resultado === "timeout" || resultado === "erro" || resultado?.error) {
+            limparSessaoLocalSupabase();
+          }
+        } else {
+          limparSessaoLocalSupabase();
         }
+      } finally {
+        saindoDaConta = false;
+        emitirMudancaAuth("SIGNED_OUT", null, null);
       }
       return true;
+    },
+
+    estaSaindo: function () {
+      return saindoDaConta;
     }
   };
 

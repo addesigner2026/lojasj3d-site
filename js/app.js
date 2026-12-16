@@ -1153,6 +1153,25 @@
     window.location.href = url;
   }
 
+  // Sair da conta do cliente na loja: limpa a tela na hora e só depois
+  // encerra a sessão no Supabase (que tem limite de tempo próprio).
+  async function sairContaClienteLoja() {
+    state.supabaseStoreUser = null;
+    state.favoritos = [];
+    state.supabaseCartMap = {};
+    salvarClienteLocal(null);
+    atualizarBadgeFavoritos();
+    atualizarBotaoHeaderConta();
+    sincronizarContadoresCarrinhoUI(0);
+    atualizarSteppersInlineNoDom();
+    sincronizarCoracoesNaTela();
+    mostrarToast("Você saiu da sua conta.", "info");
+    try {
+      await window.SJ_SUPABASE?.auth?.logout?.();
+    } catch (_) { }
+    await sincronizarClienteLojaSupabase();
+  }
+
   async function sincronizarClienteLojaSupabase() {
     if (ehPaginaAdminAtual() || !window.SJ_SUPABASE?.auth) return;
     try {
@@ -3992,14 +4011,8 @@
     });
 
     // Evento de Logout do Cliente
-    container.querySelector("#btn-cliente-sair")?.addEventListener("click", async () => {
-      try {
-        await window.SJ_SUPABASE?.auth?.logout?.();
-      } catch (_) { }
-      state.supabaseStoreUser = null;
-      salvarClienteLocal(null);
-      await sincronizarClienteLojaSupabase();
-      mostrarToast("Você saiu da sua conta.", "info");
+    container.querySelector("#btn-cliente-sair")?.addEventListener("click", () => {
+      sairContaClienteLoja();
       navegarParaCategoria("home");
     });
 
@@ -4336,18 +4349,10 @@
       e.preventDefault();
       if (storePop) storePop.classList.remove("is-open");
       document.getElementById("header-account-btn")?.setAttribute("aria-expanded", "false");
-      (async () => {
-        try {
-          await window.SJ_SUPABASE?.auth?.logout?.();
-        } catch (_) { }
-        state.supabaseStoreUser = null;
-        salvarClienteLocal(null);
-        await sincronizarClienteLojaSupabase();
-        if (state.categoriaMenu === "minha-conta") {
-          navegarParaCategoria("home");
-        }
-        mostrarToast("Você saiu da sua conta.", "info");
-      })();
+      sairContaClienteLoja();
+      if (state.categoriaMenu === "minha-conta") {
+        navegarParaCategoria("home");
+      }
       return;
     }
 
@@ -11088,7 +11093,10 @@
       atualizarBadgeUsuarioHeader();
 
       fecharModalAuthCliente();
-      mostrarToastNotificacao(`🎉 Bem-vindo(a), ${clienteData.nome}!`, "sucesso");
+      // Só cumprimenta num login de verdade (não ao abrir a página já logado)
+      if (evt.detail?.event === "SIGNED_IN") {
+        mostrarToastNotificacao(`🎉 Bem-vindo(a), ${clienteData.nome}!`, "sucesso");
+      }
     } else {
       // 2. USUÁRIO É EQUIPE / ADMINISTRADOR (Entrou pela Área Restrita)
       state.usuarioGoogle = u;
@@ -18581,7 +18589,8 @@ Agradecemos a confiança! Ficamos à disposição para esclarecimentos e fechame
     fb.innerHTML = mensagem;
   }
 
-  function encerrarSessaoAdministrativa() {
+  async function encerrarSessaoAdministrativa() {
+    state.adminSaindo = true;
     try {
       localStorage.removeItem("loja_sj_sessao_admin_v1");
       localStorage.removeItem("SJ_DB_USUARIO_ATIVO_V1");
@@ -18594,10 +18603,6 @@ Agradecemos a confiança! Ficamos à disposição para esclarecimentos e fechame
     if (window.SJ_DB && window.SJ_DB.auth && typeof window.SJ_DB.auth.logout === "function") {
       window.SJ_DB.auth.logout();
     }
-    if (window.SJ_SUPABASE && window.SJ_SUPABASE.auth && typeof window.SJ_SUPABASE.auth.logout === "function") {
-      window.SJ_SUPABASE.auth.logout();
-    }
-
     state.usuarioGoogle = null;
     document.body.classList.remove("is-admin-logged-in");
 
@@ -18616,6 +18621,13 @@ Agradecemos a confiança! Ficamos à disposição para esclarecimentos e fechame
     }
     atualizarBadgeUsuarioHeader();
     mostrarToast("🔒 Sessão administrativa encerrada com sucesso.", "info");
+
+    // Encerra no Supabase depois da tela já trocada. Enquanto isso, nenhum
+    // aviso de sessão pode reabrir o painel (ver verificarSessaoAdminSupabase).
+    try {
+      await window.SJ_SUPABASE?.auth?.logout?.();
+    } catch (_) { }
+    state.adminSaindo = false;
   }
 
   function inicializarPainelAdminStandalone() {
@@ -19265,6 +19277,8 @@ Agradecemos a confiança! Ficamos à disposição para esclarecimentos e fechame
 
       // Admin ou Staff aprovado -> entra no painel de gestão
       if (perfil.status === "approved" && (role === "admin" || role === "staff")) {
+        // Se a pessoa clicou em Sair enquanto esta checagem rodava, não reabre o painel
+        if (state.adminSaindo || window.SJ_SUPABASE.auth.estaSaindo?.()) return false;
         await abrirDashboardAdminConfirmado(perfil);
         return true;
       }
@@ -19296,6 +19310,7 @@ Agradecemos a confiança! Ficamos à disposição para esclarecimentos e fechame
     });
 
     window.addEventListener("sj-auth-state-changed", async () => {
+      if (state.adminSaindo) return;
       await verificarSessaoAdminSupabase(false);
     });
 
