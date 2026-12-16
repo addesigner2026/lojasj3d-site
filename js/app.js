@@ -224,9 +224,9 @@
 
   // ===== Preço dos filamentos: à vista (valor do gestor) x cartão =====
   // O valor salvo de cada cor é o preço À VISTA (PIX ou dinheiro), igual ao PDF do gestor.
-  // No cartão, em até 10x, soma a taxa da maquininha.
+  // No cartão, em até 3x, soma a taxa da maquininha.
   const TAXA_CARTAO_FILAMENTO = 0.1064;
-  const PARCELAS_CARTAO_FILAMENTO = 10;
+  const PARCELAS_CARTAO_FILAMENTO = 3;
 
   function precoCartaoFilamento(valorVista) {
     const v = Number(valorVista || 0);
@@ -238,7 +238,7 @@
     return total > 0 ? Math.round((total / PARCELAS_CARTAO_FILAMENTO) * 100) / 100 : 0;
   }
 
-  // Ex.: "ou 10x de R$ 9,39 no cartão (total R$ 93,93)"
+  // Ex.: "ou 3x de R$ 31,31 no cartão (total R$ 93,93)"
   function textoCartaoFilamento(valorVista) {
     const total = precoCartaoFilamento(valorVista);
     if (!total) return "";
@@ -844,7 +844,7 @@
 
     const resumoPeso =
       totalKgFil > 0 ? `\n*Total de Filamentos:* ${totalKgFil} kg` : "";
-    // Filamentos: o preço do carrinho é à vista; no cartão (até 10x) soma a taxa da maquininha.
+    // Filamentos: o preço do carrinho é à vista; no cartão (até 3x) soma a taxa da maquininha.
     const totalVistaFilamentos = state.itensCaixa
       .filter((i) => i.isFilamento)
       .reduce((acc, i) => acc + Number(i.precoUnitario || 0) * i.qtd, 0);
@@ -9350,7 +9350,7 @@
       const seoLinha = FILAMENTO_ATALHOS_SEO[linha];
       info = {
         title: `${seoLinha.titulo} | Loja SJ 3D`,
-        desc: `${seoLinha.desc} Pronta entrega em Umuarama - PR, à vista no PIX ou em até 10x no cartão.`,
+        desc: `${seoLinha.desc} Pronta entrega em Umuarama - PR, à vista no PIX ou em até 3x no cartão.`,
         url: `${ORIGIN}/?categoria=filamentos&linha=${encodeURIComponent(linha)}`
       };
     } else if (metaPorCat[cat]) {
