@@ -583,7 +583,11 @@
             </p>
             <div style="margin-bottom:12px;">
               <button type="button" class="btn-cms-secondary" id="btn-cms-dupes-backup">Baixar backup JSON antes de alterar</button>
+              <button type="button" class="btn-cms-primary" id="btn-cms-dupes-all" style="display:none; margin-left:8px;">Excluir todos os repetidos (manter 1 de cada)</button>
             </div>
+            <p id="cms-dupes-regra" style="display:none; font-size:0.78rem; color:#64748b; margin:0 0 12px;">
+              Fica em cada grupo: o código mais novo (o que está no gestor); com o mesmo código, o nome sem "1kg". A cor marcada como <strong>Fica</strong> é a que será mantida.
+            </p>
             <div id="cms-dupes-list" class="cms-dupes-list"></div>
           </div>
         </dialog>
@@ -2475,7 +2479,7 @@
   <script src="js/supabase-client.js?v=20261216_02"></script>
   <script src="js/dados.js?v=20261216_01"></script>
   <script src="js/database.js?v=20261123_03"></script>
-  <script src="js/app.js?v=20261216_02"></script>
+  <script src="js/app.js?v=20261216_03"></script>
   <script src="js/customers-directory.js?v=20261123_03"></script>
   <script src="js/issued-quotes.js?v=20261123_03"></script>
 

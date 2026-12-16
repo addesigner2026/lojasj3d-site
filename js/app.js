@@ -20631,21 +20631,101 @@ Agradecemos a confiança! Ficamos à disposição para esclarecimentos e fechame
       return true;
     }
 
+    // Qual cor fica num grupo repetido: o código mais novo (é o que está no gestor);
+    // com o mesmo código, a que não tem "1kg" no nome (as "1kg" vieram de uma carga antiga);
+    // empate: a que aparece primeiro.
+    function escolherCorParaManterCms(itens) {
+      const temKg = (it) => (/\b1\s*kg\b/i.test(String(it.corNome || it.nome || "")) ? 1 : 0);
+      return itens.slice().sort((a, b) =>
+        (Number(b.codNumero) || 0) - (Number(a.codNumero) || 0)
+        || temKg(a) - temKg(b)
+        || (Number(a.corIndex) || 0) - (Number(b.corIndex) || 0)
+      )[0];
+    }
+
+    // Exclui todas as repetidas de uma vez, salvando cada linha de cores só uma vez no fim.
+    async function excluirTodosDuplicadosCms(grupos) {
+      const porPaleta = {};
+      grupos.forEach((g) => {
+        const manter = escolherCorParaManterCms(g.itens);
+        g.itens.forEach((it) => {
+          if (it === manter) return;
+          (porPaleta[it.chavePaleta] = porPaleta[it.chavePaleta] || []).push(it);
+        });
+      });
+      let excluidas = 0;
+      let falhas = 0;
+      for (const [chave, itens] of Object.entries(porPaleta)) {
+        const paleta = window.SITE_DATA?.[chave];
+        if (!Array.isArray(paleta)) { falhas += itens.length; continue; }
+        // Do fim para o começo, para os índices não mudarem no meio.
+        itens.sort((a, b) => (Number(b.corIndex) || 0) - (Number(a.corIndex) || 0));
+        let mudou = false;
+        for (const it of itens) {
+          const idx = paleta.findIndex((c, i) => (it.dbId ? String(c._dbId || "") === it.dbId : i === it.corIndex)
+            && String(c.cod || "").replace(/\D/g, "") === it.codNumero);
+          if (idx < 0) { falhas++; continue; }
+          const cor = paleta[idx];
+          if (cor?._dbId && window.SJ_SUPABASE?.products?.excluir) {
+            try {
+              const res = await window.SJ_SUPABASE.products.excluir(cor._dbId);
+              if (res && res.sucesso === false) { falhas++; continue; }
+            } catch (_) { falhas++; continue; }
+          }
+          paleta.splice(idx, 1);
+          excluidas++;
+          mudou = true;
+        }
+        if (mudou && window.SJ_DB?.catalogo?.salvarPaletaCores) {
+          await window.SJ_DB.catalogo.salvarPaletaCores(chave, paleta);
+        }
+      }
+      return { excluidas, falhas };
+    }
+
     function abrirModalDuplicadosCatalogoCms() {
       const dlg = document.getElementById("cms-dupes-dialog");
       const listEl = document.getElementById("cms-dupes-list");
       if (!dlg || !listEl) return;
       const grupos = encontrarGruposDuplicadosCms();
+      const btnTodos = document.getElementById("btn-cms-dupes-all");
+      const regraEl = document.getElementById("cms-dupes-regra");
+      const totalExcluir = grupos.reduce((s, g) => s + g.itens.length - 1, 0);
+      if (btnTodos) {
+        btnTodos.style.display = grupos.length ? "" : "none";
+        btnTodos.disabled = false;
+        btnTodos.textContent = `Excluir todos os repetidos (${totalExcluir}) e manter 1 de cada`;
+        btnTodos.onclick = async () => {
+          if (!confirm(`Excluir ${totalExcluir} cores repetidas de ${grupos.length} grupos, mantendo 1 de cada?\n\nAs excluídas somem do site e do admin. Dica: baixe o backup antes.`)) return;
+          btnTodos.disabled = true;
+          btnTodos.textContent = "Excluindo...";
+          try {
+            const r = await excluirTodosDuplicadosCms(grupos);
+            mostrarToast(r.falhas
+              ? `${r.excluidas} excluídas; ${r.falhas} não consegui excluir. Tente de novo.`
+              : `${r.excluidas} cores repetidas excluídas. Ficou 1 de cada.`, r.falhas ? "warning" : "success");
+          } catch (err) {
+            console.error("[Duplicados] excluir todos", err);
+            mostrarToast(`Não consegui excluir: ${escaparHtml(err?.message || "erro")}`, "error");
+          }
+          renderizarListaProdutosCms();
+          atualizarSiteAposEdicaoCms();
+          abrirModalDuplicadosCatalogoCms();
+        };
+      }
+      if (regraEl) regraEl.style.display = grupos.length ? "" : "none";
       if (grupos.length === 0) {
         listEl.innerHTML = `<div style="padding:20px; text-align:center; color:#15803d; font-weight:700;">Nenhuma cor repetida no catálogo!</div>`;
       } else {
-        listEl.innerHTML = grupos.map((g, gi) => `
+        listEl.innerHTML = grupos.map((g, gi) => {
+          const fica = escolherCorParaManterCms(g.itens);
+          return `
           <div class="cms-dupe-group">
             <div class="cms-dupe-group-head">${escaparHtml(g.titulo)} · ${escaparHtml(g.motivo)} (${g.itens.length} registros)</div>
             <div class="cms-dupe-cards">
               ${g.itens.map((it, ii) => `
                 <div class="cms-dupe-item">
-                  <strong style="font-size:0.86rem; color:#0f172a;">Cód. ${escaparHtml(it.codNumero || "—")} · ${escaparHtml(it.corNome || it.nome)}</strong>
+                  <strong style="font-size:0.86rem; color:#0f172a;">${it === fica ? `<span style="background:#dcfce7; color:#15803d; border-radius:6px; padding:1px 6px; font-size:0.72rem; margin-right:4px;">Fica</span>` : ""}Cód. ${escaparHtml(it.codNumero || "—")} · ${escaparHtml(it.corNome || it.nome)}</strong>
                   <span style="font-size:0.76rem; color:#64748b;">${escaparHtml(it.modeloNome)} · ${escaparHtml(it.preco)} · ${escaparHtml({ disponivel: "Disponível", poucas_unidades: "Poucas unidades", esgotado: "Esgotado" }[it.estoqueStatus] || it.estoqueStatus)}</span>
                   <button type="button" class="btn-cms-secondary" data-dupe-keep="${gi}:${ii}">
                     Manter este e excluir ${g.itens.length > 2 ? "os outros" : "o outro"}
@@ -20654,7 +20734,8 @@ Agradecemos a confiança! Ficamos à disposição para esclarecimentos e fechame
               `).join("")}
             </div>
           </div>
-        `).join("");
+        `;
+        }).join("");
 
         listEl.querySelectorAll("[data-dupe-keep]").forEach((btn) => {
           btn.addEventListener("click", async () => {
