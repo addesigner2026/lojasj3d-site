@@ -21418,6 +21418,22 @@ Agradecemos a confiança! Ficamos à disposição para esclarecimentos e fechame
       try {
         // Se estava editando uma paleta de cores de filamento, salva também a paleta
         if (cmsState.chavePaletaEditando && Array.isArray(cmsState.coresTempEditando)) {
+          // Cores excluídas na edição: o salvamento só grava as que ficaram (upsert),
+          // então apaga no banco as que saíram da lista para não voltarem ao recarregar.
+          const idsMantidos = new Set(cmsState.coresTempEditando.map((c) => c && c._dbId).filter(Boolean));
+          let erroExclusaoCor = null;
+          const removidas = (window.SITE_DATA[cmsState.chavePaletaEditando] || [])
+            .filter((c) => c && c._dbId && !idsMantidos.has(c._dbId));
+          for (const cor of removidas) {
+            try {
+              const resDel = await window.SJ_SUPABASE?.products?.excluir?.(cor._dbId);
+              if (resDel && resDel.sucesso === false) {
+                erroExclusaoCor = resDel.mensagem || "não foi possível excluir a cor no banco";
+              }
+            } catch (errDel) {
+              erroExclusaoCor = errDel?.message || "não foi possível excluir a cor no banco";
+            }
+          }
           window.SITE_DATA[cmsState.chavePaletaEditando] = JSON.parse(JSON.stringify(cmsState.coresTempEditando));
           if (window.SJ_DB && window.SJ_DB.catalogo) {
             await window.SJ_DB.catalogo.salvarPaletaCores(
@@ -21428,6 +21444,7 @@ Agradecemos a confiança! Ficamos à disposição para esclarecimentos e fechame
             const st = window.SJ_DB.catalogo.ultimoStatusNuvem || {};
             resCores = { ok: true, nuvem: st.nuvemOk !== false, erro: st.erro || null };
           }
+          if (erroExclusaoCor) resCores = { ok: true, nuvem: false, erro: erroExclusaoCor };
         }
 
         if (window.SJ_DB && window.SJ_DB.catalogo) {
