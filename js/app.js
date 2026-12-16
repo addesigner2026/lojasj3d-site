@@ -16927,6 +16927,7 @@ Agradecemos a confiança! Ficamos à disposição para esclarecimentos e fechame
           cor.estoqueStatus = entry.estoqueStatus;
           if (entry.preco !== undefined) cor.preco = entry.preco;
           if (entry.valor !== undefined) cor.valor = entry.valor;
+          if (entry.nome !== undefined) cor.nome = entry.nome;
           paletasTouched.add(entry.chavePaleta);
         }
       } else if (entry.tipo === "produto") {
@@ -16982,9 +16983,11 @@ Agradecemos a confiança! Ficamos à disposição para esclarecimentos e fechame
           corIdx: info.corIdx,
           estoqueStatus: info.cor.estoqueStatus || "disponivel",
           preco: info.cor.preco,
-          valor: info.cor.valor
+          valor: info.cor.valor,
+          nome: info.cor.nome
         });
         if (patch.estoqueStatus !== undefined) info.cor.estoqueStatus = patch.estoqueStatus;
+        if (patch.nome !== undefined && String(patch.nome).trim()) info.cor.nome = String(patch.nome).trim();
         if (patch.preco !== undefined) info.cor.preco = patch.preco;
         if (patch.valor !== undefined) info.cor.valor = patch.valor;
         paletasTouched.add(info.chavePaleta);
@@ -20112,6 +20115,428 @@ Agradecemos a confiança! Ficamos à disposição para esclarecimentos e fechame
       if (buscaEl) buscaEl.value = "";
       cmsState.paginaSkus = 1;
       renderizarListaProdutosCms();
+    }
+
+    // ===== Importar PDF do gestor (atualiza preço, estoque e nome das cores pelo código) =====
+    const PDFJS_CDN_GESTOR = {
+      lib: {
+        src: "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js",
+        integrity: "sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e"
+      },
+      worker: {
+        src: "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js",
+        integrity: "sha384-SnzOobpRMLXZ52iJvZm/C0fYw0OQemTXzTjIsdsfMcrCtCEe9qgzxTd3RSklO5x2"
+      }
+    };
+    const LIMITE_POUCAS_UNIDADES_GESTOR = 3;
+    const gestorImportState = { linhas: [], naoEncontrados: [], semNoPdf: [], nomeArquivo: "" };
+
+    function carregarScriptExternoGestor(cfg) {
+      return new Promise((resolve, reject) => {
+        const existente = document.querySelector(`script[data-gestor-src="${cfg.src}"]`);
+        if (existente) {
+          if (existente.dataset.carregado === "1") return resolve();
+          existente.addEventListener("load", () => resolve(), { once: true });
+          existente.addEventListener("error", () => reject(new Error("Falha ao carregar leitor de PDF.")), { once: true });
+          return;
+        }
+        const s = document.createElement("script");
+        s.src = cfg.src;
+        s.integrity = cfg.integrity;
+        s.crossOrigin = "anonymous";
+        s.dataset.gestorSrc = cfg.src;
+        s.addEventListener("load", () => { s.dataset.carregado = "1"; resolve(); }, { once: true });
+        s.addEventListener("error", () => reject(new Error("Falha ao carregar leitor de PDF. Verifique a internet.")), { once: true });
+        document.head.appendChild(s);
+      });
+    }
+
+    async function obterPdfJsGestor() {
+      if (!window.pdfjsLib) await carregarScriptExternoGestor(PDFJS_CDN_GESTOR.lib);
+      // Carregar o worker na página faz o pdf.js ler o arquivo aqui mesmo (sem Worker externo, respeitando o CSP).
+      if (!window.pdfjsWorker) await carregarScriptExternoGestor(PDFJS_CDN_GESTOR.worker);
+      const lib = window.pdfjsLib;
+      if (!lib || typeof lib.getDocument !== "function") throw new Error("Leitor de PDF indisponível.");
+      lib.GlobalWorkerOptions.workerSrc = PDFJS_CDN_GESTOR.worker.src;
+      return lib;
+    }
+
+    function numeroBRGestor(txt) {
+      const limpo = String(txt || "").replace(/[^\d,.-]/g, "");
+      if (!limpo) return NaN;
+      return Number(limpo.replace(/\./g, "").replace(",", "."));
+    }
+
+    // Lê as linhas da tabela "CÓD | PRODUTO | CATEGORIA | PREÇO VENDA | ESTOQUE" pela posição de cada texto na página.
+    async function lerLinhasPdfGestor(arrayBuffer) {
+      const pdfjsLib = await obterPdfJsGestor();
+      const doc = await pdfjsLib.getDocument({ data: arrayBuffer, isEvalSupported: false }).promise;
+      const linhas = [];
+      let colunas = null;
+
+      for (let pg = 1; pg <= doc.numPages; pg++) {
+        const page = await doc.getPage(pg);
+        const conteudo = await page.getTextContent();
+        const itens = conteudo.items
+          .map((it) => ({
+            str: String(it.str || "").normalize("NFKC").replace(/\s+/g, " ").trim(),
+            x: it.transform[4],
+            y: it.transform[5],
+            w: Number(it.width) || 0,
+            espacoAntes: /^\s/.test(String(it.str || ""))
+          }))
+          .filter((it) => it.str);
+
+        const normH = (t) => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase();
+        const achar = (re) => itens.find((it) => re.test(normH(it.str)));
+        const hCod = achar(/^COD\.?$/);
+        const hProd = achar(/^PRODUTO$/);
+        const hCat = achar(/^CATEGORIA$/);
+        const hPreco = achar(/^PRECO/);
+        const hEst = achar(/^ESTOQUE$/);
+        if (hCod && hProd && hPreco) {
+          colunas = [
+            { nome: "cod", x: hCod.x },
+            { nome: "produto", x: hProd.x },
+            hCat ? { nome: "categoria", x: hCat.x } : null,
+            { nome: "preco", x: hPreco.x },
+            hEst ? { nome: "estoque", x: hEst.x } : null
+          ].filter(Boolean).sort((a, b) => a.x - b.x);
+        }
+        if (!colunas) continue;
+
+        const colunaDe = (x) => {
+          let col = colunas[0].nome;
+          colunas.forEach((c) => { if (x + 4 >= c.x) col = c.nome; });
+          return col;
+        };
+
+        itens.sort((a, b) => (Math.abs(b.y - a.y) > 2.5 ? b.y - a.y : a.x - b.x));
+        const grupos = [];
+        itens.forEach((it) => {
+          const ultimo = grupos[grupos.length - 1];
+          if (ultimo && Math.abs(ultimo.y - it.y) <= 2.5) ultimo.itens.push(it);
+          else grupos.push({ y: it.y, itens: [it] });
+        });
+
+        let atual = null;
+        grupos.forEach((g) => {
+          const cel = {};
+          const fimCel = {};
+          g.itens.forEach((it) => {
+            const c = colunaDe(it.x);
+            if (!cel[c]) {
+              cel[c] = it.str;
+            } else {
+              // Pedaços colados (ex.: ligaduras "ﬁ", "ﬀ" do PDF) entram sem espaço.
+              const colado = !it.espacoAntes && fimCel[c] !== undefined && it.x - fimCel[c] < 1.2;
+              cel[c] += colado ? it.str : ` ${it.str}`;
+            }
+            fimCel[c] = it.x + it.w;
+          });
+          const cod = String(cel.cod || "").trim();
+          if (/^\d{1,8}$/.test(cod) && cel.produto) {
+            atual = {
+              cod,
+              nomeGestor: cel.produto,
+              categoria: cel.categoria || "",
+              precoTxt: cel.preco || "",
+              estoqueTxt: cel.estoque || ""
+            };
+            linhas.push(atual);
+          } else if (atual && !cel.cod && (cel.produto || cel.categoria) && !cel.preco) {
+            if (cel.produto) atual.nomeGestor += ` ${cel.produto}`;
+            if (cel.categoria) atual.categoria += ` ${cel.categoria}`;
+          } else if (!/^\d/.test(cod)) {
+            atual = null;
+          }
+        });
+      }
+
+      return linhas.map((l) => {
+        const preco = numeroBRGestor(l.precoTxt);
+        const estoqueNum = parseInt(String(l.estoqueTxt).replace(/[^\d-]/g, ""), 10);
+        return {
+          cod: l.cod,
+          nomeGestor: l.nomeGestor.replace(/\s+/g, " ").trim(),
+          categoria: l.categoria.replace(/\s+/g, " ").trim(),
+          preco: Number.isFinite(preco) && preco > 0 ? preco : null,
+          estoque: Number.isFinite(estoqueNum) ? estoqueNum : null
+        };
+      });
+    }
+
+    function nomeCorDoGestorCms(nomeGestor, chavePaleta) {
+      let n = String(nomeGestor || "").normalize("NFKC").replace(/\s+/g, " ").trim();
+      const ehRefil = /^refil\b/i.test(n);
+      n = n.replace(/\s*\d+(?:[.,]\d+)?\s*kg\b/gi, " ").replace(/\s+/g, " ").trim();
+      const posHifen = n.indexOf("-");
+      if (posHifen >= 0 && posHifen < n.length - 1) n = n.slice(posHifen + 1).trim();
+      const prefixo = /^(?:filamento|refil|pla|petg|abs|tpu|bambu\s*lab)\b\s*/i;
+      while (prefixo.test(n)) n = n.replace(prefixo, "");
+      if (!n) return "";
+      if (/[a-zà-ú]/i.test(n) && n === n.toUpperCase()) {
+        n = n.toLowerCase().replace(/(^|[\s/])([a-zà-ú])/g, (m, sep, l) => sep + l.toUpperCase());
+      } else {
+        n = n.charAt(0).toUpperCase() + n.slice(1);
+      }
+      n = n.replace(/\s*\/\s*/g, "/");
+      if (ehRefil && chavePaleta === "coresBambuLab") n = `Refil ${n}`;
+      return limparNomeCorPadraoCms(n, chavePaleta);
+    }
+
+    // O nome do gestor só vira sugestão quando traz algo que o nome do site não tem.
+    // "Amarelo" não troca "Amarelo Sol"; "Raibow" (erro de digitação) não troca "Rainbow".
+    function nomeGestorJaCobertoCms(nomeAtual, nomeNovo, chavePaleta) {
+      const tokens = (t) => normFilTexto(limparNomeCorPadraoCms(t, chavePaleta))
+        .replace(/[()/,&+-]/g, " ")
+        .split(" ")
+        .filter((x) => x && !["c", "com", "de", "do", "da"].includes(x));
+      const atuais = tokens(nomeAtual);
+      const novos = tokens(nomeNovo);
+      if (!novos.length) return true;
+      return novos.every((tk) => atuais.some((at) => at === tk || (tk.length >= 4 && distanciaEdicaoMax1(at, tk))));
+    }
+
+    function statusPorQuantidadeGestor(qtd) {
+      if (qtd === null) return null;
+      if (qtd <= 0) return "esgotado";
+      if (qtd <= LIMITE_POUCAS_UNIDADES_GESTOR) return "poucas_unidades";
+      return "disponivel";
+    }
+
+    const ROTULO_ESTOQUE_GESTOR = { disponivel: "Disponível", poucas_unidades: "Poucas unid.", esgotado: "Esgotado" };
+
+    function montarComparacaoGestorCms(linhasPdf) {
+      const skus = gerarListaSkusCms(false).filter((s) => s.tipo === "cor" && s.codNumero);
+      const porCod = new Map();
+      skus.forEach((s) => {
+        if (!porCod.has(s.codNumero)) porCod.set(s.codNumero, []);
+        porCod.get(s.codNumero).push(s);
+      });
+
+      const codsPdf = new Set();
+      const linhas = [];
+      const naoEncontrados = [];
+      linhasPdf.forEach((l) => {
+        const cod = String(l.cod).replace(/^0+(?=\d)/, "");
+        codsPdf.add(cod);
+        const alvos = porCod.get(cod);
+        if (!alvos) {
+          naoEncontrados.push(l);
+          return;
+        }
+        alvos.forEach((s) => {
+          const cor = window.SITE_DATA?.[s.chavePaleta]?.[s.corIndex];
+          if (!cor) return;
+          const nomeAtual = String(cor.nome || "");
+          const nomeNovo = nomeCorDoGestorCms(l.nomeGestor, s.chavePaleta);
+          const mesmoNome = !nomeNovo || nomeGestorJaCobertoCms(nomeAtual, nomeNovo, s.chavePaleta);
+          const precoAtual = Number(s.precoNum) || 0;
+          const statusAtual = s.estoqueStatus || "disponivel";
+          const statusNovo = statusPorQuantidadeGestor(l.estoque);
+          linhas.push({
+            key: obterChaveItemCatalogoCms(s),
+            cod,
+            linha: s.modeloNome,
+            hex: s.corHex,
+            nomeAtual,
+            nomeNovo: mesmoNome ? null : nomeNovo,
+            nomeGestor: l.nomeGestor,
+            precoAtual,
+            precoNovo: l.preco !== null && Math.abs(l.preco - precoAtual) >= 0.005 ? l.preco : null,
+            statusAtual,
+            statusNovo: statusNovo && statusNovo !== statusAtual ? statusNovo : null,
+            quantidade: l.estoque
+          });
+        });
+      });
+
+      const semNoPdf = skus.filter((s) => !codsPdf.has(s.codNumero));
+      return { linhas, naoEncontrados, semNoPdf };
+    }
+
+    function opcoesImportGestorCms() {
+      return {
+        preco: document.getElementById("cms-gestor-opt-preco")?.checked !== false,
+        estoque: document.getElementById("cms-gestor-opt-estoque")?.checked !== false,
+        nome: document.getElementById("cms-gestor-opt-nome")?.checked !== false
+      };
+    }
+
+    function linhaTemMudancaGestor(l, op) {
+      return (op.preco && l.precoNovo !== null) || (op.estoque && l.statusNovo !== null) || (op.nome && l.nomeNovo !== null);
+    }
+
+    function renderizarPreviaGestorCms() {
+      const box = document.getElementById("cms-gestor-preview");
+      const resumo = document.getElementById("cms-gestor-summary");
+      const btn = document.getElementById("btn-cms-gestor-apply");
+      if (!box || !resumo || !btn) return;
+      const op = opcoesImportGestorCms();
+      const { linhas, naoEncontrados, semNoPdf } = gestorImportState;
+      const comMudanca = linhas.filter((l) => linhaTemMudancaGestor(l, op));
+      const semMudanca = linhas.length - comMudanca.length;
+
+      resumo.innerHTML = `
+        <span class="cms-gestor-chip is-ok">${linhas.length} cores encontradas pelo código</span>
+        <span class="cms-gestor-chip is-change">${comMudanca.length} com mudança</span>
+        <span class="cms-gestor-chip">${semMudanca} já iguais</span>
+        ${naoEncontrados.length ? `<span class="cms-gestor-chip is-warn">${naoEncontrados.length} códigos do PDF não estão no site</span>` : ""}`;
+
+      const fmt = (v) => textoPrecoPadraoCms(v);
+      const seta = (a, b) => `<span class="cms-gestor-old">${a}</span><span class="cms-gestor-arrow">→</span><strong>${b}</strong>`;
+      const rowsHtml = comMudanca.map((l) => {
+        const idx = linhas.indexOf(l);
+        const marcado = l.desmarcado ? "" : "checked";
+        const precoCel = op.preco && l.precoNovo !== null ? seta(fmt(l.precoAtual), fmt(l.precoNovo)) : `<span class="cms-gestor-same">${fmt(l.precoAtual)}</span>`;
+        const qtdTxt = l.quantidade === null ? "" : ` <small>(${l.quantidade} un.)</small>`;
+        const estCel = op.estoque && l.statusNovo !== null
+          ? `${seta(ROTULO_ESTOQUE_GESTOR[l.statusAtual] || escaparHtml(l.statusAtual), ROTULO_ESTOQUE_GESTOR[l.statusNovo])}${qtdTxt}`
+          : `<span class="cms-gestor-same">${ROTULO_ESTOQUE_GESTOR[l.statusAtual] || escaparHtml(l.statusAtual)}</span>${qtdTxt}`;
+        const nomeCel = op.nome && l.nomeNovo !== null
+          ? seta(escaparHtml(l.nomeAtual), escaparHtml(l.nomeNovo))
+          : `<span class="cms-gestor-same">${escaparHtml(l.nomeAtual)}</span>`;
+        return `<tr>
+          <td><input type="checkbox" data-gestor-idx="${idx}" ${marcado} aria-label="Aplicar mudança do código ${escaparHtml(l.cod)}" /></td>
+          <td class="cms-gestor-cod">${escaparHtml(l.cod)}</td>
+          <td><span class="cms-gestor-dot" style="background:${/^#[0-9a-f]{3,8}$/i.test(l.hex || "") ? l.hex : "#ccc"}"></span>${nomeCel}<div class="cms-gestor-linha">${escaparHtml(l.linha)} · gestor: ${escaparHtml(l.nomeGestor)}</div></td>
+          <td>${precoCel}</td>
+          <td>${estCel}</td>
+        </tr>`;
+      }).join("");
+
+      const naoEncHtml = naoEncontrados.length ? `
+        <details class="cms-gestor-extra">
+          <summary>${naoEncontrados.length} códigos do PDF sem cor no site (não foram alterados)</summary>
+          <ul>${naoEncontrados.map((l) => `<li><strong>${escaparHtml(l.cod)}</strong> — ${escaparHtml(l.nomeGestor)}${l.preco ? ` · ${fmt(l.preco)}` : ""}</li>`).join("")}</ul>
+        </details>` : "";
+      const semPdfHtml = semNoPdf.length ? `
+        <details class="cms-gestor-extra">
+          <summary>${semNoPdf.length} cores do site não vieram neste PDF (ficam como estão)</summary>
+          <ul>${semNoPdf.map((s) => `<li><strong>${escaparHtml(s.codNumero)}</strong> — ${escaparHtml(s.nome)}</li>`).join("")}</ul>
+        </details>` : "";
+
+      box.innerHTML = comMudanca.length
+        ? `<div class="cms-gestor-table-wrap"><table class="cms-gestor-table">
+            <thead><tr><th><input type="checkbox" id="cms-gestor-check-all" checked aria-label="Marcar todas" /></th><th>Cód.</th><th>Cor no site</th><th>Preço</th><th>Estoque</th></tr></thead>
+            <tbody>${rowsHtml}</tbody></table></div>${naoEncHtml}${semPdfHtml}`
+        : `<p class="cms-gestor-empty">Tudo igual: nenhuma cor precisa mudar com as opções marcadas.</p>${naoEncHtml}${semPdfHtml}`;
+
+      const total = comMudanca.filter((l) => !l.desmarcado).length;
+      btn.disabled = total === 0;
+      btn.textContent = total ? `Aplicar ${total} ${total === 1 ? "mudança" : "mudanças"}` : "Nada para aplicar";
+
+      box.querySelectorAll("input[data-gestor-idx]").forEach((chk) => {
+        chk.addEventListener("change", () => {
+          const l = gestorImportState.linhas[Number(chk.dataset.gestorIdx)];
+          if (l) l.desmarcado = !chk.checked;
+          renderizarPreviaGestorCms();
+        });
+      });
+      const all = document.getElementById("cms-gestor-check-all");
+      if (all) {
+        all.checked = comMudanca.every((l) => !l.desmarcado);
+        all.addEventListener("change", () => {
+          comMudanca.forEach((l) => { l.desmarcado = !all.checked; });
+          renderizarPreviaGestorCms();
+        });
+      }
+    }
+
+    function abrirImportGestorCms() {
+      const dlg = document.getElementById("cms-gestor-dialog");
+      if (!dlg) return;
+      gestorImportState.linhas = [];
+      gestorImportState.naoEncontrados = [];
+      gestorImportState.semNoPdf = [];
+      const file = document.getElementById("cms-gestor-file");
+      if (file) file.value = "";
+      const status = document.getElementById("cms-gestor-status");
+      if (status) { status.textContent = ""; status.className = "cms-gestor-status"; }
+      document.getElementById("cms-gestor-summary").innerHTML = "";
+      document.getElementById("cms-gestor-preview").innerHTML = "";
+      document.getElementById("cms-gestor-results").hidden = true;
+      const btn = document.getElementById("btn-cms-gestor-apply");
+      if (btn) { btn.disabled = true; btn.textContent = "Aplicar mudanças"; }
+      if (typeof dlg.showModal === "function") dlg.showModal(); else dlg.setAttribute("open", "");
+    }
+
+    async function processarArquivoGestorCms(file) {
+      const status = document.getElementById("cms-gestor-status");
+      const setStatus = (txt, tipo = "") => {
+        if (!status) return;
+        status.textContent = txt;
+        status.className = `cms-gestor-status ${tipo}`.trim();
+      };
+      document.getElementById("cms-gestor-results").hidden = true;
+      if (!file) return;
+      const ehPdf = file.type === "application/pdf" || /\.pdf$/i.test(file.name || "");
+      if (!ehPdf) return setStatus("Escolha o arquivo PDF exportado do gestor.", "is-error");
+      if (file.size > 8 * 1024 * 1024) return setStatus("PDF muito grande (máximo 8 MB).", "is-error");
+
+      setStatus("Lendo o PDF…");
+      try {
+        const buf = await file.arrayBuffer();
+        const cabecalho = new Uint8Array(buf.slice(0, 5));
+        if (String.fromCharCode(...cabecalho) !== "%PDF-") throw new Error("O arquivo não é um PDF válido.");
+        const linhasPdf = await lerLinhasPdfGestor(buf);
+        if (!linhasPdf.length) {
+          throw new Error("Não achei a tabela CÓD / PRODUTO / PREÇO VENDA neste PDF. Use o relatório \"Produtos e serviços\" do gestor.");
+        }
+        const comp = montarComparacaoGestorCms(linhasPdf);
+        gestorImportState.linhas = comp.linhas;
+        gestorImportState.naoEncontrados = comp.naoEncontrados;
+        gestorImportState.semNoPdf = comp.semNoPdf;
+        gestorImportState.nomeArquivo = file.name || "";
+        setStatus(`${linhasPdf.length} produtos lidos de "${file.name}". Confira a prévia e aplique.`, "is-ok");
+        document.getElementById("cms-gestor-results").hidden = false;
+        renderizarPreviaGestorCms();
+      } catch (err) {
+        console.error("[Importar gestor]", err);
+        setStatus(err?.message || "Não consegui ler este PDF.", "is-error");
+      }
+    }
+
+    async function aplicarImportGestorCms() {
+      const op = opcoesImportGestorCms();
+      const selecionadas = gestorImportState.linhas.filter((l) => !l.desmarcado && linhaTemMudancaGestor(l, op));
+      if (!selecionadas.length) return;
+      const btn = document.getElementById("btn-cms-gestor-apply");
+      if (btn) { btn.disabled = true; btn.textContent = "Salvando…"; }
+      selecionadas.forEach((l) => {
+        const patch = { ...(cmsState.pendingEdits.get(l.key) || {}) };
+        if (op.preco && l.precoNovo !== null) {
+          patch.preco = textoPrecoPadraoCms(l.precoNovo);
+          patch.valor = l.precoNovo;
+        }
+        if (op.estoque && l.statusNovo !== null) patch.estoqueStatus = l.statusNovo;
+        if (op.nome && l.nomeNovo !== null) patch.nome = l.nomeNovo;
+        cmsState.pendingEdits.set(l.key, patch);
+      });
+      try {
+        await executarPersistenciaLoteCatalogoCms();
+        document.getElementById("cms-gestor-dialog")?.close?.();
+      } catch (err) {
+        console.error("[Importar gestor] salvar", err);
+        mostrarToast("Não consegui salvar a importação. Tente de novo.", "error");
+        if (btn) { btn.disabled = false; btn.textContent = "Tentar de novo"; }
+      }
+    }
+
+    document.getElementById("btn-cms-import-gestor")?.addEventListener("click", abrirImportGestorCms);
+    document.getElementById("btn-cms-gestor-close")?.addEventListener("click", () => document.getElementById("cms-gestor-dialog")?.close?.());
+    document.getElementById("btn-cms-gestor-cancel")?.addEventListener("click", () => document.getElementById("cms-gestor-dialog")?.close?.());
+    document.getElementById("btn-cms-gestor-apply")?.addEventListener("click", aplicarImportGestorCms);
+    document.getElementById("cms-gestor-file")?.addEventListener("change", (e) => processarArquivoGestorCms(e.target.files?.[0]));
+    ["cms-gestor-opt-preco", "cms-gestor-opt-estoque", "cms-gestor-opt-nome"].forEach((id) => {
+      document.getElementById(id)?.addEventListener("change", () => { if (gestorImportState.linhas.length) renderizarPreviaGestorCms(); });
+    });
+    const dropGestor = document.getElementById("cms-gestor-drop");
+    if (dropGestor) {
+      ["dragenter", "dragover"].forEach((ev) => dropGestor.addEventListener(ev, (e) => { e.preventDefault(); dropGestor.classList.add("is-over"); }));
+      ["dragleave", "drop"].forEach((ev) => dropGestor.addEventListener(ev, (e) => { e.preventDefault(); dropGestor.classList.remove("is-over"); }));
+      dropGestor.addEventListener("drop", (e) => processarArquivoGestorCms(e.dataTransfer?.files?.[0]));
     }
 
     function abrirModalDuplicadosCatalogoCms() {

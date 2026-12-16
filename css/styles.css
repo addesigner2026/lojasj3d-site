@@ -26176,3 +26176,107 @@ tr.is-just-added {
   font-size: 0.78rem;
   color: #9a3412;
 }
+
+/* ===== Importar PDF do gestor ===== */
+.cms-gestor-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.cms-modal-dialog.cms-gestor-dialog {
+  width: min(900px, 96vw);
+}
+.cms-gestor-drop {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 22px 16px;
+  border: 2px dashed #cbd5e1;
+  border-radius: 14px;
+  background: #f8fafc;
+  color: #334155;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+.cms-gestor-drop:hover,
+.cms-gestor-drop.is-over,
+.cms-gestor-drop:focus-within {
+  border-color: #F04E23;
+  background: #fff7f3;
+}
+.cms-gestor-drop svg { color: #F04E23; }
+.cms-gestor-drop small { color: #64748b; font-size: 0.75rem; }
+.cms-gestor-drop input[type="file"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.cms-gestor-status { margin: 0; font-size: 0.85rem; color: #475569; min-height: 1.2em; }
+.cms-gestor-status.is-ok { color: #15803d; }
+.cms-gestor-status.is-error { color: #b91c1c; font-weight: 600; }
+.cms-gestor-opts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  font-size: 0.86rem;
+}
+.cms-gestor-opts legend { font-weight: 700; font-size: 0.78rem; color: #475569; padding: 0 4px; }
+.cms-gestor-opts label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.cms-gestor-opts small { color: #64748b; }
+.cms-gestor-summary { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.cms-gestor-chip {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: #334155;
+}
+.cms-gestor-chip.is-ok { background: #ecfdf5; color: #047857; }
+.cms-gestor-chip.is-change { background: #fff1eb; color: #c2410c; }
+.cms-gestor-chip.is-warn { background: #fef3c7; color: #92400e; }
+.cms-gestor-table-wrap { overflow-x: auto; border: 1px solid #e2e8f0; border-radius: 10px; }
+.cms-gestor-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+.cms-gestor-table th {
+  position: sticky;
+  top: 0;
+  background: #f8fafc;
+  text-align: left;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #64748b;
+  padding: 8px 10px;
+  border-bottom: 1px solid #e2e8f0;
+}
+.cms-gestor-table td { padding: 8px 10px; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
+.cms-gestor-table tr:last-child td { border-bottom: 0; }
+.cms-gestor-cod { font-variant-numeric: tabular-nums; font-weight: 700; color: #0f172a; }
+.cms-gestor-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 6px;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  vertical-align: middle;
+}
+.cms-gestor-linha { font-size: 0.72rem; color: #94a3b8; margin-top: 2px; }
+.cms-gestor-old { color: #94a3b8; text-decoration: line-through; }
+.cms-gestor-arrow { color: #94a3b8; margin: 0 5px; }
+.cms-gestor-same { color: #64748b; }
+.cms-gestor-table td strong { color: #c2410c; }
+.cms-gestor-empty { margin: 8px 0; font-size: 0.88rem; color: #15803d; }
+.cms-gestor-extra { margin-top: 10px; font-size: 0.8rem; color: #475569; }
+.cms-gestor-extra summary { cursor: pointer; font-weight: 600; }
+.cms-gestor-extra ul { margin: 6px 0 0; padding-left: 18px; max-height: 180px; overflow-y: auto; }
+.cms-gestor-table td:nth-child(4),
+.cms-gestor-table td:nth-child(5) { white-space: nowrap; }

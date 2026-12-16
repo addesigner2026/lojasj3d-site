@@ -41,7 +41,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/sj-tokens.css?v=20261123_03" />
-  <link rel="stylesheet" href="css/styles.css?v=20261215_02" />
+  <link rel="stylesheet" href="css/styles.css?v=20261215_03" />
 </head>
 
 <body class="admin-standalone-body">
@@ -475,6 +475,10 @@
                 <button type="button" class="btn-cms-secondary cms-dupes-trigger" id="btn-cms-review-dupes" style="display:none;">
                   Revisar duplicados <span class="cms-dupes-badge" id="cms-dupes-count">0</span>
                 </button>
+                <button type="button" class="btn-cms-secondary cms-gestor-trigger" id="btn-cms-import-gestor" title="Atualiza preço, estoque e nome das cores pelo código do PDF do gestor">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="12" y1="18" x2="12" y2="12"></line><polyline points="9 15 12 12 15 15"></polyline></svg>
+                  Importar PDF do gestor
+                </button>
                 <button type="button" class="btn-cms-new-product-clean" id="btn-cms-new-product">
                   + Novo produto
                 </button>
@@ -864,6 +868,43 @@
             <div class="cms-drawer-footer">
               <button type="button" class="btn-cms-cancel" id="btn-cms-bulk-price-cancel">Cancelar</button>
               <button type="button" class="btn-cms-save" id="btn-cms-bulk-price-confirm">Aplicar na lista</button>
+            </div>
+          </div>
+        </dialog>
+
+        <!-- MODAL: IMPORTAR PDF DO GESTOR -->
+        <dialog id="cms-gestor-dialog" class="cms-modal-dialog cms-gestor-dialog" closedby="any" aria-labelledby="cms-gestor-title">
+          <div class="cms-modal-dialog-inner">
+            <div class="cms-drawer-header">
+              <div>
+                <h2 id="cms-gestor-title" class="cms-drawer-title">Importar PDF do gestor</h2>
+                <p class="cms-drawer-sub">Envie o relatório "Produtos e serviços". Cada cor é achada pelo código e você confere tudo antes de salvar.</p>
+              </div>
+              <button type="button" class="cms-drawer-close" id="btn-cms-gestor-close" aria-label="Fechar">✕</button>
+            </div>
+            <div class="cms-modal-dialog-body">
+              <label class="cms-gestor-drop" id="cms-gestor-drop" for="cms-gestor-file">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+                <span><strong>Escolher PDF</strong> ou arrastar aqui</span>
+                <small>Só PDF, até 8 MB. O arquivo é lido aqui no navegador e não é enviado para lugar nenhum.</small>
+                <input type="file" id="cms-gestor-file" accept="application/pdf,.pdf" />
+              </label>
+              <p id="cms-gestor-status" class="cms-gestor-status" role="status" aria-live="polite"></p>
+
+              <div id="cms-gestor-results" hidden>
+                <fieldset class="cms-gestor-opts">
+                  <legend>O que atualizar</legend>
+                  <label><input type="checkbox" id="cms-gestor-opt-preco" checked /> Preço</label>
+                  <label><input type="checkbox" id="cms-gestor-opt-estoque" checked /> Estoque <small>(0 = esgotado, até 3 = poucas unidades)</small></label>
+                  <label><input type="checkbox" id="cms-gestor-opt-nome" checked /> Nome da cor</label>
+                </fieldset>
+                <div id="cms-gestor-summary" class="cms-gestor-summary"></div>
+                <div id="cms-gestor-preview" class="cms-gestor-preview"></div>
+              </div>
+            </div>
+            <div class="cms-drawer-footer">
+              <button type="button" class="btn-cms-cancel" id="btn-cms-gestor-cancel">Cancelar</button>
+              <button type="button" class="btn-cms-save" id="btn-cms-gestor-apply" disabled>Aplicar mudanças</button>
             </div>
           </div>
         </dialog>
@@ -2429,7 +2470,7 @@
   <script src="js/supabase-client.js?v=20261123_03"></script>
   <script src="js/dados.js?v=20261125_03"></script>
   <script src="js/database.js?v=20261123_03"></script>
-  <script src="js/app.js?v=20261215_02"></script>
+  <script src="js/app.js?v=20261215_03"></script>
   <script src="js/customers-directory.js?v=20261123_03"></script>
   <script src="js/issued-quotes.js?v=20261123_03"></script>
 
