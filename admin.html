@@ -41,7 +41,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/sj-tokens.css?v=20261123_03" />
-  <link rel="stylesheet" href="css/styles.css?v=20261215_03" />
+  <link rel="stylesheet" href="css/styles.css?v=20261216_01" />
 </head>
 
 <body class="admin-standalone-body">
@@ -574,12 +574,12 @@
         <!-- Modal de Revisão de Códigos Duplicados (não apaga automaticamente) -->
         <dialog id="cms-dupes-dialog" class="cms-modal-dialog" closedby="any" aria-labelledby="cms-dupes-title">
           <div class="cms-modal-head">
-            <h3 id="cms-dupes-title">Revisar códigos repetidos</h3>
+            <h3 id="cms-dupes-title">Revisar cores repetidas</h3>
             <button type="button" class="cms-drawer-close" id="btn-cms-dupes-close" aria-label="Fechar">✕</button>
           </div>
           <div class="cms-modal-body">
             <p style="font-size:0.84rem; color:#475569; margin:0 0 12px;">
-              Nenhum produto é apagado automaticamente. Compare os itens lado a lado e, se desejar, baixe o backup antes de ocultar o duplicado.
+              Aparecem aqui cores com o mesmo código ou com o mesmo nome na mesma linha. Escolha qual manter: as outras são excluídas do catálogo e do site. Baixe o backup antes, por segurança.
             </p>
             <div style="margin-bottom:12px;">
               <button type="button" class="btn-cms-secondary" id="btn-cms-dupes-backup">Baixar backup JSON antes de alterar</button>
@@ -895,8 +895,13 @@
                 <fieldset class="cms-gestor-opts">
                   <legend>O que atualizar</legend>
                   <label><input type="checkbox" id="cms-gestor-opt-preco" checked /> Preço</label>
-                  <label><input type="checkbox" id="cms-gestor-opt-estoque" checked /> Estoque <small>(0 = esgotado, até 3 = poucas unidades)</small></label>
+                  <label><input type="checkbox" id="cms-gestor-opt-estoque" checked /> Estoque</label>
+                  <label class="cms-gestor-min">Poucas unidades até
+                    <input type="number" id="cms-gestor-min-qtd" min="1" max="999" step="1" value="3" inputmode="numeric" aria-describedby="cms-gestor-min-hint" />
+                    un.
+                  </label>
                   <label><input type="checkbox" id="cms-gestor-opt-nome" checked /> Nome da cor</label>
+                  <small id="cms-gestor-min-hint" class="cms-gestor-min-hint">0 ou menos = Esgotado · de 1 até o mínimo = Poucas unidades · acima = Disponível</small>
                 </fieldset>
                 <div id="cms-gestor-summary" class="cms-gestor-summary"></div>
                 <div id="cms-gestor-preview" class="cms-gestor-preview"></div>
@@ -2468,9 +2473,9 @@
   <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js" crossorigin="anonymous"></script>
   <script src="js/supabase-client.js?v=20261123_03"></script>
-  <script src="js/dados.js?v=20261125_03"></script>
+  <script src="js/dados.js?v=20261216_01"></script>
   <script src="js/database.js?v=20261123_03"></script>
-  <script src="js/app.js?v=20261215_03"></script>
+  <script src="js/app.js?v=20261216_01"></script>
   <script src="js/customers-directory.js?v=20261123_03"></script>
   <script src="js/issued-quotes.js?v=20261123_03"></script>
 

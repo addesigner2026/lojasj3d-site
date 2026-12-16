@@ -26280,3 +26280,13 @@ tr.is-just-added {
 .cms-gestor-extra ul { margin: 6px 0 0; padding-left: 18px; max-height: 180px; overflow-y: auto; }
 .cms-gestor-table td:nth-child(4),
 .cms-gestor-table td:nth-child(5) { white-space: nowrap; }
+.cms-gestor-min input {
+  width: 64px;
+  padding: 4px 8px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font: inherit;
+  text-align: center;
+}
+.cms-gestor-min input:focus { outline: 2px solid #F04E23; outline-offset: 1px; }
+.cms-gestor-min-hint { flex-basis: 100%; color: #64748b; font-size: 0.75rem; }

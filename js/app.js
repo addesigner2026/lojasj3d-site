@@ -16795,6 +16795,41 @@ Agradecemos a confiança! Ficamos à disposição para esclarecimentos e fechame
     return lista;
   }
 
+  // Agrupa cores repetidas: mesmo código em qualquer linha OU mesmo nome dentro da mesma linha.
+  function encontrarGruposDuplicadosCms(skus) {
+    const cores = (skus || gerarListaSkusCms(false)).filter((x) => x.tipo === "cor");
+    const pai = cores.map((_, i) => i);
+    const raiz = (i) => (pai[i] === i ? i : (pai[i] = raiz(pai[i])));
+    const unir = (a, b) => { pai[raiz(a)] = raiz(b); };
+    const primeiroPor = new Map();
+    cores.forEach((c, i) => {
+      const chaves = [];
+      if (c.codNumero) chaves.push(`cod:${c.codNumero}`);
+      const nomeNorm = normFilTexto(limparNomeCorPadraoCms(c.corNome || "", c.chavePaleta));
+      if (nomeNorm) chaves.push(`nome:${c.chavePaleta}:${nomeNorm}`);
+      chaves.forEach((k) => {
+        if (primeiroPor.has(k)) unir(i, primeiroPor.get(k));
+        else primeiroPor.set(k, i);
+      });
+    });
+    const grupos = new Map();
+    cores.forEach((c, i) => {
+      const r = raiz(i);
+      if (!grupos.has(r)) grupos.set(r, []);
+      grupos.get(r).push(c);
+    });
+    return Array.from(grupos.values())
+      .filter((g) => g.length > 1)
+      .map((itens) => {
+        const codigos = new Set(itens.map((x) => x.codNumero));
+        return {
+          motivo: codigos.size < itens.length ? "Código repetido" : "Mesma cor com códigos diferentes",
+          titulo: `${itens[0].modeloNome} — ${itens[0].corNome}`,
+          itens
+        };
+      });
+  }
+
   function obterChaveItemCatalogoCms(skuOrProd) {
     if (skuOrProd && skuOrProd.tipo === "cor" && skuOrProd.chavePaleta) {
       return `cor:${skuOrProd.chavePaleta}:${skuOrProd.corIndex}`;
@@ -17106,7 +17141,7 @@ Agradecemos a confiança! Ficamos à disposição para esclarecimentos e fechame
           mapaDuplicados.get(s.codNumero).push(s);
         }
       });
-      const gruposDuplicados = Array.from(mapaDuplicados.entries()).filter(([, arr]) => arr.length > 1);
+      const gruposDuplicados = encontrarGruposDuplicadosCms(skusTodos);
       const btnDupes = document.getElementById("btn-cms-review-dupes");
       const cntDupes = document.getElementById("cms-dupes-count");
       if (btnDupes) btnDupes.style.display = gruposDuplicados.length > 0 ? "inline-flex" : "none";
@@ -20128,7 +20163,12 @@ Agradecemos a confiança! Ficamos à disposição para esclarecimentos e fechame
         integrity: "sha384-SnzOobpRMLXZ52iJvZm/C0fYw0OQemTXzTjIsdsfMcrCtCEe9qgzxTd3RSklO5x2"
       }
     };
-    const LIMITE_POUCAS_UNIDADES_GESTOR = 3;
+    const CHAVE_MIN_QTD_GESTOR = "sj_gestor_min_poucas_unidades";
+    function limitePoucasUnidadesGestor() {
+      const el = document.getElementById("cms-gestor-min-qtd");
+      const v = parseInt(el?.value ?? "", 10);
+      return Number.isFinite(v) && v >= 1 ? Math.min(v, 999) : 3;
+    }
     const gestorImportState = { linhas: [], naoEncontrados: [], semNoPdf: [], nomeArquivo: "" };
 
     function carregarScriptExternoGestor(cfg) {
@@ -20301,7 +20341,7 @@ Agradecemos a confiança! Ficamos à disposição para esclarecimentos e fechame
     function statusPorQuantidadeGestor(qtd) {
       if (qtd === null) return null;
       if (qtd <= 0) return "esgotado";
-      if (qtd <= LIMITE_POUCAS_UNIDADES_GESTOR) return "poucas_unidades";
+      if (qtd <= limitePoucasUnidadesGestor()) return "poucas_unidades";
       return "disponivel";
     }
 
@@ -20334,7 +20374,6 @@ Agradecemos a confiança! Ficamos à disposição para esclarecimentos e fechame
           const mesmoNome = !nomeNovo || nomeGestorJaCobertoCms(nomeAtual, nomeNovo, s.chavePaleta);
           const precoAtual = Number(s.precoNum) || 0;
           const statusAtual = s.estoqueStatus || "disponivel";
-          const statusNovo = statusPorQuantidadeGestor(l.estoque);
           linhas.push({
             key: obterChaveItemCatalogoCms(s),
             cod,
@@ -20346,7 +20385,6 @@ Agradecemos a confiança! Ficamos à disposição para esclarecimentos e fechame
             precoAtual,
             precoNovo: l.preco !== null && Math.abs(l.preco - precoAtual) >= 0.005 ? l.preco : null,
             statusAtual,
-            statusNovo: statusNovo && statusNovo !== statusAtual ? statusNovo : null,
             quantidade: l.estoque
           });
         });
@@ -20364,6 +20402,13 @@ Agradecemos a confiança! Ficamos à disposição para esclarecimentos e fechame
       };
     }
 
+    function atualizarStatusNovoGestor() {
+      gestorImportState.linhas.forEach((l) => {
+        const st = statusPorQuantidadeGestor(l.quantidade);
+        l.statusNovo = st && st !== l.statusAtual ? st : null;
+      });
+    }
+
     function linhaTemMudancaGestor(l, op) {
       return (op.preco && l.precoNovo !== null) || (op.estoque && l.statusNovo !== null) || (op.nome && l.nomeNovo !== null);
     }
@@ -20374,6 +20419,7 @@ Agradecemos a confiança! Ficamos à disposição para esclarecimentos e fechame
       const btn = document.getElementById("btn-cms-gestor-apply");
       if (!box || !resumo || !btn) return;
       const op = opcoesImportGestorCms();
+      atualizarStatusNovoGestor();
       const { linhas, naoEncontrados, semNoPdf } = gestorImportState;
       const comMudanca = linhas.filter((l) => linhaTemMudancaGestor(l, op));
       const semMudanca = linhas.length - comMudanca.length;
@@ -20447,6 +20493,12 @@ Agradecemos a confiança! Ficamos à disposição para esclarecimentos e fechame
     function abrirImportGestorCms() {
       const dlg = document.getElementById("cms-gestor-dialog");
       if (!dlg) return;
+      const minEl = document.getElementById("cms-gestor-min-qtd");
+      if (minEl) {
+        let salvo = null;
+        try { salvo = parseInt(localStorage.getItem(CHAVE_MIN_QTD_GESTOR) || "", 10); } catch (_) {}
+        minEl.value = Number.isFinite(salvo) && salvo >= 1 ? String(salvo) : "3";
+      }
       gestorImportState.linhas = [];
       gestorImportState.naoEncontrados = [];
       gestorImportState.semNoPdf = [];
@@ -20532,6 +20584,11 @@ Agradecemos a confiança! Ficamos à disposição para esclarecimentos e fechame
     ["cms-gestor-opt-preco", "cms-gestor-opt-estoque", "cms-gestor-opt-nome"].forEach((id) => {
       document.getElementById(id)?.addEventListener("change", () => { if (gestorImportState.linhas.length) renderizarPreviaGestorCms(); });
     });
+    document.getElementById("cms-gestor-min-qtd")?.addEventListener("input", () => {
+      const v = limitePoucasUnidadesGestor();
+      try { localStorage.setItem(CHAVE_MIN_QTD_GESTOR, String(v)); } catch (_) {}
+      if (gestorImportState.linhas.length) renderizarPreviaGestorCms();
+    });
     const dropGestor = document.getElementById("cms-gestor-drop");
     if (dropGestor) {
       ["dragenter", "dragover"].forEach((ev) => dropGestor.addEventListener(ev, (e) => { e.preventDefault(); dropGestor.classList.add("is-over"); }));
@@ -20539,31 +20596,44 @@ Agradecemos a confiança! Ficamos à disposição para esclarecimentos e fechame
       dropGestor.addEventListener("drop", (e) => processarArquivoGestorCms(e.dataTransfer?.files?.[0]));
     }
 
+    async function excluirCorDuplicadaCms(item) {
+      const paleta = window.SITE_DATA?.[item.chavePaleta];
+      if (!Array.isArray(paleta)) return false;
+      const idx = paleta.findIndex((c, i) => (item.dbId ? String(c._dbId || "") === item.dbId : i === item.corIndex)
+        && String(c.cod || "").replace(/\D/g, "") === item.codNumero);
+      if (idx < 0) return false;
+      const [removida] = paleta.splice(idx, 1);
+      if (removida?._dbId && window.SJ_SUPABASE?.products?.excluir) {
+        const res = await window.SJ_SUPABASE.products.excluir(removida._dbId);
+        if (res && res.sucesso === false) {
+          paleta.splice(idx, 0, removida);
+          throw new Error(res.mensagem || "Não foi possível excluir no banco.");
+        }
+      }
+      if (window.SJ_DB?.catalogo?.salvarPaletaCores) {
+        await window.SJ_DB.catalogo.salvarPaletaCores(item.chavePaleta, paleta);
+      }
+      return true;
+    }
+
     function abrirModalDuplicadosCatalogoCms() {
       const dlg = document.getElementById("cms-dupes-dialog");
       const listEl = document.getElementById("cms-dupes-list");
       if (!dlg || !listEl) return;
-      const todos = gerarListaSkusCms(false);
-      const mapa = new Map();
-      todos.forEach((s) => {
-        if (!s.codNumero) return;
-        if (!mapa.has(s.codNumero)) mapa.set(s.codNumero, []);
-        mapa.get(s.codNumero).push(s);
-      });
-      const grupos = Array.from(mapa.entries()).filter(([, arr]) => arr.length > 1);
+      const grupos = encontrarGruposDuplicadosCms();
       if (grupos.length === 0) {
-        listEl.innerHTML = `<div style="padding:20px; text-align:center; color:#15803d; font-weight:700;">Nenhum código repetido ativo no catálogo!</div>`;
+        listEl.innerHTML = `<div style="padding:20px; text-align:center; color:#15803d; font-weight:700;">Nenhuma cor repetida no catálogo!</div>`;
       } else {
-        listEl.innerHTML = grupos.map(([cod, arr]) => `
+        listEl.innerHTML = grupos.map((g, gi) => `
           <div class="cms-dupe-group">
-            <div class="cms-dupe-group-head">Código #${escaparHtml(cod)} (${arr.length} registros)</div>
+            <div class="cms-dupe-group-head">${escaparHtml(g.titulo)} · ${escaparHtml(g.motivo)} (${g.itens.length} registros)</div>
             <div class="cms-dupe-cards">
-              ${arr.map((it) => `
+              ${g.itens.map((it, ii) => `
                 <div class="cms-dupe-item">
-                  <strong style="font-size:0.86rem; color:#0f172a;">${escaparHtml(it.corNome || it.nome)}</strong>
-                  <span style="font-size:0.76rem; color:#64748b;">Lista: ${escaparHtml(it.modeloNome)} · ${escaparHtml(it.preco)}</span>
-                  <button type="button" class="btn-cms-secondary" data-keep-dupe-cod="${escaparHtml(cod)}" data-keep-dupe-pal="${escaparHtml(it.chavePaleta || "")}" data-keep-dupe-idx="${it.corIndex}">
-                    Manter este e ocultar o outro
+                  <strong style="font-size:0.86rem; color:#0f172a;">Cód. ${escaparHtml(it.codNumero || "—")} · ${escaparHtml(it.corNome || it.nome)}</strong>
+                  <span style="font-size:0.76rem; color:#64748b;">${escaparHtml(it.modeloNome)} · ${escaparHtml(it.preco)} · ${escaparHtml({ disponivel: "Disponível", poucas_unidades: "Poucas unidades", esgotado: "Esgotado" }[it.estoqueStatus] || it.estoqueStatus)}</span>
+                  <button type="button" class="btn-cms-secondary" data-dupe-keep="${gi}:${ii}">
+                    Manter este e excluir ${g.itens.length > 2 ? "os outros" : "o outro"}
                   </button>
                 </div>
               `).join("")}
@@ -20571,30 +20641,29 @@ Agradecemos a confiança! Ficamos à disposição para esclarecimentos e fechame
           </div>
         `).join("");
 
-        listEl.querySelectorAll("[data-keep-dupe-cod]").forEach((btn) => {
+        listEl.querySelectorAll("[data-dupe-keep]").forEach((btn) => {
           btn.addEventListener("click", async () => {
-            const cod = btn.dataset.keepDupeCod;
-            const keepPal = btn.dataset.keepDupePal;
-            const keepIdx = Number(btn.dataset.keepDupeIdx);
-            const grp = mapa.get(cod) || [];
-            const paletasTouched = new Set();
-            grp.forEach((other) => {
-              if (other.chavePaleta === keepPal && other.corIndex === keepIdx) return;
-              const arrPal = window.SITE_DATA?.[other.chavePaleta];
-              if (Array.isArray(arrPal) && arrPal[other.corIndex]) {
-                arrPal[other.corIndex].oculto = true;
-                arrPal[other.corIndex].metadata = { ...(arrPal[other.corIndex].metadata || {}), oculto: true };
-                paletasTouched.add(other.chavePaleta);
-              }
-            });
-            for (const pKey of paletasTouched) {
-              if (window.SJ_DB?.catalogo?.salvarPaletaCores) {
-                await window.SJ_DB.catalogo.salvarPaletaCores(pKey, window.SITE_DATA[pKey]);
-              }
+            const [gi, ii] = btn.dataset.dupeKeep.split(":").map(Number);
+            const grupo = grupos[gi];
+            if (!grupo) return;
+            const manter = grupo.itens[ii];
+            const excluir = grupo.itens.filter((_, i) => i !== ii);
+            const lista = excluir.map((x) => `cód. ${x.codNumero || "?"} (${x.corNome})`).join(", ");
+            if (!confirm(`Manter cód. ${manter.codNumero} e EXCLUIR do catálogo: ${lista}?\n\nA cor excluída some do site e do admin. Dica: baixe o backup antes.`)) return;
+            btn.disabled = true;
+            btn.textContent = "Excluindo...";
+            try {
+              // Exclui do fim para o começo para os índices não mudarem no meio.
+              const ordenados = excluir.slice().sort((a, b) => b.corIndex - a.corIndex);
+              for (const it of ordenados) await excluirCorDuplicadaCms(it);
+              mostrarToast(`Excluído: ${escaparHtml(lista)}. Mantido o cód. ${escaparHtml(manter.codNumero)}.`, "success");
+            } catch (err) {
+              console.error("[Duplicados] excluir", err);
+              mostrarToast(`Não consegui excluir: ${escaparHtml(err?.message || "erro")}`, "error");
             }
-            mostrarToast(`Duplicado do código #${cod} ocultado (nenhum dado foi apagado).`, "success");
-            abrirModalDuplicadosCatalogoCms();
             renderizarListaProdutosCms();
+            atualizarSiteAposEdicaoCms();
+            abrirModalDuplicadosCatalogoCms();
           });
         });
       }

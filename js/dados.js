@@ -233,7 +233,6 @@ window.SITE_DATA = {
   // 2. PLA MASTERPRINT / MAXPRINT (Páginas 2 a 21 do PDF — 51 Cores Oficiais)
   coresMaxPrint: [
     { nome: "Preto", cod: "178", peso: "1 kg", preco: "R$ 84,90", valor: 84.90, hex: "#18181B", filtroCss: "none", usaFotoCatalogoDireta: true, imgCatalogo: "assets/produtos/filamentos/cod_178.png" },
-    { nome: "Preto", cod: "34", peso: "1 kg", preco: "R$ 84,90", valor: 84.90, hex: "#18181B", filtroCss: "grayscale(1) brightness(0.75) contrast(1.15)", usaFotoCatalogoDireta: true, imgCatalogo: "assets/produtos/filamentos/cod_34.jpg" },
     { nome: "Branco", cod: "36", peso: "1 kg", preco: "R$ 84,90", valor: 84.90, hex: "#F4F4F5", filtroCss: "grayscale(1) brightness(1.18)", usaFotoCatalogoDireta: true, imgCatalogo: "assets/produtos/filamentos/cod_36.jpg" },
     { nome: "Laranja", cod: "95", peso: "1 kg", preco: "R$ 84,90", valor: 84.90, hex: "#F04E23", filtroCss: "hue-rotate(115deg) saturate(1.2)", usaFotoCatalogoDireta: true, imgCatalogo: "assets/produtos/filamentos/cod_95.jpg" },
     { nome: "Laranja Nascer do Sol", cod: "94", peso: "1 kg", preco: "R$ 84,90", valor: 84.90, hex: "#FB7185", filtroCss: "hue-rotate(105deg) saturate(1.15)", usaFotoCatalogoDireta: true, imgCatalogo: "assets/produtos/filamentos/cod_94.jpg" },
@@ -244,11 +243,9 @@ window.SITE_DATA = {
     { nome: "Azul Claro", cod: "177", peso: "1 kg", preco: "R$ 84,90", valor: 84.90, hex: "#38BDF8", filtroCss: "none", usaFotoCatalogoDireta: true, imgCatalogo: "assets/produtos/filamentos/cod_177.png" },
     { nome: "Peacock Blue (Azul Pavão)", cod: "193", peso: "1 kg", preco: "R$ 84,90", valor: 84.90, hex: "#0891B2", filtroCss: "none", usaFotoCatalogoDireta: true, imgCatalogo: "assets/produtos/filamentos/cod_193.png" },
     { nome: "Fosco Azul", cod: "189", peso: "1 kg", preco: "R$ 84,90", valor: 84.90, hex: "#2563EB", filtroCss: "none", usaFotoCatalogoDireta: true, imgCatalogo: "assets/produtos/filamentos/cod_189.png" },
-    { nome: "Fosforescente Azul", cod: "195", peso: "1 kg", preco: "R$ 94,90", valor: 94.90, hex: "#67E8F9", filtroCss: "none", usaFotoCatalogoDireta: true, imgCatalogo: "assets/produtos/filamentos/cod_195.png" },
     { nome: "Fosforescente Azul", cod: "198", peso: "1 kg", preco: "R$ 104,90", valor: 104.90, hex: "#38BDF8", filtroCss: "none", usaFotoCatalogoDireta: true, imgCatalogo: "assets/produtos/filamentos/img_198.jpg" },
     { nome: "Verde", cod: "199", peso: "1 kg", preco: "R$ 84,90", valor: 84.90, hex: "#16A34A", filtroCss: "none", usaFotoCatalogoDireta: true, imgCatalogo: "assets/produtos/filamentos/cod_173.png" },
     { nome: "Verde Bambu", cod: "91", peso: "1 kg", preco: "R$ 84,90", valor: 84.90, hex: "#22C55E", filtroCss: "hue-rotate(-135deg) saturate(1.15)", usaFotoCatalogoDireta: true, imgCatalogo: "assets/produtos/filamentos/cod_91.jpg" },
-    { nome: "Verde Claro", cod: "82", peso: "1 kg", preco: "R$ 84,90", valor: 84.90, hex: "#86EFAC", filtroCss: "hue-rotate(-135deg) saturate(0.75) brightness(1.08)", usaFotoCatalogoDireta: true, imgCatalogo: "assets/produtos/filamentos/cod_82.jpg" },
     { nome: "Verde Claro", cod: "200", peso: "1 kg", preco: "R$ 84,90", valor: 84.90, hex: "#86EFAC", filtroCss: "none", usaFotoCatalogoDireta: true, imgCatalogo: "assets/produtos/filamentos/cod_82.jpg" },
     { nome: "Verde Escuro", cod: "121", peso: "1 kg", preco: "R$ 84,90", valor: 84.90, hex: "#14532D", filtroCss: "hue-rotate(-135deg) saturate(0.9) brightness(0.8)", usaFotoCatalogoDireta: true, imgCatalogo: "assets/produtos/filamentos/cod_121.jpg" },
     { nome: "Fosco Verde", cod: "159", peso: "1 kg", preco: "R$ 84,90", valor: 84.90, hex: "#16A34A", filtroCss: "hue-rotate(-135deg) saturate(1.05)", usaFotoCatalogoDireta: true, imgCatalogo: "assets/produtos/filamentos/cod_159.jpg" },
@@ -267,7 +264,6 @@ window.SITE_DATA = {
     { nome: "Dourado", cod: "72", peso: "1 kg", preco: "R$ 84,90", valor: 84.90, hex: "#CA8A04", filtroCss: "hue-rotate(135deg) saturate(1.15)", usaFotoCatalogoDireta: true, imgCatalogo: "assets/produtos/filamentos/cod_72.jpg" },
     { nome: "Deserto", cod: "85", peso: "1 kg", preco: "R$ 84,90", valor: 84.90, hex: "#D97706", filtroCss: "hue-rotate(130deg) saturate(0.95)", usaFotoCatalogoDireta: true, imgCatalogo: "assets/produtos/filamentos/cod_85.jpg" },
     { nome: "Skin Cor de Pele", cod: "155", peso: "1 kg", preco: "R$ 84,90", valor: 84.90, hex: "#E0AC8B", filtroCss: "hue-rotate(118deg) saturate(0.6) brightness(1.08)", usaFotoCatalogoDireta: true, imgCatalogo: "assets/produtos/filamentos/cod_155.jpg" },
-    { nome: "Rosa", cod: "71", peso: "1 kg", preco: "R$ 84,90", valor: 84.90, hex: "#F472B6", filtroCss: "hue-rotate(55deg) saturate(0.95) brightness(1.06)", usaFotoCatalogoDireta: true, imgCatalogo: "assets/produtos/filamentos/cod_71.jpg" },
     { nome: "Rosa", cod: "197", peso: "1 kg", preco: "R$ 84,90", valor: 84.90, hex: "#F472B6", filtroCss: "none", usaFotoCatalogoDireta: true, imgCatalogo: "assets/produtos/filamentos/cod_71.jpg" },
     { nome: "Dragon Fruit", cod: "70", peso: "1 kg", preco: "R$ 84,90", valor: 84.90, hex: "#DB2777", filtroCss: "hue-rotate(65deg) saturate(1.2)", usaFotoCatalogoDireta: true, imgCatalogo: "assets/produtos/filamentos/cod_70.jpg" },
     { nome: "Winsome Orchid", cod: "79", peso: "1 kg", preco: "R$ 84,90", valor: 84.90, hex: "#C084FC", filtroCss: "saturate(0.75) brightness(1.08)", usaFotoCatalogoDireta: true, imgCatalogo: "assets/produtos/filamentos/cod_79.jpg" },
