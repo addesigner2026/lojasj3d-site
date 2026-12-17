@@ -1150,6 +1150,12 @@
   }
 
   const catalogo = {
+    // Cópia limpa do SITE_DATA de fábrica (js/dados.js), usada para mesclar com a tabela public.products.
+    // Sem esta função, aplicarLinhasTabelaProducts falhava e o site ignorava o banco.
+    obterBaseFabrica: function () {
+      return SITE_DATA_FACTORY ? JSON.parse(JSON.stringify(SITE_DATA_FACTORY)) : null;
+    },
+
     // Obtém customizações salvas localmente
     obterCustomizacoes: function () {
       return lerLocal(STORAGE_KEYS.CATALOGO_CUSTOM, null);
@@ -1489,6 +1495,21 @@
               updated_at: r.updated_at || null
             };
           });
+
+        // Cards das linhas de filamento (PLA, PETG, TPU...): nome, subtítulo e textos de preço vêm de js/dados.js.
+        // As linhas no banco ficaram com valores antigos; o preço real de cada cor vem das cores (filament_color).
+        mesclados.forEach((item, i) => {
+          const baseItem = basePorId.get(item.id);
+          if (!baseItem || !baseItem.tipoFilamento) return;
+          mesclados[i] = {
+            ...item,
+            nome: baseItem.nome,
+            subtitulo: baseItem.subtitulo,
+            precoVista: baseItem.precoVista,
+            precoVistaValor: baseItem.precoVistaValor,
+            precoParcelado: baseItem.precoParcelado
+          };
+        });
 
         // Garante que novos itens adicionados em js/dados.js (como novas impressoras) também apareçam
         // imediatamente mesmo antes de serem salvos na tabela public.products
