@@ -16,6 +16,9 @@ window.SITE_DATA = {
     inscricaoEstadual: "91222907-67",
     whatsapp: "5544991351318",
     whatsappFormatado: "(44) 99135-1318",
+    // WhatsApp do suporte técnico / manutenção (Oficina SJ 3D)
+    whatsappSuporte: "5544998721835",
+    whatsappSuporteFormatado: "(44) 99872-1835",
     endereco: "Avenida Portugal, nº 6759 — Zona 1A, Umuarama - PR",
     logradouroNumero: "Avenida Portugal, nº 6759",
     bairro: "Zona 1A",
@@ -94,6 +97,19 @@ window.SITE_DATA = {
       desktopPng: "assets/banners/v4/banner-capa-a2l-combo-v4-1280.jpg",
       mobileWebp: "assets/banners/v4/banner-capa-a2l-combo-v4-mobile.webp",
       mobilePng: "assets/banners/v4/banner-capa-a2l-combo-v4-mobile-720.jpg",
+      dataInicio: "",
+      dataFim: ""
+    },
+    {
+      id: "banner-manutencao",
+      itemId: "",
+      // Abre o WhatsApp do suporte técnico com a mensagem de orçamento já preenchida
+      linkExterno: "https://wa.me/5544998721835?text=Ol%C3%A1%21+Vim+pelo+site+da+Loja+SJ+3D+e+gostaria+de+solicitar+um+or%C3%A7amento+para+manuten%C3%A7%C3%A3o+da+minha+impressora+3D.",
+      titulo: "Oficina SJ 3D — Manutenção, revisão, instalação e upgrades de impressoras 3D. Solicite orçamento pelo WhatsApp do suporte (44) 99872-1835",
+      desktopWebp: "assets/banners/v4/banner-manutencao-v4-1920.webp",
+      desktopPng: "assets/banners/v4/banner-manutencao-v4-1280.jpg",
+      mobileWebp: "assets/banners/v4/banner-manutencao-v4-mobile.webp",
+      mobilePng: "assets/banners/v4/banner-manutencao-v4-mobile-720.jpg",
       dataInicio: "",
       dataFim: ""
     },
@@ -1624,7 +1640,7 @@ window.SITE_DATA = {
       botaoTexto: "Solicitar no Pedido",
       fichaTecnica: {
         "Local": "Av. Portugal, 6759 — Zona I-A, Umuarama - PR",
-        "Suporte": "Atendimento direto pelo WhatsApp (44) 99135-1318"
+        "Suporte": "WhatsApp do suporte técnico (44) 99872-1835"
       }
     },
     {

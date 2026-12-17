@@ -26299,3 +26299,46 @@ tr.is-just-added {
 .cms-gestor-nova-nome { width: calc(100% - 18px); max-width: 240px; padding: 4px 6px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.8rem; }
 .cms-gestor-nova-linha { padding: 4px 6px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.78rem; max-width: 170px; }
 .cms-gestor-novas #btn-cms-gestor-novas { margin-top: 10px; }
+
+/* Faixa do WhatsApp do suporte técnico (página Serviços e Manutenção) */
+.sj-suporte-whats-strip {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0 0 20px;
+  padding: 14px 18px;
+  border-radius: 16px;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  color: #14532d;
+  text-decoration: none;
+}
+.sj-suporte-whats-strip:hover { border-color: #22c55e; }
+.sj-suporte-whats-ico {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: #25d366;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.sj-suporte-whats-txt { display: flex; flex-direction: column; line-height: 1.25; min-width: 0; }
+.sj-suporte-whats-txt small { font-size: 0.8rem; color: #166534; }
+.sj-suporte-whats-txt strong { font-size: 1.15rem; color: #052e16; }
+.sj-suporte-whats-cta {
+  margin-left: auto;
+  padding: 9px 16px;
+  border-radius: 10px;
+  background: #16a34a;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.88rem;
+  white-space: nowrap;
+}
+@media (max-width: 560px) {
+  .sj-suporte-whats-strip { flex-wrap: wrap; }
+  .sj-suporte-whats-cta { margin-left: 0; width: 100%; text-align: center; }
+}

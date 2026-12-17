@@ -367,7 +367,17 @@
           </span>
           <div class="contact-info">
             <strong>WhatsApp: (44) 99135-1318</strong>
-            <small>Atendimento direto e suporte técnico</small>
+            <small>Vendas e atendimento</small>
+          </div>
+        </a>
+
+        <a href="https://wa.me/5544998721835" target="_blank" rel="noopener" class="drawer-contact-item">
+          <span class="contact-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>
+          </span>
+          <div class="contact-info">
+            <strong>Suporte técnico: (44) 99872-1835</strong>
+            <small>Manutenção e assistência das impressoras</small>
           </div>
         </a>
 
@@ -452,6 +462,8 @@
       instagramUrl: limparUrlSegura(loja.instagramUrl, "https://www.instagram.com/lojasj3d/"),
       whatsappUrl: `https://wa.me/${waNum}`,
       whatsappFormatado: waFmt,
+      suporteUrl: `https://wa.me/${String(loja.whatsappSuporte || "5544998721835").replace(/\D/g, "") || "5544998721835"}`,
+      suporteFormatado: loja.whatsappSuporteFormatado || "(44) 99872-1835",
       mapsUrl: limparUrlSegura(loja.googleMeuNegocioUrl, mapsFallback)
     };
   }
@@ -527,6 +539,11 @@
             <li>
               <a href="${escaparHtmlChrome(redes.whatsappUrl)}" target="_blank" rel="noopener noreferrer">
                 WhatsApp ${escaparHtmlChrome(redes.whatsappFormatado)}
+              </a>
+            </li>
+            <li>
+              <a href="${escaparHtmlChrome(redes.suporteUrl)}" target="_blank" rel="noopener noreferrer">
+                Suporte técnico ${escaparHtmlChrome(redes.suporteFormatado)}
               </a>
             </li>
             <li>
