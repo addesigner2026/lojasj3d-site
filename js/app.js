@@ -7321,59 +7321,64 @@
     // PÁGINA INTERNA EXCLUSIVA: SERVIÇOS E MANUTENÇÃO 3D
     if (catAtiva === "manutencao") {
       const servicos = (window.SITE_DATA.catalogo || []).filter((i) => i.categoria === "manutencao");
+      const suporte = whatsappSuporte();
+      const waSuporteGeral = `https://wa.me/${suporte.num}?text=${encodeURIComponent("Olá! Vim pelo site da Loja SJ 3D e gostaria de solicitar um orçamento para manutenção da minha impressora 3D.")}`;
       container.innerHTML = `
-        <section class="sj-internal-page" id="sec-manutencao">
+        <section class="sj-internal-page sj-oficina-page" id="sec-manutencao">
           <nav class="sj-breadcrumb" aria-label="Você está em">
             <button type="button" data-breadcrumb-go="home">Início</button>
             <span aria-hidden="true">›</span>
             <strong aria-current="page">Serviços e Manutenção</strong>
           </nav>
 
-          <header class="sj-catalog-page-head">
-            <div class="sj-catalog-head-copy">
+          <header class="sj-oficina-hero">
+            <div class="sj-oficina-hero-copy">
               <h1>Serviços e Manutenção 3D</h1>
               <p>Assistência técnica especializada em Umuarama para revisão, reparos e upgrades com garantia.</p>
+              <div class="sj-oficina-contato">
+                <a class="sj-oficina-cta" href="${escaparHtml(waSuporteGeral)}" target="_blank" rel="noopener">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+                  <span>Falar com o suporte</span>
+                </a>
+                <a class="sj-oficina-fone" href="${escaparHtml(waSuporteGeral)}" target="_blank" rel="noopener" aria-label="WhatsApp do suporte técnico ${escaparHtml(suporte.fmt)}">
+                  <small>WhatsApp do suporte técnico</small>
+                  <strong>${escaparHtml(suporte.fmt)}</strong>
+                </a>
+              </div>
+            </div>
+            <div class="sj-oficina-hero-media" aria-hidden="true">
+              <picture>
+                <source srcset="assets/servicos/oficina-bancada.webp" type="image/webp" />
+                <img src="assets/servicos/oficina-bancada.jpg" alt="" width="1200" height="690" loading="eager" decoding="async" />
+              </picture>
             </div>
           </header>
 
-          <a class="sj-suporte-whats-strip" href="https://wa.me/${whatsappSuporte().num}?text=${encodeURIComponent("Olá! Vim pelo site da Loja SJ 3D e gostaria de solicitar um orçamento para manutenção da minha impressora 3D.")}" target="_blank" rel="noopener">
-            <span class="sj-suporte-whats-ico" aria-hidden="true">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
-            </span>
-            <span class="sj-suporte-whats-txt">
-              <small>WhatsApp do suporte técnico</small>
-              <strong>${escaparHtml(whatsappSuporte().fmt)}</strong>
-            </span>
-            <span class="sj-suporte-whats-cta">Falar com o suporte →</span>
-          </a>
-
-          <div class="sj-services-grid">
+          <h2 class="sj-oficina-lista-titulo">Serviços da oficina</h2>
+          <ol class="sj-oficina-lista">
             ${servicos.map((srv) => {
         const ft = srv.fichaTecnica || {};
         const prazo = ft["Prazo Médio"] || ft["Diagnóstico"] || "Diagnóstico técnico na bancada";
         const msgWa = encodeURIComponent(`Olá Loja SJ 3D! Gostaria de solicitar um orçamento de serviço para "${srv.nome}".`);
         return `
-                <article class="sj-service-card">
-                  <div class="sj-service-card-top">
-                    <span class="sj-service-icon-wrap">${obterSvgServico(srv.id)}</span>
-                    <span class="sj-service-tag">${escaparHtml(srv.marca || "Oficina SJ 3D")}</span>
+                <li class="sj-oficina-item">
+                  <span class="sj-oficina-item-ico">${obterSvgServico(srv.id)}</span>
+                  <div class="sj-oficina-item-main">
+                    <h3>${escaparHtml(srv.nome)}</h3>
+                    <p class="sj-oficina-item-desc">${escaparHtml(srv.subtitulo || "")}</p>
+                    <p class="sj-oficina-item-meta">${escaparHtml(srv.marca || "Oficina SJ 3D")} · ${escaparHtml(prazo)}</p>
                   </div>
-                  <h3>${escaparHtml(srv.nome)}</h3>
-                  <p class="sj-service-desc">${escaparHtml(srv.subtitulo || "")}</p>
-                  <ul class="sj-service-specs">
-                    ${Object.entries(ft).slice(0, 4).map(([k, v]) => `<li><strong>${escaparHtml(k)}:</strong> ${escaparHtml(v)}</li>`).join("")}
-                  </ul>
-                  <div class="sj-service-foot">
-                    <span class="sj-service-time">${escaparHtml(prazo)}</span>
-                    <div class="sj-service-btns">
-                      <button type="button" class="sj-btn-outline" data-open-modal="${escaparHtml(srv.id)}">Detalhes</button>
-                      <a href="https://wa.me/${whatsappSuporte().num}?text=${msgWa}" target="_blank" rel="noopener" class="sj-btn-primary">Pedir orçamento →</a>
-                    </div>
+                  <dl class="sj-oficina-item-specs">
+                    ${Object.entries(ft).slice(0, 4).map(([k, v]) => `<div><dt>${escaparHtml(k)}</dt><dd>${escaparHtml(v)}</dd></div>`).join("")}
+                  </dl>
+                  <div class="sj-oficina-item-acoes">
+                    <a href="https://wa.me/${suporte.num}?text=${msgWa}" target="_blank" rel="noopener" class="sj-oficina-btn-orcamento">Pedir orçamento</a>
+                    <button type="button" class="sj-oficina-btn-detalhes" data-open-modal="${escaparHtml(srv.id)}">Ver detalhes</button>
                   </div>
-                </article>
+                </li>
               `;
       }).join("")}
-          </div>
+          </ol>
         </section>
       `;
 
