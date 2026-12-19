@@ -262,6 +262,45 @@
     return { num, fmt: loja.whatsappSuporteFormatado || "(44) 99872-1835" };
   }
 
+  // Acabamento de cada cor de filamento (para separar as bolinhas em grupos na página do produto).
+  // Usa o campo "acabamento" da cor quando existir; senão deduz pelo nome.
+  const ORDEM_ACABAMENTOS = ["Básico", "Clássico", "Fosco", "Silk", "Madeira", "Mármore", "Translúcido", "Fosforescente", "Glitter", "Multicor", "Especial", "Refil RFID"];
+  function acabamentoCor(cor, padrao) {
+    if (cor && cor.acabamento && ORDEM_ACABAMENTOS.includes(cor.acabamento)) return cor.acabamento;
+    const n = String((cor && cor.nome) || "").toLowerCase();
+    const t = String((cor && cor.tipo) || "").toLowerCase();
+    if (/refil/.test(n) || /refil/.test(t)) return "Refil RFID";
+    if (/glitter/.test(n)) return "Glitter";
+    if (/rainbow|multicor|ice cream|dual|\btri\b|dreamy|\//.test(n)) return "Multicor";
+    if (/fosforescente/.test(n)) return "Fosforescente";
+    if (/m[aá]rmore/.test(n)) return "Mármore";
+    if (/madeira/.test(n)) return "Madeira";
+    if (/transl[uú]cido|transparente/.test(n)) return "Translúcido";
+    if (/silk/.test(n)) return "Silk";
+    if (/fosco|matte|matter/.test(n)) return "Fosco";
+    if (/carbono|outdoor|pcv/.test(n)) return "Especial";
+    return padrao || "Clássico";
+  }
+
+  // Devolve [{ nome, itens: [{ cor, idx }] }] na ordem de ORDEM_ACABAMENTOS, mantendo o índice original de cada cor.
+  function agruparCoresPorAcabamento(lista, padrao) {
+    const grupos = {};
+    (lista || []).forEach((cor, idx) => {
+      const g = acabamentoCor(cor, padrao);
+      (grupos[g] = grupos[g] || []).push({ cor, idx });
+    });
+    return ORDEM_ACABAMENTOS.filter((g) => grupos[g]).map((g) => ({ nome: g, itens: grupos[g] }));
+  }
+
+  // Fotos de uma cor: a principal (imgCatalogo) + a galeria extra, sem repetir e só caminhos seguros.
+  function fotosDaCor(cor) {
+    if (!cor) return [];
+    const seguras = [cor.imgCatalogo].concat(Array.isArray(cor.galeria) ? cor.galeria : [])
+      .map((u) => String(u || "").trim())
+      .filter((u) => /^(assets\/|https:\/\/)/.test(u) && !/["'<>\s]/.test(u));
+    return seguras.filter((u, i) => seguras.indexOf(u) === i);
+  }
+
   // Utilitários de Segurança e Sanitização contra XSS
   function escaparHtml(str) {
     if (str === null || str === undefined) return "";
@@ -9838,6 +9877,11 @@
       ]
       : fichasEntries.slice(0, 4).map(([k, v]) => ({ label: k, val: v }));
 
+    // Bolinhas de cor separadas por acabamento (Clássico, Fosco, Silk, Madeira, Glitter, Multicor...)
+    const gruposCores = item.tipoFilamento && listaCores
+      ? agruparCoresPorAcabamento(listaCores, isBambu ? "Básico" : (item.id === "fil-silk-maxprint" ? "Silk" : "Clássico"))
+      : [];
+
     // Outros produtos relacionados (apenas para Impressoras/Peças/Manutenção; Filamentos já possuem todas as cores e materiais na própria tela)
     const relacionados = item.tipoFilamento
       ? []
@@ -9897,6 +9941,8 @@
               />
             </div>
 
+            <div class="pdp-showcase-thumbs" id="pdp-showcase-thumbs" role="list" aria-label="Fotos desta cor" hidden></div>
+
             <div class="pdp-showcase-footer">
               <strong class="pdp-showcase-color-name" id="pdp-showcase-color-name">${corAtiva ? corAtiva.nome : "Padrão"}</strong>
               <span class="pdp-showcase-spec-pill">1,75mm | 1kg</span>
@@ -9916,29 +9962,40 @@
                 <span class="pdp-filament-color-lbl">COR</span>
                 <span class="pdp-filament-color-val" id="pdp-color-name-label">${corAtiva ? corAtiva.nome : ""}</span>
               </div>
-              <div class="pdp-swatches-grid pdp-filament-swatches" id="pdp-swatches-grid" role="radiogroup" aria-label="Escolher cor do filamento">
-                ${listaCores ? listaCores.map((cor, idx) => `
-                  <button
-                    type="button"
-                    class="pdp-swatch-circle ${idx === idxCorAtiva ? "active" : ""}"
-                    style="background-color: ${cor.hex};"
-                    data-pdp-color-idx="${idx}"
-                    data-tooltip="${cor.nome} • #${cor.cod} (${cor.preco})"
-                    data-nome="${cor.nome}"
-                    data-cod="${cor.cod}"
-                    data-preco="${cor.preco}"
-                    data-hex="${cor.hex}"
-                    title="${cor.nome} — #${cor.cod} (${cor.preco})"
-                    aria-label="${cor.nome} — #${cor.cod}"
-                  ></button>
-                `).join("") : ""}
+              <div class="pdp-swatches-grupos" id="pdp-swatches-grid" role="radiogroup" aria-label="Escolher cor do filamento">
+                ${gruposCores.map((grupo) => `
+                  <div class="pdp-swatch-grupo">
+                    <span class="pdp-swatch-grupo-nome">${escaparHtml(grupo.nome)}<small>${grupo.itens.length}</small></span>
+                    <div class="pdp-swatches-grid pdp-filament-swatches">
+                      ${grupo.itens.map(({ cor, idx }) => `
+                        <button
+                          type="button"
+                          class="pdp-swatch-circle ${idx === idxCorAtiva ? "active" : ""}"
+                          style="background-color: ${escaparHtml(cor.hex)};"
+                          data-pdp-color-idx="${idx}"
+                          data-tooltip="${escaparHtml(cor.nome)} • #${escaparHtml(cor.cod)} (${escaparHtml(cor.preco)})"
+                          data-nome="${escaparHtml(cor.nome)}"
+                          data-cod="${escaparHtml(cor.cod)}"
+                          data-preco="${escaparHtml(cor.preco)}"
+                          data-hex="${escaparHtml(cor.hex)}"
+                          title="${escaparHtml(cor.nome)} — #${escaparHtml(cor.cod)} (${escaparHtml(cor.preco)})"
+                          aria-label="${escaparHtml(cor.nome)} — ${escaparHtml(grupo.nome)} — #${escaparHtml(cor.cod)}"
+                        ></button>
+                      `).join("")}
+                    </div>
+                  </div>
+                `).join("")}
               </div>
               <select class="pdp-color-dropdown" id="pdp-color-dropdown" aria-label="Lista completa de cores e códigos" style="display: none;">
-                ${listaCores ? listaCores.map((cor, idx) => `
-                  <option value="${idx}" ${idx === idxCorAtiva ? "selected" : ""}>
-                    ${cor.nome} — CÓD. ${cor.cod} (${cor.preco})
-                  </option>
-                `).join("") : ""}
+                ${gruposCores.map((grupo) => `
+                  <optgroup label="${escaparHtml(grupo.nome)}">
+                    ${grupo.itens.map(({ cor, idx }) => `
+                      <option value="${idx}" ${idx === idxCorAtiva ? "selected" : ""}>
+                        ${escaparHtml(cor.nome)} — CÓD. ${escaparHtml(cor.cod)} (${escaparHtml(cor.preco)})
+                      </option>
+                    `).join("")}
+                  </optgroup>
+                `).join("")}
               </select>
             </div>
 
@@ -10353,6 +10410,22 @@
         }
       }
 
+      // Miniaturas das fotos da cor (carretel + peça impressa) quando a cor tem mais de uma foto
+      const thumbsEl = document.getElementById("pdp-showcase-thumbs");
+      if (thumbsEl && item.tipoFilamento) {
+        const fotos = corAtiva && corAtiva.usaFotoCatalogoDireta ? fotosDaCor(corAtiva) : [];
+        if (fotos.length > 1) {
+          thumbsEl.innerHTML = fotos.map((u, i) => `
+            <button type="button" role="listitem" class="pdp-showcase-thumb ${i === 0 ? "active" : ""}" data-pdp-foto="${escaparHtml(u)}" aria-label="Foto ${i + 1} de ${fotos.length} — ${escaparHtml(corAtiva.nome)}">
+              <img src="${escaparHtml(u)}" alt="" loading="lazy" decoding="async" />
+            </button>`).join("");
+          thumbsEl.hidden = false;
+        } else {
+          thumbsEl.innerHTML = "";
+          thumbsEl.hidden = true;
+        }
+      }
+
       const cornerSample = document.getElementById("pdp-corner-sample");
       if (cornerSample && corAtiva?.imgCatalogo) {
         cornerSample.src = corAtiva.imgCatalogo;
@@ -10674,6 +10747,16 @@
           dotIndicatorEl.style.backgroundColor = corAtiva.hex;
         }
       }
+    });
+
+    // Clique numa miniatura -> troca a foto principal
+    document.getElementById("pdp-showcase-thumbs")?.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-pdp-foto]");
+      const mainImg = document.getElementById("pdp-main-img");
+      if (!btn || !mainImg) return;
+      mainImg.src = btn.dataset.pdpFoto;
+      mainImg.style.filter = "none";
+      btn.parentElement.querySelectorAll(".pdp-showcase-thumb").forEach((b) => b.classList.toggle("active", b === btn));
     });
 
     // Mudança no dropdown de cor da PDP

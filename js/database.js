@@ -1542,6 +1542,8 @@
               imgCatalogo: r.imagem || meta.imgCatalogo || "",
               usaFotoCatalogoDireta: Boolean(meta.usaFotoCatalogoDireta),
               tipo: meta.tipo || r.descricao || "",
+              acabamento: typeof meta.acabamento === "string" ? meta.acabamento : "",
+              galeria: Array.isArray(meta.galeria) ? meta.galeria.filter((u) => typeof u === "string").slice(0, 8) : [],
               estoqueStatus: r.stock_status || "disponivel"
             });
           });
@@ -1626,7 +1628,9 @@
           filtro: c.filtro || "none",
           imgCatalogo: c.imgCatalogo || "",
           usaFotoCatalogoDireta: Boolean(c.usaFotoCatalogoDireta),
-          tipo: c.tipo || ""
+          tipo: c.tipo || "",
+          acabamento: String(c.acabamento || ""),
+          galeria: Array.isArray(c.galeria) ? c.galeria.filter((u) => typeof u === "string").slice(0, 8) : []
         }
       };
     },
